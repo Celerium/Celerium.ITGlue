@@ -1,126 +1,254 @@
 function Get-ITGlueFlexibleAsset {
 <#
     .SYNOPSIS
-        List or show all flexible assets
+        List all flexible assets for a specific flexible asset type ID / Retrieve a flexible asset
 
     .DESCRIPTION
-        The Get-ITGlueFlexibleAsset cmdlet returns a list of flexible assets or
-        the details of a single flexible assets based on the unique ID of the
-        flexible asset type
+        Parameter set [ List ] - The Get-ITGlueFlexibleAsset cmdlet invokes the GET method of the /flexible_assets endpoint (List all flexible assets for a specific flexible asset type ID)
 
-    .PARAMETER FilterFlexibleAssetTypeID
-        Filter by a flexible asset id
+        Returns a list of flexible assets based on the unique ID of the flexible asset type.
 
-        This is the flexible assets id number you see in the URL under an organizations
+        Example return value:
+
+        {
+          "data": {
+            "id": "401",
+            "type": "flexible-assets",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "http://happyfrog.itglue.com/2/assets/33-email/records/401",
+              "restricted": false,
+              "my-glue": false,
+              "flexible-asset-type-id": 33,
+              "flexible-asset-type-name": "Email",
+              "name": "Exchange 2013",
+              "traits": {
+                "type": "Exchange 2013",
+                "domains": {
+                  "type": "Domains",
+                  "values": [
+                    {
+                      "id": 347287,
+                      "name": "happyfrog.itglue.com",
+                      "organization-name": "Happy Frog"
+                    }
+                  ]
+                },
+                "email-servers": {
+                  "type": "Configurations",
+                  "values": [
+                    {
+                      "id": 11303436,
+                      "name": "HF-SF-EXCH01 (Exchange)",
+                      "hostname": "HF-SF-EXCH01 (Exchange)",
+                      "organization-name": "Happy Frog",
+                      "configuration-type-name": "Managed Server"
+                    }
+                  ]
+                },
+                "location": "On-Premises",
+                "inbound-delivery": "Office 365",
+                "webmail-url": "https://email.example.com",
+              },
+              "archived": false,
+              "created-at": "2017-07-28T00:53:02.000Z",
+              "updated-at": "2017-07-28T00:53:03.000Z"
+            }
+          }
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueFlexibleAsset cmdlet invokes the GET method of the /flexible_assets/{id} endpoint (Retrieve a flexible asset)
+
+        Returns the details of an existing flexible asset.
+
+        The following example demonstrates a return value for a request with the 'attachments' parameter included:
+
+        {
+          "data": {
+            "id": "401",
+            "type": "flexible-assets",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "http://happyfrog.itglue.com/2/assets/33-email/records/401",
+              "restricted": false,
+              "my-glue": false,
+              "flexible-asset-type-id": 33,
+              "flexible-asset-type-name": "Email",
+              "name": "Exchange 2013",
+              "traits": {
+                "type": "Exchange 2013",
+                "domains": {
+                  "type": "Domains",
+                  "values": [
+                    {
+                      "id": 347287,
+                      "name": "happyfrog.itglue.com",
+                      "organization-name": "Happy Frog"
+                    }
+                  ]
+                },
+                "email-servers": {
+                  "type": "Configurations",
+                  "values": [
+                    {
+                      "id": 11303436,
+                      "name": "HF-SF-EXCH01 (Exchange)",
+                      "hostname": "HF-SF-EXCH01 (Exchange)",
+                      "organization-name": "Happy Frog",
+                      "configuration-type-name": "Managed Server"
+                    }
+                  ]
+                },
+                "location": "On-Premises",
+                "inbound-delivery": "Office 365",
+                "webmail-url": "https://email.example.com"
+              },
+              "archived": false,
+              "created-at": "2017-07-28T00:53:02.000Z",
+              "updated-at": "2017-07-28T00:53:03.000Z"
+            },
+            "relationships": {
+              "attachments": {
+                "data": [
+                  {
+                    "id": "1279",
+                    "type": "attachments"
+                  }
+                ]
+              }
+            }
+          ],
+          "included": [
+              {
+                "id": "1279",
+                "type": "attachments",
+                "attributes": {
+                  "name": "exchange_server_2013_operation_guideV3.pdf",
+                  "attachment-file-name": "exchange_server_2013_operation_guideV3.pdf",
+                  "attachment-content-type": "application/pdf",
+                  "attachment-file-size": 314368,
+                  "ext": "pdf",
+                  "viewable": false,
+                  "download-url": "http://happyfrog.itglue.com/attachments/1279",
+                  "created-at": "2018-03-01T23:14:18.000Z",
+                  "updated-at": "2018-03-01T23:14:18.000Z"
+                }
+              }
+            ]
+          }
+        }
+
+    .PARAMETER FilterFlexibleAssetTypeId
+        Filter by flexible asset type id
 
     .PARAMETER FilterName
-        Filter by a flexible asset name
+        Filter by name
 
-    .PARAMETER FilterOrganizationID
-        Filter by a organization id
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'created_at', 'updated_at',
-        '-name', '-created_at', '-updated_at'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values (Shared):
-        adapters_resources, attachments, distinct_remote_assets, group_resource_accesses
-        passwords, user_resource_accesses
+        Allowed values: 'adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Show-Unique):
-        authorized_users, recent_versions, related_items
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
 
-    .PARAMETER ID
-        Get a flexible asset id
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
 
-    .EXAMPLE
-        Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeID 8765309
-
-        Returns the first 50 results for the defined flexible asset
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeID 8765309 -PageNumber 2 -PageSize 10
+        Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeId 12345
 
-        Returns the first 10 results from the second page for the defined
-        flexible asset
+        Returns the result of the /flexible_assets endpoint
+
+    .EXAMPLE
+        Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /flexible_assets endpoint
+
+    .EXAMPLE
+        Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeId 12345 -AllResults
+
+        Returns every item from the /flexible_assets endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueFlexibleAsset -Id 12345
+
+        Returns the result of the /flexible_assets/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /flexible_assets
+        Endpoint : GET /flexible_assets/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Get-ITGlueFlexibleAsset.html
-
-    .LINK
-        https://api.itglue.com/developer/#flexible-assets
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index', Mandatory = $true)]
-        [int64]$FilterFlexibleAssetTypeID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'List')]
+        [int64]$FilterFlexibleAssetTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterOrganizationID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'created_at', 'updated_at',
-                        '-name', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$PageNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet(   'adapters_resources', 'attachments', 'authorized_users', 'distinct_remote_assets',
-                        'group_resource_accesses', 'passwords', 'recent_versions','related_items',
-                        'user_resource_accesses'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [ArgumentCompleter({ @('adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -129,32 +257,28 @@ function Get-ITGlueFlexibleAsset {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/flexible_assets" }
-            'Show'  { $ResourceUri = "/flexible_assets/$ID" }
+            'ById' {
+                $ResourceUri = "/flexible_assets/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/flexible_assets"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterFlexibleAssetTypeId' = 'filter[flexible-asset-type-id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization-id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterFlexibleAssetTypeID) { $UriParameters['filter[flexible-asset-type-id]']   = $FilterFlexibleAssetTypeID }
-            if ($FilterName)                { $UriParameters['filter[name]']                     = $FilterName }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization-id]']          = $FilterOrganizationID }
-            if ($Sort)                      { $UriParameters['sort']                             = $Sort }
-            if ($PageNumber)                { $UriParameters['page[number]']                     = $PageNumber }
-            if ($PageSize)                  { $UriParameters['page[size]']                       = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #Shared Parameters
-        if($Include) { $UriParameters['include'] = $Include }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

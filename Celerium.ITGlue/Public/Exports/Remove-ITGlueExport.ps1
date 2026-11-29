@@ -1,39 +1,47 @@
 function Remove-ITGlueExport {
 <#
     .SYNOPSIS
-        Deletes an export
+        Delete a exports
 
     .DESCRIPTION
-        The Remove-ITGlueExport cmdlet deletes an export
+        The Remove-ITGlueExport cmdlet invokes the DELETE method of the /exports/{id} endpoint (Delete a exports)
 
-    .PARAMETER ID
-        ID of export to delete
+        Delete an export. Returns a 204 status code if successful.
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueExport -ID 8675309
+        Remove-ITGlueExport -Id 12345 -WhatIf
 
-        Deletes the export with the defined id
+        Shows the DELETE request to the /exports/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /exports/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Exports/Remove-ITGlueExport.html
-
-    .LINK
-        https://api.itglue.com/developer/#exports
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(Mandatory = $true)]
-        [int64]$ID
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true)]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -41,16 +49,24 @@ function Remove-ITGlueExport {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/exports/$ID"
+        $ResourceUri = "/exports/$([System.Uri]::EscapeDataString($Id))"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }
 
-    end{}
+    end {}
 
 }

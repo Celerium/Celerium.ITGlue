@@ -1,80 +1,170 @@
 function Set-ITGlueConfigurationInterface {
 <#
     .SYNOPSIS
-        Update one or more configuration interfaces
+        Update multiple configuration interfaces / Update a configuration interface
 
     .DESCRIPTION
-        The Set-ITGlueConfigurationInterface cmdlet updates one
-        or more configuration interfaces
+        Parameter set [ BulkUpdate ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configuration_interfaces endpoint (Update multiple configuration interfaces)
 
-        Any attributes you don't specify will remain unchanged
+        Updates a list of configuration interfaces, also known as bulk updating. Bulk updates using a nested relationships route are not supported. Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
 
-    .PARAMETER ID
-        A valid configuration interface ID in your account
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-        Example: 12345
+        The request body must contain a JSON array with one or more objects:
 
-    .PARAMETER ConfigurationID
-        A valid configuration ID in your account
+        {
+          "data": [
+            {
+              "type": "configuration-interfaces",
+              "attributes": {
+                "id": 115,
+                "primary": true,
+                "name": "Ethernet",
+                "ip-address": "10.10.2.254"
+              }
+            },
+            {
+              "type": "configuration-interfaces",
+              "attributes": {
+                "id": 116,
+                "name": "Public",
+                "ip-address": "10.0.1.23",
+                "mac-address":"D4:6A:91:13:2D:77"
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterID
-        Configuration id to filter by
+        Parameter set [ ById ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configuration_interfaces/{id} endpoint (Update a configuration interface)
 
-    .PARAMETER FilterIPAddress
-        Filter by an IP4 or IP6 address
+        Updates the details of an existing configuration interface. Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "configuration-interfaces",
+            "attributes": {
+              "primary": true,
+              "name": "Ethernet",
+              "ip-address": "10.10.2.254",
+              "mac-address":"D4:6A:91:13:2D:77"
+            }
+          }
+        }
+
+        Parameter set [ ByConfigurationById ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint (Update a configuration interface)
+
+        Updates the details of an existing configuration interface. Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "configuration-interfaces",
+            "attributes": {
+              "primary": true,
+              "name": "Ethernet",
+              "ip-address": "10.10.2.254",
+              "mac-address":"D4:6A:91:13:2D:77"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - configuration_interfaces
+        - attributes (object):
+          - configuration_id (integer) - Not required when using nested relationship routes
+          - id (integer) - Required identifier for bulk updates
+          - ip_address (string) - IP4 and IP6 are supported
+          - mac_address (string) - Must be a valid MAC address
+          - name (string)
+          - notes (string)
+          - primary (boolean)
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterIpAddress
+        Filter by ip address
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER ConfigurationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid configuration ID in your account.
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueConfigurationInterface -ID 8765309 -Data $JsonBody
+        Set-ITGlueConfigurationInterface -Data @{} -WhatIf
 
-        Updates an interface for the defined configuration with the structured
-        JSON object
+        Shows the PATCH request to the /configuration_interfaces endpoint without sending it
 
     .EXAMPLE
-        Set-ITGlueConfigurationInterface -FilterID 8765309 -Data $JsonBody
+        Set-ITGlueConfigurationInterface -Id 12345 -Data @{} -WhatIf
 
-        Bulk updates interfaces associated to the defined configuration filter
-        with the specified JSON body
+        Shows the PATCH request to the /configuration_interfaces/{id} endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueConfigurationInterface -ConfigurationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /configuration_interfaces
+        Endpoint : PATCH /configuration_interfaces/{id}
+        Endpoint : PATCH /configurations/{configuration_id}/relationships/configuration_interfaces/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html
-
-    .LINK
-        https://api.itglue.com/developer/#configuration-interfaces
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update')]
-        [int64]$ConfigurationID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByConfigurationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByConfigurationById')]
+        [Alias('configuration_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ConfigurationId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByConfigurationById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [string]$FilterIPAddress,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterIpAddress,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -82,34 +172,39 @@ function Set-ITGlueConfigurationInterface {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($PsCmdlet.ParameterSetName) {
-            'BulkUpdate'  { $ResourceUri = "/configuration_interfaces" }
-            'Update' {
+        $HasData = $false
+        $RequestData = @{}
 
-                switch ([bool]$ConfigurationID) {
-                    $true   { $ResourceUri = "/configurations/$ConfigurationID/relationships/configuration_interfaces/$ID" }
-                    $false  { $ResourceUri = "/configuration_interfaces/$ID" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/configuration_interfaces/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            'ByConfigurationById' {
+                $ResourceUri = "/configurations/$([System.Uri]::EscapeDataString($ConfigurationId))/relationships/configuration_interfaces/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ConfigurationId', 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/configuration_interfaces"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterIpAddress' = 'filter[ip_address]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'BulkUpdate') {
-            if ($FilterID)          { $UriParameters['filter[id]']           = $FilterID }
-            if ($FilterIPAddress)   { $UriParameters['filter[ip_address]']   = $FilterIPAddress }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

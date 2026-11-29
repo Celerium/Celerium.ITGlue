@@ -1,31 +1,51 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html
-parent: POST
-schema: 2.0.0
+parent: PUT
+PlatyPS schema version: 2024-05-01
 title: Add-ITGlueBaseURI
 ---
 
 # Add-ITGlueBaseURI
 
 ## SYNOPSIS
+
 Sets the base URI for the ITGlue API connection
 
 ## SYNTAX
 
-```powershell
-Add-ITGlueBaseURI [[-BaseUri] <String>] [[-DataCenter] <String>] [<CommonParameters>]
+### CustomUri (Default)
+
+```
+Add-ITGlueBaseURI [[-BaseURI] <string>]
 ```
 
+### DataCenter
+
+```
+Add-ITGlueBaseURI -DataCenter <string>
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - Set-ITGlueBaseURI
+
 ## DESCRIPTION
+
 The Add-ITGlueBaseURI cmdlet sets the base URI which is used
 to construct the full URI for all API calls
+
+Only the scheme, host, & path of the URL are kept, a trailing slash is removed
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Add-ITGlueBaseURI
 ```
@@ -33,81 +53,96 @@ Add-ITGlueBaseURI
 The base URI will use https://api.itglue.com
 
 ### EXAMPLE 2
-```powershell
-Add-ITGlueBaseURI -BaseUri 'https://gateway.celerium.org'
-```
 
-The base URI will use https://gateway.celerium.org
-
-### EXAMPLE 3
-```
-'https://gateway.celerium.org' | Add-ITGlueBaseURI
-```
-
-The base URI will use https://gateway.celerium.org
-
-### EXAMPLE 4
 ```powershell
 Add-ITGlueBaseURI -DataCenter EU
 ```
 
 The base URI will use https://api.eu.itglue.com
 
+### EXAMPLE 3
+
+```powershell
+'https://myapi.gateway.celerium.org' | Add-ITGlueBaseURI
+```
+
+The base URI is passed in from the pipeline and will use https://myapi.gateway.celerium.org
+
 ## PARAMETERS
 
-### -BaseUri
-Sets the base URI for the ITGlue API connection.
-Helpful
-if using a custom API gateway
+### -BaseURI
 
-The default value is 'https://api.itglue.com'
+Sets the base URI for the ITGlue API connection
+
+The URL must use https
+
+Default value: https://api.itglue.com
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 1
-Default value: Https://api.itglue.com
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: https://api.itglue.com
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: CustomUri
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -DataCenter
-Defines the data center to use which in turn defines which
-base API URL is used
+
+Defines the data center to use, which sets a predefined base URI
 
 Allowed values:
 'US', 'EU', 'AU'
 
-    'US' = 'https://api.itglue.com'
-    'EU' = 'https://api.eu.itglue.com'
-    'AU' = 'https://api.au.itglue.com'
+US = https://api.itglue.com
+EU = https://api.eu.itglue.com
+AU = https://api.au.itglue.com
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: DataCenter
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html](https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html)

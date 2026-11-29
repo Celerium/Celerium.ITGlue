@@ -4,35 +4,40 @@ function Test-ITGlueAPIKey {
         Test the ITGlue API key
 
     .DESCRIPTION
-        The Test-ITGlueAPIKey cmdlet tests the base URI & API key that are defined
-        in the Add-ITGlueBaseURI & Add-ITGlueAPIKey cmdlets
+        The Test-ITGlueAPIKey cmdlet tests the base URI & API key that
+        are defined by the Add-ITGlueBaseURI & Add-ITGlueAPIKey cmdlets
 
         Helpful when needing to validate general functionality or when using
         RMM deployment tools
 
-        The ITGlue Regions endpoint is called in this test
+        The test makes a single GET request to the /regions endpoint that
+        only asks for one region
+
+        A 200 status code means the base URI & API key are valid. A 401 status code means
+        the API key was not accepted & a 403 status code means the key is valid but is
+        not allowed to read the resource
 
     .PARAMETER BaseUri
         Define the base URI for the ITGlue API connection
         using ITGlue's URI or a custom URI
 
-        By default the value used is the one defined by Add-ITGlueBaseURI function
-            'https://api.itglue.com'
+        By default the value used is the one defined by the
+        Add-ITGlueBaseURI function
 
     .EXAMPLE
         Test-ITGlueAPIKey
 
-        Tests the base URI & API key that are defined in the
+        Tests the base URI & API key that are defined by the
         Add-ITGlueBaseURI & Add-ITGlueAPIKey cmdlets
 
     .EXAMPLE
-        Test-ITGlueAPIKey -BaseUri http://myapi.gateway.example.com
+        Test-ITGlueAPIKey -BaseUri https://myapi.gateway.celerium.org
 
-        Tests the defined base URI & API key that was defined in
+        Tests the defined base URI & the API key that was defined by
         the Add-ITGlueAPIKey cmdlet
 
-        The full base uri test path in this example is:
-            http://myapi.gateway.example.com/regions
+        The full test uri in this example is:
+            https://myapi.gateway.celerium.org/regions?page[size]=1
 
     .NOTES
         N/A
@@ -43,55 +48,74 @@ function Test-ITGlueAPIKey {
 
     [CmdletBinding(DefaultParameterSetName = 'Test')]
     Param (
-        [parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false)]
         [ValidateNotNullOrEmpty()]
         [string]$BaseUri = $ITGlueModuleBaseURI
     )
 
-    begin { $ResourceUri = "/regions" }
+    begin { $ResourceUri = '/regions?page[size]=1' }
 
     process {
 
-        Write-Verbose "Testing API key against [ $($BaseUri + $ResourceUri) ]"
+        $ApiKey = Get-ITGlueAPIKey -AsPlainText -WarningAction SilentlyContinue
+
+        if ([bool]$BaseUri -eq $false -or [bool]$ApiKey -eq $false) {
+            Write-Error "The BaseUri and or API key are not set. Please run the Add-ITGlueAPIKey & Add-ITGlueBaseURI cmdlets before running this function"
+            return
+        }
+
+        $TargetUri = $BaseUri.TrimEnd('/') + $ResourceUri
+        Write-Verbose "Testing the API key against [ $TargetUri ]"
+
+        # Windows PowerShell does not always negotiate TLS 1.2 by default
+        if ($PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        }
 
         try {
 
-            $Headers = @{}
-            $Headers.Add('x-api-key', $(Get-ITGlueAPIKey -AsPlainText) )
-
-            $Parameters = @{
-                'Method'        = 'GET'
-                'Uri'           = $BaseUri + $ResourceUri
-                'Headers'       = $Headers
-                'UserAgent'     = $ITGlueModuleUserAgent
-                UseBasicParsing = $true
+            $Headers = @{
+                'x-api-key' = $ApiKey
             }
 
-            $rest_output = Invoke-WebRequest @Parameters -ErrorAction Stop
+            $Parameters = @{
+                'Method'            = 'GET'
+                'Uri'               = $TargetUri
+                'Headers'           = $Headers
+                'UserAgent'         = $ITGlueModuleUserAgent
+                'UseBasicParsing'   = $true
+            }
+
+            $RestOutput = Invoke-WebRequest @Parameters -ErrorAction Stop
+
         }
         catch {
 
+            # Windows PowerShell exposes StatusDescription, PowerShell Core exposes ReasonPhrase
+            $Description = if ($PSEdition -eq 'Desktop') { $_.Exception.Response.StatusDescription } else { $_.Exception.Response.ReasonPhrase }
+
             [PSCustomObject]@{
-                Method              = $_.Exception.Response.Method
-                StatusCode          = $_.Exception.Response.StatusCode.value__
-                StatusDescription   = $_.Exception.Response.StatusDescription
+                Method              = 'GET'
+                StatusCode          = [int]$_.Exception.Response.StatusCode
+                StatusDescription   = $Description
                 Message             = $_.Exception.Message
-                URI                 = $($BaseUri + $ResourceUri)
+                URI                 = $TargetUri
             }
 
-        } finally {
-            [void] ($Headers.Remove('x-api-key'))
+        }
+        finally {
+            $Headers    = $null
+            $ApiKey     = $null
         }
 
-        if ($rest_output) {
-            $Data = @{}
-            $Data = $rest_output
+        if ($RestOutput) {
 
             [PSCustomObject]@{
-                StatusCode          = $Data.StatusCode
-                StatusDescription   = $Data.StatusDescription
-                URI                 = $($BaseUri + $ResourceUri)
+                StatusCode          = [int]$RestOutput.StatusCode
+                StatusDescription   = $RestOutput.StatusDescription
+                URI                 = $TargetUri
             }
+
         }
 
     }

@@ -1,484 +1,1302 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Configurations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueConfiguration
 ---
 
 # Get-ITGlueConfiguration
 
 ## SYNOPSIS
-List all configurations in an account or organization
+
+List all configurations in your account / List all configurations for a particular organization / Retrieve a configuration / Retrieve a configuration for a particular organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueConfiguration [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterOrganizationID <Int64>] [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>]
- [-FilterContactID <Int64>] [-FilterSerialNumber <String>] [-FilterMacAddress <String>]
- [-FilterAssetTag <String>] [-FilterPsaIntegrationType <String>] [-FilterRmmIntegrationType <String>]
- [-FilterArchived <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-Include <String>]
- [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueConfiguration [-FilterArchived <bool>] [-FilterAssetTag <string>]
+ [-FilterConfigurationStatusId <long>] [-FilterConfigurationTypeId <long>] [-FilterContactId <long>]
+ [-FilterId <long>] [-FilterMacAddress <string>] [-FilterName <string>]
+ [-FilterOrganizationId <long>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
+ [-FilterRmmId <string>] [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>]
+ [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueConfiguration [-OrganizationID <Int64>] -ID <Int64> [-Include <String>] [<CommonParameters>]
+### ByOrganizationById
+
+```
+Get-ITGlueConfiguration [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
 ```
 
-### Index_RMMPSA
-```powershell
-Get-ITGlueConfiguration [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterOrganizationID <Int64>] [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>]
- [-FilterContactID <Int64>] [-FilterSerialNumber <String>] [-FilterMacAddress <String>]
- [-FilterAssetTag <String>] [-FilterPsaID <String>] -FilterPsaIntegrationType <String> [-FilterRmmID <String>]
- -FilterRmmIntegrationType <String> [-FilterArchived <String>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### ByOrganization
+
+```
+Get-ITGlueConfiguration [-OrganizationId] <long> [-FilterArchived <bool>] [-FilterAssetTag <string>]
+ [-FilterConfigurationStatusId <long>] [-FilterConfigurationTypeId <long>] [-FilterContactId <long>]
+ [-FilterId <long>] [-FilterMacAddress <string>] [-FilterName <string>]
+ [-FilterOrganizationId <long>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
+ [-FilterRmmId <string>] [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>]
+ [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### IndexPSA
-```powershell
-Get-ITGlueConfiguration [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterOrganizationID <Int64>] [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>]
- [-FilterContactID <Int64>] [-FilterSerialNumber <String>] [-FilterMacAddress <String>]
- [-FilterAssetTag <String>] [-FilterPsaID <String>] -FilterPsaIntegrationType <String>
- [-FilterRmmIntegrationType <String>] [-FilterArchived <String>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### ById
+
+```
+Get-ITGlueConfiguration [-Id] <long> [-Include <string>] [-Raw]
 ```
 
-### Index_RMM
-```powershell
-Get-ITGlueConfiguration [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterOrganizationID <Int64>] [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>]
- [-FilterContactID <Int64>] [-FilterSerialNumber <String>] [-FilterMacAddress <String>]
- [-FilterAssetTag <String>] [-FilterPsaIntegrationType <String>] [-FilterRmmID <String>]
- -FilterRmmIntegrationType <String> [-FilterArchived <String>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
-```
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueConfiguration cmdlet lists all configurations
-in an account or organization
+
+Parameter set [ List ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /configurations endpoint (List all configurations in your account)
+
+Returns a list of configurations for all organizations or for a specified organization.
+
+Example return value with the 'configuration_interfaces' parameter included:
+
+{
+  "data": [
+    {
+      "id": "455",
+      "type": "configurations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+        "name": "HF-SF-CJ452JK",
+        "hostname": "HFSFCJ452JK",
+        "primary-ip": "10.10.2.231",
+        "mac-address": "18-5E-0F-ED-99-9J",
+        "serial-number": "C03R3LT7THV8",
+        "asset-tag": "BP6549",
+        "position": null,
+        "installed-by": null,
+        "purchased-by": null,
+        "notes": null,
+        "operating-system-notes": null,
+        "warranty-expires-at": "2018-05-05",
+        "mitp-device-expiration-date": "2025-06-30",
+        "mitp-end-of-life-date": "2026-12-31",
+        "installed-at": "2010-05-20",
+        "purchased-at": "2010-05-05",
+        "created-at": "2016-09-14T18:15:28.000Z",
+        "updated-at": "2016-09-29T20:55:16.000Z",
+        "organization-short-name": "happy",
+        "configuration-type-id": 65,
+        "configuration-type-name": "Managed Server",
+        "configuration-type-kind": "server",
+        "configuration-status-id": 29,
+        "configuration-status-name": "Active",
+        "manufacturer-id": 60,
+        "manufacturer-name": "Dell",
+        "model-id": 3,
+        "model-name": "Latitude E7470",
+        "operating-system-id": 4,
+        "operating-system-name": "Windows 10",
+        "location-id": null,
+        "location-name": null,
+        "archived": false
+      },
+      "relationships": {
+        "configuration-interfaces": {
+          "data": [
+            {
+              "id": "68",
+              "type": "configuration-interfaces"
+            },
+            {
+              "id": "78",
+              "type": "configuration-interfaces"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "456",
+      "type": "configurations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://mycompany.itglue.com/2/configurations/456",
+        "name": "HF-DET-SW01",
+        "hostname": null,
+        "primary-ip": "10.10.2.254",
+        "mac-address": null,
+        "serial-number": "FR554H",
+        "asset-tag": "3e23e",
+        "position": null,
+        "installed-by": null,
+        "purchased-by": null,
+        "notes": null,
+        "operating-system-notes": null,
+        "warranty-expires-at": "2018-02-27",
+        "mitp-device-expiration-date": null,
+        "mitp-end-of-life-date": null,
+        "installed-at": null,
+        "purchased-at": null,
+        "created-at": "2017-02-14T12:13:24.000Z",
+        "updated-at": "2016-04-19T10:31:16.000Z",
+        "organization-short-name": "happy",
+        "configuration-type-id": 42,
+        "configuration-type-name": "Switch",
+        "configuration-type-kind": "switch",
+        "configuration-status-id": 29,
+        "configuration-status-name": "Active",
+        "manufacturer-id": null,
+        "manufacturer-name": null,
+        "model-id": null,
+        "model-name": null,
+        "operating-system-id": null,
+        "operating-system-name": null,
+        "location-id": null,
+        "location-name": null,
+        "archived": true
+      },
+      "relationships": {
+        "configuration-interfaces": {
+          "data": [
+            {
+              "id": "115",
+              "type": "configuration-interfaces"
+            },
+            {
+              "id": "116",
+              "type": "configuration-interfaces"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganization ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/configurations endpoint (List all configurations for a particular organization)
+
+Returns a list of configurations for all organizations or for a specified organization.
+
+Example return value with the 'configuration_interfaces' parameter included:
+
+{
+  "data": [
+    {
+      "id": "455",
+      "type": "configurations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+        "name": "HF-SF-CJ452JK",
+        "hostname": "HFSFCJ452JK",
+        "primary-ip": "10.10.2.231",
+        "mac-address": "18-5E-0F-ED-99-9J",
+        "serial-number": "C03R3LT7THV8",
+        "asset-tag": "BP6549",
+        "position": null,
+        "installed-by": null,
+        "purchased-by": null,
+        "notes": null,
+        "operating-system-notes": null,
+        "warranty-expires-at": "2018-05-05",
+        "mitp-device-expiration-date": "2025-06-30",
+        "mitp-end-of-life-date": "2026-12-31",
+        "installed-at": "2010-05-20",
+        "purchased-at": "2010-05-05",
+        "created-at": "2016-09-14T18:15:28.000Z",
+        "updated-at": "2016-09-29T20:55:16.000Z",
+        "organization-short-name": "happy",
+        "configuration-type-id": 65,
+        "configuration-type-name": "Managed Server",
+        "configuration-type-kind": "server",
+        "configuration-status-id": 29,
+        "configuration-status-name": "Active",
+        "manufacturer-id": 60,
+        "manufacturer-name": "Dell",
+        "model-id": 3,
+        "model-name": "Latitude E7470",
+        "operating-system-id": 4,
+        "operating-system-name": "Windows 10",
+        "location-id": null,
+        "location-name": null,
+        "archived": false
+      },
+      "relationships": {
+        "configuration-interfaces": {
+          "data": [
+            {
+              "id": "68",
+              "type": "configuration-interfaces"
+            },
+            {
+              "id": "78",
+              "type": "configuration-interfaces"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "456",
+      "type": "configurations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://mycompany.itglue.com/2/configurations/456",
+        "name": "HF-DET-SW01",
+        "hostname": null,
+        "primary-ip": "10.10.2.254",
+        "mac-address": null,
+        "serial-number": "FR554H",
+        "asset-tag": "3e23e",
+        "position": null,
+        "installed-by": null,
+        "purchased-by": null,
+        "notes": null,
+        "operating-system-notes": null,
+        "warranty-expires-at": "2018-02-27",
+        "mitp-device-expiration-date": null,
+        "mitp-end-of-life-date": null,
+        "installed-at": null,
+        "purchased-at": null,
+        "created-at": "2017-02-14T12:13:24.000Z",
+        "updated-at": "2016-04-19T10:31:16.000Z",
+        "organization-short-name": "happy",
+        "configuration-type-id": 42,
+        "configuration-type-name": "Switch",
+        "configuration-type-kind": "switch",
+        "configuration-status-id": 29,
+        "configuration-status-name": "Active",
+        "manufacturer-id": null,
+        "manufacturer-name": null,
+        "model-id": null,
+        "model-name": null,
+        "operating-system-id": null,
+        "operating-system-name": null,
+        "location-id": null,
+        "location-name": null,
+        "archived": true
+      },
+      "relationships": {
+        "configuration-interfaces": {
+          "data": [
+            {
+              "id": "115",
+              "type": "configuration-interfaces"
+            },
+            {
+              "id": "116",
+              "type": "configuration-interfaces"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /configurations/{id} endpoint (Retrieve a configuration)
+
+Returns the details of an existing configuration.
+
+The following example demonstrates a return value for a request with the 'rmm_records', 'configuration_interfaces', and 'attachments' parameters included:
+
+{
+  "data": {
+    "id": "455",
+    "type": "configurations",
+    "attributes": {
+      "organization-id": 2,
+      "organization-name": "Happy Frog",
+      "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+      "name": "HF-SF-CJ452JK",
+      "hostname": "HFSFCJ452JK",
+      "primary-ip": "10.10.2.231",
+      "mac-address": "18-5E-0F-ED-99-9J",
+      "serial-number": "C03R3LT7THV8",
+      "asset-tag": "BP6549",
+      "position": null,
+      "installed-by": null,
+      "purchased-by": null,
+      "notes": null,
+      "operating-system-notes": null,
+      "warranty-expires-at": "2018-05-05",
+      "mitp-device-expiration-date": "2025-06-30",
+      "mitp-end-of-life-date": "2026-12-31",
+      "installed-at": "2010-05-20",
+      "purchased-at": "2010-05-05",
+      "created-at": "2016-09-14T18:15:28.000Z",
+      "updated-at": "2016-09-29T20:55:16.000Z",
+      "organization-short-name": "happy",
+      "configuration-type-id": 65,
+      "configuration-type-name": "Managed Server",
+      "configuration-type-kind": "server",
+      "configuration-status-id": 29,
+      "configuration-status-name": "Active",
+      "manufacturer-id": 60,
+      "manufacturer-name": "Dell",
+      "model-id": 3,
+      "model-name": "Latitude E7470",
+      "operating-system-id": 4,
+      "operating-system-name": "Windows 10",
+      "location-id": null,
+      "location-name": null,
+      "archived": true
+    },
+    "relationships": {
+      "attachments": {
+        "data": [
+          {
+            "id": "11296",
+            "type": "attachments"
+          }
+        ]
+      },
+      "configuration-interfaces": {
+        "data": [
+          {
+            "id": "68",
+            "type": "configuration-interfaces"
+          },
+          {
+            "id": "78",
+            "type": "configuration-interfaces"
+          }
+        ],
+        "rmm-records": {
+          "data": [
+            {
+              "id": "1",
+              "type": "rmm-records"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "11296",
+        "type": "attachments",
+        "attributes": {
+          "name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+          "attachment-file-name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+          "attachment-content-type": "application/pdf",
+          "attachment-file-size": 314368,
+          "ext": "pdf",
+          "viewable": false,
+          "download-url": "http://example.com/attachments/11296",
+          "created-at": "2018-03-01T23:14:18.000Z",
+          "updated-at": "2018-03-01T23:14:18.000Z"
+        }
+      },
+      {
+        "id": "1",
+        "type": "rmm-records",
+        "attributes": {
+          "name": "HF-SF-CJ452JK",
+          "cpu": "Intel Core i5-6200U @ 2.30GHz",
+          "device-type": "Workstation",
+          "disks": [
+            {
+              "name": "C:",
+              "used": 33809235968,
+              "total": 984920096768
+            }
+          ],
+          "external-url": "RMM-URL-link to this configuration",
+          "hostname": "HFPSFCJ452JK",
+          "ip-addresses": [
+            "10.10.2.231"
+          ],
+          "last-login-user": "root",
+          "last-reboot": "2017-02-10T01:33:04.000Z",
+          "last-seen-online": "2017-03-10T18:44:10.000Z",
+          "mac-addresses": [
+            "00-00-00-00-00-00",
+            "00-00-00-00-00-01",
+            "00-00-00-00-00-02",
+          ],
+          "manufacturer-name": "Dell Inc.",
+          "memory-total": 8494514176,
+          "manufacturer-model-name": "Latitude E7470",
+          "ms-office-version": null,
+          "operating-system": "Windows 10",
+          "patches-applied": null,
+          "patches-total": null,
+          "serial-number": "C03R3LT7THV8"
+        },
+        "relationships": {
+          "configuration": {
+            "data": {
+              "id": "455",
+              "type": "configurations"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+
+Parameter set [ ByOrganizationById ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/configurations/{id} endpoint (Retrieve a configuration for a particular organization)
+
+Returns the details of an existing configuration.
+
+The following example demonstrates a return value for a request with the 'rmm_records', 'configuration_interfaces', and 'attachments' parameters included:
+
+{
+  "data": {
+    "id": "455",
+    "type": "configurations",
+    "attributes": {
+      "organization-id": 2,
+      "organization-name": "Happy Frog",
+      "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+      "name": "HF-SF-CJ452JK",
+      "hostname": "HFSFCJ452JK",
+      "primary-ip": "10.10.2.231",
+      "mac-address": "18-5E-0F-ED-99-9J",
+      "serial-number": "C03R3LT7THV8",
+      "asset-tag": "BP6549",
+      "position": null,
+      "installed-by": null,
+      "purchased-by": null,
+      "notes": null,
+      "operating-system-notes": null,
+      "warranty-expires-at": "2018-05-05",
+      "mitp-device-expiration-date": "2025-06-30",
+      "mitp-end-of-life-date": "2026-12-31",
+      "installed-at": "2010-05-20",
+      "purchased-at": "2010-05-05",
+      "created-at": "2016-09-14T18:15:28.000Z",
+      "updated-at": "2016-09-29T20:55:16.000Z",
+      "organization-short-name": "happy",
+      "configuration-type-id": 65,
+      "configuration-type-name": "Managed Server",
+      "configuration-type-kind": "server",
+      "configuration-status-id": 29,
+      "configuration-status-name": "Active",
+      "manufacturer-id": 60,
+      "manufacturer-name": "Dell",
+      "model-id": 3,
+      "model-name": "Latitude E7470",
+      "operating-system-id": 4,
+      "operating-system-name": "Windows 10",
+      "location-id": null,
+      "location-name": null,
+      "archived": true
+    },
+    "relationships": {
+      "attachments": {
+        "data": [
+          {
+            "id": "11296",
+            "type": "attachments"
+          }
+        ]
+      },
+      "configuration-interfaces": {
+        "data": [
+          {
+            "id": "68",
+            "type": "configuration-interfaces"
+          },
+          {
+            "id": "78",
+            "type": "configuration-interfaces"
+          }
+        ],
+        "rmm-records": {
+          "data": [
+            {
+              "id": "1",
+              "type": "rmm-records"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "11296",
+        "type": "attachments",
+        "attributes": {
+          "name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+          "attachment-file-name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+          "attachment-content-type": "application/pdf",
+          "attachment-file-size": 314368,
+          "ext": "pdf",
+          "viewable": false,
+          "download-url": "http://example.com/attachments/11296",
+          "created-at": "2018-03-01T23:14:18.000Z",
+          "updated-at": "2018-03-01T23:14:18.000Z"
+        }
+      },
+      {
+        "id": "1",
+        "type": "rmm-records",
+        "attributes": {
+          "name": "HF-SF-CJ452JK",
+          "cpu": "Intel Core i5-6200U @ 2.30GHz",
+          "device-type": "Workstation",
+          "disks": [
+            {
+              "name": "C:",
+              "used": 33809235968,
+              "total": 984920096768
+            }
+          ],
+          "external-url": "RMM-URL-link to this configuration",
+          "hostname": "HFPSFCJ452JK",
+          "ip-addresses": [
+            "10.10.2.231"
+          ],
+          "last-login-user": "root",
+          "last-reboot": "2017-02-10T01:33:04.000Z",
+          "last-seen-online": "2017-03-10T18:44:10.000Z",
+          "mac-addresses": [
+            "00-00-00-00-00-00",
+            "00-00-00-00-00-01",
+            "00-00-00-00-00-02",
+          ],
+          "manufacturer-name": "Dell Inc.",
+          "memory-total": 8494514176,
+          "manufacturer-model-name": "Latitude E7470",
+          "ms-office-version": null,
+          "operating-system": "Windows 10",
+          "patches-applied": null,
+          "patches-total": null,
+          "serial-number": "C03R3LT7THV8"
+        },
+        "relationships": {
+          "configuration": {
+            "data": {
+              "id": "455",
+              "type": "configurations"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-ITGlueConfigurations
+Get-ITGlueConfiguration
 ```
 
-Returns the first 50 configurations from your ITGlue account
+Returns the result of the /configurations endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueConfiguration -FilterOrganizationID 8765309
-```
 
-Returns the first 50 configurations from the defined organization
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueConfiguration -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for configurations
-in your ITGlue account
+Returns the second page of 10 items from the /configurations endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueConfiguration -AllResults
+```
+
+Returns every item from the /configurations endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueConfiguration -OrganizationId 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/configurations endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueConfiguration -OrganizationId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/configurations endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueConfiguration -OrganizationId 12345 -AllResults
+```
+
+Returns every item from the /organizations/{organization_id}/relationships/configurations endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-ITGlueConfiguration -Id 12345
+```
+
+Returns the result of the /configurations/{id} endpoint
+
+### EXAMPLE 8
+
+```powershell
+Get-ITGlueConfiguration -OrganizationId 12345 -Id 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/configurations/{id} endpoint
 
 ## PARAMETERS
 
-### -OrganizationID
-A valid organization Id in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-A valid configuration Id
+### -FilterArchived
+
+Filter by archived
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -FilterID
-Filter by configuration id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by configuration name
-
-```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationID
-Filter by organization name
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationTypeID
-Filter by configuration type id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationStatusID
-Filter by configuration status id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterContactID
-Filter by contact id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterSerialNumber
-Filter by a configurations serial number
-
-```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterMacAddress
-Filter by a configurations mac address
-
-```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterAssetTag
-Filter by a configurations asset tag
+
+Filter by asset tag
 
 ```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a PSA id
+### -FilterConfigurationStatusId
+
+Filter by configuration status id
 
 ```yaml
-Type: String
-Parameter Sets: Index_RMMPSA, IndexPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterConfigurationTypeId
+
+Filter by configuration type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterContactId
+
+Filter by contact id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterMacAddress
+
+Filter by mac address
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+Filter by name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationId
+
+Filter by organization id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a PSA integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: Index, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: Index_RMMPSA, IndexPSA
-Aliases:
+### -FilterRmmId
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterRmmID
-Filter by a RMM id
+Notes: This must be accompanied by the filter for rmm_integration_type
 
 ```yaml
-Type: String
-Parameter Sets: Index_RMMPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterRmmIntegrationType
-Filter by a RMM integration type
+
+Filter by rmm integration type
 
 Allowed values:
-'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
+'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: Index_RMMPSA, Index_RMM
-Aliases:
+### -FilterSerialNumber
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterArchived
-Filter for archived
+### -Id
 
-Allowed values: (case-sensitive)
-'true', 'false', '0', '1'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Sort
-Sort results by a defined value
-
-Allowed values:
-'name', 'id', 'created_at', 'updated-at',
-'-name', '-id', '-created_at', '-updated-at'
-
-```yaml
-Type: String
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int32
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Include specified assets
+Notes: Comma separated values
 
-Allowed values (Shared):
-adapters_resources, attachments, tickets ,configuration_interfaces,
-dnet_fa_remote_assets, group_resource_accesses ,rmm_records, passwords,
-user_resource_accesses
-
-Allowed values (Index-Unique):
-N/A
-
-Allowed values (Show-Unique):
-active_network_glue_network_devices ,adapters_resources_errors ,authorized_users
-from_configuration_connections, recent_versions, related_items ,rmm_adapters_resources
-rmm_adapters_resources_errors, to_configuration_connections
+Allowed values: 'adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -OrganizationId
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Only required for nested relationships route
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index, Index_RMMPSA, IndexPSA, Index_RMM
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageNumber
+
+Defines the page number to return
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /configurations
+Endpoint : GET /organizations/{organization_id}/relationships/configurations
+Endpoint : GET /configurations/{id}
+Endpoint : GET /organizations/{organization_id}/relationships/configurations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html)
-
-[https://api.itglue.com/developer/#configurations](https://api.itglue.com/developer/#configurations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html)

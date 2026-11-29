@@ -1,103 +1,186 @@
 function Remove-ITGluePassword {
 <#
     .SYNOPSIS
-        Deletes one or more passwords
+        Delete multiple passwords / Delete a password / Delete multiple passwords for a particular organization
 
     .DESCRIPTION
-        The Remove-ITGluePassword cmdlet destroys one or more
-        passwords specified by ID
+        Parameter set [ BulkDestroy ] - The Remove-ITGluePassword cmdlet invokes the DELETE method of the /passwords endpoint (Delete multiple passwords)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Deletes one or more specified passwords. Returns the deleted passwords and a 200 status code if successful.
 
-    .PARAMETER ID
-        Delete a password by id
+        Below is a sample request body with a JSON array to delete multiple objects:
 
-    .PARAMETER FilterID
-        Filter by password id
+        {
+          "data": [
+            {
+              "type": "passwords",
+              "attributes": {
+                 "id": 2
+              }
+            },
+            {
+              "type": "passwords",
+              "attributes": {
+                 "id": 24
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by password name
+        Parameter set [ ById ] - The Remove-ITGluePassword cmdlet invokes the DELETE method of the /passwords/{id} endpoint (Delete a password)
 
-    .PARAMETER FilterOrganizationID
-        Filter for passwords by organization id
+        Destroys a single password with its ID. Returns a 204 status code if successful.
 
-    .PARAMETER FilterPasswordCategoryID
-        Filter by passwords category id
+        Parameter set [ ByOrganizationById ] - The Remove-ITGluePassword cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/passwords/{id} endpoint (Delete multiple passwords for a particular organization)
 
-    .PARAMETER FilterUrl
-        Filter by password url
+        Deletes one or more specified passwords. Returns the deleted passwords and a 200 status code if successful.
 
-    .PARAMETER FilterCachedResourceName
-        Filter by a passwords cached resource name
+        Below is a sample request body with a JSON array to delete multiple objects:
 
-    .PARAMETER FilterArchived
-        Filter for archived
+        {
+          "data": [
+            {
+              "type": "passwords",
+              "attributes": {
+                 "id": 2
+              }
+            },
+            {
+              "type": "passwords",
+              "attributes": {
+                 "id": 24
+              }
+            }
+          ]
+        }
 
-        Allowed values: (case-sensitive)
-        'true', 'false', '0', '1'
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - passwords
+        - attributes (object):
+          - id (integer)
+
+    .PARAMETER FilterArchived
+        Filter by archived
+
+    .PARAMETER FilterCachedResourceName
+        Filter by cached resource name
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPasswordCategoryId
+        Filter by password category id
+
+    .PARAMETER FilterPasswordFolderId
+        Filter by password folder id
+
+    .PARAMETER FilterUrl
+        Filter by url
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+        Notes: Must be a valid Organization Id in your Account
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGluePassword -id 8675309
+        Remove-ITGluePassword -Data @{} -WhatIf
 
-        Deletes the defined password
+        Shows the DELETE request to the /passwords endpoint without sending it
+
+    .EXAMPLE
+        Remove-ITGluePassword -Id 12345 -WhatIf
+
+        Shows the DELETE request to the /passwords/{id} endpoint without sending it
+
+    .EXAMPLE
+        Remove-ITGluePassword -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the DELETE request to the /organizations/{organization_id}/relationships/passwords/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /passwords
+        Endpoint : DELETE /passwords/{id}
+        Endpoint : DELETE /organizations/{organization_id}/relationships/passwords/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Passwords/Remove-ITGluePassword.html
-
-    .LINK
-        https://api.itglue.com/developer/#passwords
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$OrganizationID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByOrganizationById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [string]$FilterName,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [bool]$FilterArchived,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$FilterPasswordCategoryID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [string]$FilterUrl,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
         [string]$FilterCachedResourceName,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [ValidateSet('true','false','0','1', IgnoreCase = $false)]
-        [string]$FilterArchived,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [int64]$FilterPasswordCategoryId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [int64]$FilterPasswordFolderId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [string]$FilterUrl,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -105,39 +188,38 @@ function Remove-ITGluePassword {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'BulkDestroy'  {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/passwords/$ID" }
-                    $false  { $ResourceUri = "/passwords" }
-                }
-
+            'ById' {
+                $ResourceUri = "/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
             }
-            'Destroy'       { $ResourceUri = "/passwords/$ID" }
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id', 'Data' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterCachedResourceName' = 'filter[cached_resource_name]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPasswordCategoryId' = 'filter[password_category_id]'; 'FilterPasswordFolderId' = 'filter[password_folder_id]'; 'FilterUrl' = 'filter[url]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/passwords"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterCachedResourceName' = 'filter[cached_resource_name]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPasswordCategoryId' = 'filter[password_category_id]'; 'FilterPasswordFolderId' = 'filter[password_folder_id]'; 'FilterUrl' = 'filter[url]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'BulkDestroy') {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterName)                { $UriParameters['filter[name]']                 = $FilterName }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization_id]']      = $FilterOrganizationID }
-            if ($FilterPasswordCategoryID)  { $UriParameters['filter[password_category_id]'] = $FilterPasswordCategoryID }
-            if ($FilterUrl)                 { $UriParameters['filter[url]']                  = $FilterUrl }
-            if ($FilterCachedResourceName)  { $UriParameters['filter[cached_resource_name]'] = $FilterCachedResourceName }
-            if ($FilterArchived)            { $UriParameters['filter[archived]']             = $FilterArchived }
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

@@ -1,91 +1,308 @@
 function Get-ITGlueDocumentSection {
 <#
     .SYNOPSIS
-        Returns a list of sections for the specified document
+        List all sections for a document / Retrieve a specific section
 
     .DESCRIPTION
-        The Get-ITGlueDocumentSection cmdlet returns a list of sections
-        for the specified document, ordered by sort
+        Parameter set [ ByDocument ] - The Get-ITGlueDocumentSection cmdlet invokes the GET method of the /documents/{document_id}/relationships/sections endpoint (List all sections for a document)
 
-        Sections are polymorphic and contain different attributes based on resource_type
+        Returns a list of sections for the specified document, ordered by sort. Sections are polymorphic and contain different attributes based on resource_type.
+
+        For Text and Step sections, two content attributes are provided:
+
+        - "content": The raw HTML as stored (with relative image paths)
+        - "rendered-content": Processed HTML with S3 URLs for inline images (use for display)
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "document-sections",
+              "attributes": {
+                "resource-type": "Document::Heading",
+                "resource-id": 10,
+                "level": 1,
+                "content": "Introduction",
+                "sort": 0,
+                "created-at": "2024-01-10T10:00:00.000Z",
+                "updated-at": "2024-01-10T10:00:00.000Z"
+              }
+            },
+            {
+              "id": "2",
+              "type": "document-sections",
+              "attributes": {
+                "resource-type": "Document::Text",
+                "resource-id": 15,
+                "content": "
+        This is <img src="/1065811/docs/2288222/developer/images/794078">
+        ",
+                "rendered-content": "
+        This is <img src="https://s3.region.amazonaws.com/bucket/document/developer/images/000/794/078/original/image.png">
+        ",
+                "sort": 1,
+                "created-at": "2024-01-10T10:05:00.000Z",
+                "updated-at": "2024-01-10T10:05:00.000Z"
+              }
+            },
+            {
+              "id": "3",
+              "type": "document-sections",
+              "attributes": {
+                "resource-type": "Document::Step",
+                "resource-id": 20,
+                "content": "
+        Step 1: <img src="/1065811/docs/2288222/developer/images/794079">
+        ",
+                "rendered-content": "
+        Step 1: <img src="https://s3.region.amazonaws.com/bucket/document/developer/images/000/794/079/original/image.png">
+        ",
+                "duration": 5,
+                "reset-count": false,
+                "document-gallery-id": 5,
+                "sort": 2,
+                "created-at": "2024-01-10T10:10:00.000Z",
+                "updated-at": "2024-01-10T10:10:00.000Z",
+                "document-images": [
+                  {
+                    "id": "8",
+                    "type": "document-images",
+                    "attributes": {
+                      "name": "step-image.png",
+                      "size": 24576,
+                      "created-at": "2024-01-10T10:05:00.000Z",
+                      "updated-at": "2024-01-10T10:05:00.000Z",
+                      "document-id": 20,
+                      "document-gallery-id": 5,
+                      "target": { "type": "gallery", "id": 5 },
+                      "original-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/008/original/step-image.png",
+                      "slim-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/008/slim/step-image.png",
+                      "thumbnail-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/008/thumbnail/step-image.png",
+                      "inline-resource-url": null
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "4",
+              "type": "document-sections",
+              "attributes": {
+                "resource-type": "Document::Gallery",
+                "resource-id": 25,
+                "document-gallery-id": 6,
+                "sort": 3,
+                "created-at": "2024-01-10T10:15:00.000Z",
+                "updated-at": "2024-01-10T10:15:00.000Z",
+                "document-images": [
+                  {
+                    "id": "9",
+                    "type": "document-images",
+                    "attributes": {
+                      "name": "gallery-image-1.jpg",
+                      "size": 102400,
+                      "created-at": "2024-01-10T10:12:00.000Z",
+                      "updated-at": "2024-01-10T10:12:00.000Z",
+                      "document-id": null,
+                      "document-gallery-id": 6,
+                      "target": { "type": "gallery", "id": 6 },
+                      "original-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/009/original/gallery-image-1.jpg",
+                      "slim-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/009/slim/gallery-image-1.jpg",
+                      "thumbnail-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/009/thumbnail/gallery-image-1.jpg",
+                      "inline-resource-url": null
+                    }
+                  },
+                  {
+                    "id": "10",
+                    "type": "document-images",
+                    "attributes": {
+                      "name": "gallery-image-2.jpg",
+                      "size": 98304,
+                      "created-at": "2024-01-10T10:13:00.000Z",
+                      "updated-at": "2024-01-10T10:13:00.000Z",
+                      "document-id": null,
+                      "document-gallery-id": 6,
+                      "target": { "type": "gallery", "id": 6 },
+                      "original-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/010/original/gallery-image-2.jpg",
+                      "slim-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/010/slim/gallery-image-2.jpg",
+                      "thumbnail-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/010/thumbnail/gallery-image-2.jpg",
+                      "inline-resource-url": null
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ByDocumentById ] - The Get-ITGlueDocumentSection cmdlet invokes the GET method of the /documents/{document_id}/relationships/sections/{id} endpoint (Retrieve a specific section)
+
+        Returns details of a specific document section. The attributes returned depend on the resource_type.
+
+        For Text and Step sections, two content attributes are provided:
+
+        - "content": The raw HTML as stored (with relative image paths - use for editing)
+        - "rendered-content": Processed HTML with S3 URLs for inline images (use for display)
+
+        Example return value (Text section with inline image):
+
+        {
+          "data": {
+            "id": "5",
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Text",
+              "resource-id": 30,
+              "content": "
+        Detailed explanation <img src="/1065811/docs/2288222/developer/images/794078">
+        ",
+              "rendered-content": "
+        Detailed explanation <img src="https://s3.region.amazonaws.com/bucket/document/developer/images/000/794/078/original/image.png">
+        ",
+              "sort": 2,
+              "created-at": "2024-01-10T11:00:00.000Z",
+              "updated-at": "2024-01-10T11:30:00.000Z"
+            }
+          }
+        }
+
+        Example return value (Step section with images):
+
+        {
+          "data": {
+            "id": "6",
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Step",
+              "resource-id": 35,
+              "content": "
+        Follow these steps carefully.
+        ",
+              "rendered-content": "
+        Follow these steps carefully.
+        ",
+              "duration": 5,
+              "reset-count": true,
+              "document-gallery-id": 12,
+              "sort": 4,
+              "created-at": "2024-01-10T12:00:00.000Z",
+              "updated-at": "2024-01-10T12:30:00.000Z",
+              "document-images": [
+                {
+                  "id": "20",
+                  "type": "document-images",
+                  "attributes": {
+                    "name": "procedure-image.png",
+                    "size": 51200,
+                    "created-at": "2024-01-10T12:01:00.000Z",
+                    "updated-at": "2024-01-10T12:01:00.000Z",
+                    "document-id": null,
+                    "document-gallery-id": 12,
+                    "target": { "type": "gallery", "id": 12 },
+                    "original-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/020/original/procedure-image.png",
+                    "slim-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/020/slim/procedure-image.png",
+                    "thumbnail-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/020/thumbnail/procedure-image.png",
+                    "inline-resource-url": null
+                  }
+                },
+                {
+                  "id": "21",
+                  "type": "document-images",
+                  "attributes": {
+                    "name": "procedure-image-2.png",
+                    "size": 48000,
+                    "created-at": "2024-01-10T12:02:00.000Z",
+                    "updated-at": "2024-01-10T12:02:00.000Z",
+                    "document-id": null,
+                    "document-gallery-id": 12,
+                    "target": { "type": "gallery", "id": 12 },
+                    "original-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/021/original/procedure-image-2.png",
+                    "slim-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/021/slim/procedure-image-2.png",
+                    "thumbnail-src": "https://s3.region.amazonaws.com/bucket/document/developer/images/000/000/021/thumbnail/procedure-image-2.png",
+                    "inline-resource-url": null
+                  }
+                }
+              ]
+            }
+          }
+        }
 
     .PARAMETER DocumentId
-        A document ID
-
-    .PARAMETER FilterId
-        Filter section ID
-
-    .PARAMETER FilterResourceType
-        Filter document ID
-
-        Document::Text - Rich text content
-        Document::Heading - Heading with level (1-6)
-        Document::Gallery - Image gallery container
-        Document::Step - Procedural step with optional duration and gallery
+        Required for nested relationships route
 
     .PARAMETER FilterDocumentId
-        Filter document ID
+        Filter by document id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterResourceType
+        Filter by resource type
 
     .PARAMETER Sort
-        Sort sections
+        Notes: To Invert order use -, eg: -name Comma separated values
 
-        Allowed values:
-        'sort', 'id', 'created_at', 'updated_at'
-        '-sort', '-id', '-created_at', '-updated_at'
+        Allowed values: 'sort', 'id', 'created_at', 'updated_at'
 
-    .PARAMETER ID
-        Get a document by id
+    .PARAMETER Id
+        Defines the ID of the item
 
-    .EXAMPLE
-        Get-ITGlueDocumentSection -DocumentId 8765309
-
-        Returns all the document sections for the document with the defined id
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Get-ITGlueDocumentSection -DocumentId 123456 -ID 8765309
+        Get-ITGlueDocumentSection -DocumentId 12345
 
-        Returns the defined document sections for the document with the defined id
+        Returns the result of the /documents/{document_id}/relationships/sections endpoint
+
+    .EXAMPLE
+        Get-ITGlueDocumentSection -DocumentId 12345 -Id 12345
+
+        Returns the result of the /documents/{document_id}/relationships/sections/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /documents/{document_id}/relationships/sections
+        Endpoint : GET /documents/{document_id}/relationships/sections/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Get-ITGlueDocumentSection.html
-
-    .LINK
-        https://api.itglue.com/developer/#documentsections
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index', ValueFromPipeline = $true, Mandatory = $true)]
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true, Mandatory = $true)]
+    [CmdletBinding(DefaultParameterSetName = 'ByDocument')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByDocument')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByDocumentById')]
+        [Alias('document_id')]
+        [ValidateNotNullOrEmpty()]
         [int64]$DocumentId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByDocumentById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByDocument')]
+        [int64]$FilterDocumentId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByDocument')]
         [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByDocument')]
         [string]$FilterResourceType,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterDocumentID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'sort', 'id', 'created_at', 'updated_at',
-                        '-sort', '-id', '-created_at', '-updated_at'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByDocument')]
+        [ArgumentCompleter({ @('sort', 'id', 'created_at', 'updated_at', '-sort', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$Id
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -94,27 +311,26 @@ function Get-ITGlueDocumentSection {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/documents/$DocumentId/relationships/sections" }
-            'Show'  { $ResourceUri = "/documents/$DocumentId/relationships/sections/$Id" }
+            'ByDocumentById' {
+                $ResourceUri = "/documents/$([System.Uri]::EscapeDataString($DocumentId))/relationships/sections/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'DocumentId', 'Id'
+            }
+            default {
+                $ResourceUri = "/documents/$([System.Uri]::EscapeDataString($DocumentId))/relationships/sections"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'DocumentId' -NameMap @{ 'FilterDocumentId' = 'filter[document_id]'; 'FilterId' = 'filter[id]'; 'FilterResourceType' = 'filter[resource_type]' }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterId)              { $UriParameters['filter[id]']              = $FilterId }
-            if ($FilterResourceType)    { $UriParameters['filter[resource_type]']   = $FilterResourceType }
-            if ($FilterDocumentId)      { $UriParameters['filter[document_id]']     = $FilterDocumentId }
-            if ($Sort)                  { $UriParameters['sort']                    = $Sort }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

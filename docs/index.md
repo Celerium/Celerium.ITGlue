@@ -1,8 +1,6 @@
 ---
-external help file: Celerium.ITGlue-help.xml
 Module Name: Celerium.ITGlue
 online version: https://github.com/Celerium/Celerium.ITGlue
-schema: 2.0.0
 title: Home
 has_children: true
 layout: default
@@ -11,13 +9,13 @@ nav_order: 1
 
 <h1 align="center">
   <br>
-  <a href="https://ITGlue.com"><img src="https://raw.githubusercontent.com/Celerium/Celerium.ITGlue/refs/heads/main/.github/images/PoSHGallery_Celerium.ITGlue.png" alt="Celerium.ITGlue" width="200"></a>
+  <a href="https://celerium.org"><img src="https://raw.githubusercontent.com/Celerium/Celerium.ITGlue/refs/heads/main/.github/images/PoSHGallery_Celerium.ITGlue.png" alt="Celerium.ITGlue" width="200"></a>
   <br>
   Celerium.ITGlue
   <br>
 </h1>
 
-[![Az_Pipeline][Az_Pipeline-shield]][Az_Pipeline-url]
+[![CI][CI-shield]][CI-url]
 [![GitHub_Pages][GitHub_Pages-shield]][GitHub_Pages-url]
 
 [![PoshGallery_Version][PoshGallery_Version-shield]][PoshGallery_Version-url]
@@ -37,7 +35,7 @@ nav_order: 1
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
-  <a href="https://itglue.com">
+  <a href="https://celerium.org">
     <img src="https://raw.githubusercontent.com/Celerium/Celerium.ITGlue/refs/heads/main/.github/images/PoSHGitHub_Celerium.ITGlue.png" alt="Logo">
   </a>
 
@@ -52,28 +50,54 @@ nav_order: 1
 
 ---
 
+## Buy me a coffee
+
+Whether you use this project, have learned something from it, or just like it, please consider supporting it by buying me a coffee, so I can dedicate more time on open-source projects like this :)
+
+<a href="https://www.buymeacoffee.com/Celerium" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/guidelines/download-assets-sm-2.svg" alt="Buy Me A Coffee" style="width:150px;height:50px;"></a>
+
 ## About The Project
 
-The [Celerium.ITGlue](https://www.powershellgallery.com/packages/Celerium.ITGlue) PowerShell wrapper offers the ability to read, create, and update much of the data within IT Glue's documentation platform. That includes organizations, contacts, configuration items, and more. This module serves to abstract away the details of interacting with IT Glue's API endpoints in such a way that is consistent with PowerShell nomenclature. This gives system administrators and PowerShell developers a convenient and familiar way of using IT Glue's API to create documentation scripts, automation, and integrations.
+The [Celerium.ITGlue](https://www.powershellgallery.com/packages/Celerium.ITGlue) PowerShell wrapper offers a way to read & (with safeguards) change the data of IT Glue's documentation platform, such as organizations, configurations, contacts, locations, passwords, flexible assets, & documents. This module serves to abstract away the details of interacting with IT Glue's API endpoints in such a way that is consistent with PowerShell nomenclature. This gives system administrators and PowerShell developers a convenient and familiar way of using IT Glue's API to create documentation scripts, automation, and integrations.
 
 - :book: **Celerium.ITGlue** project documentation can be found on [Github Pages](https://celerium.github.io/Celerium.ITGlue/)
-- :book: ITGlue's REST API documentation can be found [here](https://api.itglue.com/developer/)
+- :book: ITGlue's REST API documentation can be found in the [ITGlue developer guide](https://api.itglue.com/developer/) & the (unofficial) OpenAPI spec is published in the [ITGlue-OpenAPI](https://github.com/Celerium/ITGlue-OpenAPI) repository
 
-ITGlue features a REST API that makes use of common HTTP request methods. In order to maintain PowerShell best practices, only approved verbs are used.
+A function is generated for every endpoint in the ITGlue OpenAPI spec ([ITGlue-1.118.132.20261114.json](https://github.com/Celerium/Celerium.ITGlue/blob/main/docs/ITGlue-1.118.132.20261114.json)) and every endpoint is tracked in the [endpoints.csv](https://github.com/Celerium/Celerium.ITGlue/blob/main/docs/endpoints.csv) file.
 
-- DELETE -> `Remove-`
-- GET -> `Get-`
-- PATCH -> `Set-`
-- POST -> `New`-
+:warning: **Any function that is not a read-only `Get-` function can change data.** See [Write functions](#write-functions).
 
-Additionally, PowerShell's `verb-noun` nomenclature is respected. Each noun is prefixed with `ITGlue` in an attempt to prevent naming problems.
+In order to maintain PowerShell best practices, only approved verbs are used and PowerShell's `verb-noun` nomenclature is respected. Each noun is prefixed with `ITGlue` in an attempt to prevent naming problems.
 
-For example, one might access the /users/ API endpoint by running the following PowerShell command with the appropriate parameters:
+- GET -> `Get-ITGlue*`
+- POST -> `New-ITGlue*`
+- PATCH -> `Set-ITGlue*` (& `Publish-ITGlueDocument`)
+- DELETE -> `Remove-ITGlue*`
+
+For example, one might access the `/organizations` endpoint by running the following PowerShell command:
 
 ```posh
-Get-ITGlueUser
-or
-Get-ITGlueUser -ID 8675309
+Get-ITGlueOrganization
+```
+
+- Most functions cover more than one endpoint with parameter sets. `Get-ITGlueConfiguration` lists the configurations of the account, `-OrganizationId 12345` lists the configurations of an organization, `-Id 67890` gets one configuration, & `-OrganizationId 12345 -Id 67890` gets one configuration of an organization
+- JSON:API query parameters are PowerShell parameters: `filter[organization_id]` = `-FilterOrganizationId`, `page[size]` = `-PageSize`, `sort` = `-Sort`, & `include` = `-Include` (tab completion shows the allowed sort & include values)
+- By default only the `data` of a response is returned, such as the organizations of `/organizations`. Use `-Raw` to return the full JSON:API response, including the `meta`, `links`, & `included` properties
+- Paged endpoints have `-PageNumber` & `-PageSize` parameters and an `-AllResults` switch that requests every page for you (1000 items per page, the maximum, unless `-PageSize` is used)
+
+### Write functions
+
+The `New-`, `Set-`, `Publish-`, & `Remove-` functions change data in ITGlue. Use them with care on a production account:
+
+- Every write function supports `-WhatIf`, which shows what would be sent without sending anything
+- Every write function has a `ConfirmImpact` of `High`, so PowerShell asks for confirmation before the request is sent unless `-Confirm:$false` is used
+- A write request is never retried automatically
+- The request body is defined with `-Data`, the value of the JSON:API `data` property, such as `@{ type = 'organizations'; attributes = @{ name = 'Celerium' } }`
+- The unit tests, the live tests, & the examples never send a write request (the 1.x example scripts in `examples/Legacy` do, they are marked & never run automatically)
+
+```posh
+# Shows the request that would be sent, nothing is sent
+Set-ITGlueOrganization -Id 12345 -Data @{ type = 'organizations'; attributes = @{ name = 'Celerium' } } -WhatIf
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -86,8 +110,8 @@ This module can be installed directly from the [PowerShell Gallery](https://www.
 Install-Module -Name Celerium.ITGlue
 ```
 
-- :information_source: This module supports PowerShell 5.0+ and *should* work in PowerShell Core.
-- :information_source: If you are running an older version of PowerShell, or if PowerShellGet is unavailable, you can manually download the *main* branch and place the latest version of *Celerium.ITGlue* from the build folder into the *(default)* `C:\Program Files\WindowsPowerShell\Modules` folder.
+- :information_source: This module supports Windows PowerShell 5.1 and PowerShell 7+ on Windows, Linux, & macOS. Every change is tested on all of them by the [CI workflow](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/workflows/ci.yml).
+- :information_source: If PowerShellGet is unavailable, you can manually download the *main* branch and place the latest version of *Celerium.ITGlue* from the build folder into the *(default)* `C:\Program Files\WindowsPowerShell\Modules` folder.
 
 **Celerium.ITGlue** project documentation can be found on [Github Pages](https://celerium.github.io/Celerium.ITGlue/)
 
@@ -95,89 +119,142 @@ Install-Module -Name Celerium.ITGlue
 - Help info and a list of parameters can be found by running `Get-Help <command name>`, such as:
 
 ```posh
-Get-Help Get-ITGlueUser
-Get-Help Get-ITGlueUser -Full
+Get-Help Get-ITGlueConfiguration
+Get-Help Get-ITGlueConfiguration -Full
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Initial Setup
 
-After installing this module, you will need to configure both the *base URI* & *API key* that are used to talk with the ITGlue API.
+After installing this module, you will need to configure both the *base URI* & *API access token* that are used to talk with the ITGlue API.
 
 1. Run `Add-ITGlueBaseURI`
-   - By default, ITGlue's `https://api.itglue.com` URI is used.
-   - If you have your own API gateway or proxy, you may put in your own custom URI by specifying the `-BaseUri` parameter:
-      - `Add-ITGlueBaseURI -BaseUri http://myapi.gateway.celerium.org`
-      <br>
-
-2. Run `Add-ITGlueAPIKey -ApiKey 8675309`
-   - It will prompt you to enter your API key if you do not specify it.
-   - ITGlue API key are generated via the ITGlue portal at *Admin > Settings > API Keys*
+   - By default, ITGlue's `https://api.itglue.com` uri is used (this is also the default when the module is imported)
+   - Use `Add-ITGlueBaseURI -DataCenter EU` (`https://api.eu.itglue.com`) or `-DataCenter AU` (`https://api.au.itglue.com`) for the other data centers
+   - If you have your own API gateway or proxy, you can use `Add-ITGlueBaseURI -BaseURI https://myapi.gateway.example.org`, only `https` is supported
    <br>
 
-3. [**optional**] Run `Export-ITGlueModuleSettings`
+2. Run `Add-ITGlueAPIKey`
+   - It will prompt you to enter your API key as a secure string, or use `Add-ITGlueAPIKey -ApiKey 'your-api-key'`
+   - Create API keys in ITGlue via *Account > Settings > API Keys*. Use a key without password access unless passwords are required
+   - The API key is sent in the `x-api-key` header
+   <br>
+
+3. [**optional**] Run `Test-ITGlueAPIKey`
+   - Makes a single GET request to the `/regions` endpoint to validate the base uri & API key
+   <br>
+
+4. [**optional**] Run `Export-ITGlueModuleSettings`
    - This will create a config file at `%UserProfile%\Celerium.ITGlue` that holds the *base uri* & *API key* information.
    - Next time you run `Import-Module -Name Celerium.ITGlue`, this configuration file will automatically be loaded.
    - :warning: Exporting module settings encrypts your API key in a format that can **only be unencrypted by the user principal** that encrypted the secret. It makes use of .NET DPAPI, which for Windows uses reversible encrypted tied to your user principal. This means that you **cannot copy** your configuration file to another computer or user account and expect it to work.
-   - :warning: However in Linux\Unix operating systems the secret keys are more obfuscated than encrypted so it is recommend to use a more secure & cross-platform storage method.
+   - :warning: However in Linux\Unix operating systems the API key is more obfuscated than encrypted so it is recommend to use environment variables or a more secure & cross-platform storage method.
+
+**Environment variables** (recommended for CI\CD, Linux, & macOS) are loaded when the module is imported and take precedence over the configuration file:
+
+```posh
+$env:ITGLUE_BASE_URI    = 'https://api.itglue.com'   # Optional
+$env:ITGLUE_API_KEY     = 'your-api-key'
+Import-Module -Name Celerium.ITGlue
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Usage
 
-Calling an API resource is as simple as running `Get-ITGlue<resourceName>`
+Calling an API endpoint is as simple as running its `Get-ITGlue*` function.
 
-- The following is a table of supported functions and their corresponding API resources:
-- Table entries with [ `-` ] indicate that the functionality is **NOT** supported by the ITGlue API at this time.
-- Example scripts can be found in the [examples](https://github.com/Celerium/Celerium.ITGlue/tree/main/examples) folder of this repository.
+```posh
+# Get the first 50 organizations (the default page size of the API)
+Get-ITGlueOrganization
 
-|API Resource            |Create                          |Read                            |Update                                     |Delete                         |
-|------------------------|--------------------------------|--------------------------------|-------------------------------------------|-------------------------------|
-|Attachments             |New-ITGlueAttachment            |Get-ITGlueAttachment            |Set-ITGlueAttachment                       |Remove-ITGlueAttachment        |
-|Checklists              |-                               |Get-ITGlueChecklist             |Set-ITGlueChecklist                        |Remove-ITGlueChecklist         |
-|Configuration Interfaces|New-ITGlueConfigurationInterface|Get-ITGlueConfigurationInterface|Set-ITGlueConfigurationInterface           |-                              |
-|Configuration Statuses  |New-ITGlueConfigurationStatus   |Get-ITGlueConfigurationStatus   |Set-ITGlueConfigurationStatus              |-                              |
-|Configuration Types     |New-ITGlueConfigurationType     |Get-ITGlueConfigurationType     |Set-ITGlueConfigurationType                |-                              |
-|Configurations          |New-ITGlueConfiguration         |Get-ITGlueConfiguration         |Set-ITGlueConfiguration                    |Remove-ITGlueConfiguration     |
-|Contact Types           |New-ITGlueContactType           |Get-ITGlueContactType           |Set-ITGlueContactType                      |-                              |
-|Contacts                |New-ITGlueContact               |Get-ITGlueContact               |Set-ITGlueContact                          |Remove-ITGlueContact           |
-|Countries               |-                               |Get-ITGlueCountries             |-                                          |-                              |
-|Document Folders        |New-ITGlueDocumentFolder        |Get-ITGlueDocumentFolder        |Set-ITGlueDocumentFolder                   |Remove-ITGlueDocumentFolder    |
-|Document Images         |New-ITGlueDocumentImage         |Get-ITGlueDocumentImage         |New-ITGlueDocumentImage                    |Remove-ITGlueDocumentImage     |
-|Document Sections       |New-ITGlueDocumentSection       |Get-ITGlueDocumentSection       |Set-ITGlueDocumentSection                  |Remove-ITGlueDocumentSection   |
-|Documents               |New-ITGlueDocument              |Get-ITGlueDocument              |Set-ITGlueDocument & Publish-ITGlueDocument|Remove-ITGlueDocument          |
-|Domains                 |-                               |Get-ITGlueDomains               |-                                          |-                              |
-|Expirations             |-                               |Get-ITGlueExpiration            |-                                          |-                              |
-|Exports                 |New-ITGlueExport                |Get-ITGlueExport                |-                                          |Remove-ITGlueExport            |
-|Flexible Asset Fields   |New-ITGlueFlexibleAssetField    |Get-ITGlueFlexibleAssetField    |Set-ITGlueFlexibleAssetField               |Remove-ITGlueFlexibleAssetField|
-|Flexible Asset Types    |New-ITGlueFlexibleAssetType     |Get-ITGlueFlexibleAssetType     |Set-ITGlueFlexibleAssetType                |-                              |
-|Flexible Assets         |New-ITGlueFlexibleAsset         |Get-ITGlueFlexibleAsset         |Set-ITGlueFlexibleAsset                    |Remove-ITGlueFlexibleAsset     |
-|Groups                  |New-ITGlueGroup                 |Get-ITGlueGroup                 |Set-ITGlueGroup                            |Remove-ITGlueGroup             |
-|Locations               |New-ITGlueLocation              |Get-ITGlueLocation              |Set-ITGlueLocation                         |Remove-ITGlueLocation          |
-|Logs                    |-                               |Get-ITGlueLog                   |-                                          |-                              |
-|Manufacturers           |New-ITGlueManufacturer          |Get-ITGlueManufacturer          |Set-ITGlueManufacturer                     |-                              |
-|Models                  |New-ITGlueModel                 |Get-ITGlueModel                 |Set-ITGlueModel                            |-                              |
-|Operating Systems       |-                               |Get-ITGlueOperatingSystem       |-                                          |-                              |
-|Organization Statuses   |New-ITGlueOrganizationStatus    |Get-ITGlueOrganizationStatus    |Set-ITGlueOrganizationStatus               |Remove-ITGlueOrganizationStatus|
-|Organization Types      |New-ITGlueOrganizationType      |Get-ITGlueOrganizationType      |Set-ITGlueOrganizationType                 |-                              |
-|Organizations           |New-ITGlueOrganization          |Get-ITGlueOrganization          |Set-ITGlueOrganization                     |Remove-ITGlueOrganization      |
-|Password Categories     |New-ITGluePasswordCategory      |Get-ITGluePasswordCategory      |Set-ITGluePasswordCategory                 |-                              |
-|PasswordFolders         |New-ITGluePasswordFolder        |Get-ITGluePasswordFolder        |Set-ITGluePasswordFolder                   |Remove-ITGluePasswordFolder    |
-|Passwords               |New-ITGluePassword              |Get-ITGluePassword              |Set-ITGluePassword                         |Remove-ITGluePassword          |
-|Platforms               |-                               |Get-ITGluePlatform              |-                                          |-                              |
-|Regions                 |-                               |Get-ITGlueRegion                |-                                          |-                              |
-|Related Items           |New-ITGlueRelatedItem           |-                               |Set-ITGlueRelatedItem                      |Remove-ITGlueRelatedItem       |
-|Resource Access         |New-ITGlueResourceAccess        |-                               |Set-ITGlueResourceAccess                   |Remove-ITGlueResourceAccess    |
-|User Metrics            |-                               |Get-ITGlueUserMetric            |-                                          |-                              |
-|Users                   |-                               |Get-ITGlueUser                  |Set-ITGlueUser                             |-                              |
+# Get every organization, 1000 at a time
+Get-ITGlueOrganization -AllResults
 
-Each `Get-ITGlue*` function will respond with the raw data that ITGlue's API provides.
+# Filter, sort, & page
+Get-ITGlueOrganization -FilterName 'Celerium' -Sort '-updated_at' -PageNumber 2 -PageSize 10
 
-- :warning: Returned data is mostly structured the same but can vary between commands.
-  - `data` - The actual information requested (this is what most people care about)
-  - `links` - Links to specific aspects of the data
-  - `meta` - Information about the number of pages of results are available and other metadata.
+# The configurations of an organization & a single configuration with its passwords
+Get-ITGlueConfiguration -OrganizationId 12345 -AllResults
+Get-ITGlueConfiguration -Id 67890 -Include 'passwords'
+
+# Get the meta data (such as the total count), links, & included items
+(Get-ITGlueOrganization -PageSize 1 -Raw).meta.'total-count'
+
+# Flexible assets need the flexible asset type
+Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeId 123 -FilterOrganizationId 12345
+```
+
+- The full list of endpoints & their functions is tracked in the [endpoints.csv](https://github.com/Celerium/Celerium.ITGlue/blob/main/docs/endpoints.csv) file and on [Github Pages](https://celerium.github.io/Celerium.ITGlue/).
+- Example scripts can be found in the [examples](https://github.com/Celerium/Celerium.ITGlue/tree/main/examples) folder of this repository. They only use read-only requests. The 1.x example scripts are kept in [examples/Legacy](https://github.com/Celerium/Celerium.ITGlue/tree/main/examples/Legacy) for reference: most of them create, change, & delete example data & they use the 1.x response format (`.data`)
+
+### Supported functions
+
+The module has **114** public functions in **37** categories that cover all **209** endpoints in the spec (86 GET, 36 POST, 54 PATCH, & 33 DELETE). **35** are read-only `Get-` functions & **79** are write functions. Every endpoint & its function is listed in the [endpoints.csv](https://github.com/Celerium/Celerium.ITGlue/blob/main/docs/endpoints.csv) file.
+
+|Category                |Functions                                                                                          |
+|------------------------|---------------------------------------------------------------------------------------------------|
+|Organizations           |Get-, New-, Set-, & Remove-ITGlueOrganization                                                      |
+|Configurations          |Get-, New-, Set-, & Remove-ITGlueConfiguration, *-ITGlueConfigurationInterface, Status, & Type     |
+|Contacts & Locations    |Get-, New-, Set-, & Remove-ITGlueContact, ITGlueContactType, & ITGlueLocation                      |
+|Documents               |*-ITGlueDocument, Publish-ITGlueDocument, *-ITGlueDocumentFolder, DocumentImage, & DocumentSection |
+|Flexible assets         |*-ITGlueFlexibleAsset, FlexibleAssetType, & FlexibleAssetField                                     |
+|Passwords               |*-ITGluePassword, PasswordCategory, & PasswordFolder                                               |
+|Relationships           |*-ITGlueAttachment, RelatedItem, & ResourceAccess                                                  |
+|Account                 |*-ITGlueGroup, User, UserMetric, Checklist, Export, Expiration, Domain, & Log                      |
+|Reference data          |Get-ITGlueCountry, Region, Manufacturer, Model, OperatingSystem, Platform, & OrganizationStatus\Type|
+
+### Upgrading from 1.x
+
+Version 2.0.0 generates every function from the OpenAPI spec. Every function name of version 1.3.0 still exists, but some behavior changed:
+
+- Functions return the `data` of a response instead of the full response. Code such as `(Get-ITGlueOrganization).data` becomes `Get-ITGlueOrganization`. Use `-Raw` for the full response (`data`, `meta`, `links`, & `included`)
+- `-AllResults` requests 1000 items per page (unless `-PageSize` is used) & returns the items of every page. With `-Raw` the `included` items of every page are returned as well
+- Write functions ask for confirmation (`ConfirmImpact` `High`), use `-Confirm:$false` in scripts that must not prompt
+- The boolean filters & parameters are `[bool]` parameters instead of strings or switches, such as `-FilterArchived $false`, `-FilterImportant $true`, `-FilterEnabled $true`, & `-ShowPassword $false` (`'true'` & `'false'` strings are no longer accepted)
+- `-Sort` & `-Include` accept any value (several values can be comma separated), tab completion shows the documented values
+- `-Id` is only bound from the pipeline by value (`12345 | Get-ITGlueOrganization`), a piped object is not used as an ID because every ITGlue object has an `id` property
+- `-FilterRange` of `Get-ITGlueOrganization` & `Get-ITGlueExpiration` was removed, use `-FilterRangeMyGlueAccountId` & `-FilterRangeExpirationDate`
+- `-Type` of `New-`, `Set-`, & `Remove-ITGlueResourceAccess` was removed, the type is always `resource-accesses`
+- `Remove-ITGlueChecklist`, `Remove-ITGlueConfiguration`, `Remove-ITGlueDocument`, & `Remove-ITGlueDocumentFolder` accept one or more IDs with `-Id` & send them as a bulk delete
+- The parameter sets have new names (`List`, `ById`, `ByOrganization`, `ByOrganizationById`, `BulkUpdate`, `BulkDestroy`, etc.)
+- New functions: `Remove-ITGlueConfigurationInterface`, `Remove-ITGlueConfigurationType`, `Remove-ITGlueContactType`, `Remove-ITGlueFlexibleAssetType`, & `Remove-ITGlueOrganizationType`, and `Set-ITGlueUser` can bulk update users
+- The API key can be loaded from the `ITGLUE_API_KEY` & `ITGLUE_BASE_URI` environment variables. A configuration file created by version 1.x is still loaded
+- The example scripts of version 1.x, which create & change example data, moved to `examples/Legacy` (each one has a LEGACY banner) & a read-only example was added
+
+### Development
+
+The module is built from the files in this repository with the scripts in the [build](https://github.com/Celerium/Celerium.ITGlue/tree/main/build) folder. The same steps are run by the GitHub Actions workflows in [.github/workflows](https://github.com/Celerium/Celerium.ITGlue/tree/main/.github/workflows).
+
+|Script                      |Description                                                                                                  |
+|----------------------------|-------------------------------------------------------------------------------------------------------------|
+|Install-Prerequisites.ps1   |Installs the latest ModuleBuilder, Pester, Microsoft.PowerShell.PlatyPS, & PSScriptAnalyzer                  |
+|New-PublicFunctions.ps1     |(PowerShell 7+) Regenerates every public function, the manifest entries, & `docs/endpoints.csv` from the spec|
+|Get-ITGlueSpec.ps1          |(PowerShell 7+) Downloads the online spec (raw.githubusercontent.com) & saves it as `docs/ITGlue-<version>.json`|
+|Compare-ITGlueSpec.ps1      |Compares the newest local spec in `docs` with the online spec & optionally updates it                         |
+|Invoke-ModuleBuild.ps1      |Builds the module & the spec into `build/Celerium.ITGlue/<version>`                                          |
+|Invoke-PesterTests.ps1      |Runs the Pester tests against the source or built module                                                     |
+|Invoke-HelpContent.ps1      |Regenerates the GitHub pages documentation in `docs` with Microsoft.PowerShell.PlatyPS                       |
+|Publish-CeleriumModule.ps1  |Publishes the built module to the PowerShell Gallery                                                         |
+
+The scripts never delete files. Public functions that are no longer generated are moved to `build/Archive/<date>`.
+
+```posh
+./build/Install-Prerequisites.ps1
+./build/Invoke-ModuleBuild.ps1 -Version 2.0.0
+./build/Invoke-PesterTests.ps1 -Version 2.0.0 -BuildTarget built
+```
+
+To support a newer version of the API, run `./build/Compare-ITGlueSpec.ps1` to see what changed in the online spec compared with the newest spec in `docs`. Run `./build/Get-ITGlueSpec.ps1` to download the online spec as `docs/ITGlue-<version>.json` (a different file with the same name is first copied to `build/Archive`), then run `./build/New-PublicFunctions.ps1`. The function names of the endpoints are defined in the `$FunctionNameMap` table of `New-PublicFunctions.ps1` & the convenience parameters of version 1.x in the `$BodyAttributeMap` table.
+
+**Live tests** make real, read-only GET requests (about 12). They are excluded unless the following environment variables are set and the `Live` tag is included:
+
+```posh
+$env:ITGLUE_API_KEY     = 'your-api-key'
+$env:ITGLUE_BASE_URI    = 'https://api.itglue.com'   # Optional
+./build/Invoke-PesterTests.ps1 -Version 2.0.0 -IncludeTag Live -ExcludeTag Online
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -190,13 +267,13 @@ Contributions are what makes the open-source community such an amazing place to 
 If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
 Don't forget to give the project a star! Thanks again!
 
-See the [CONTRIBUTING](https://github.com/Celerium/Celerium.ITGlue/blob/master/.github/CONTRIBUTING.md) guide for more information about contributing.
+See the [CONTRIBUTING](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/CONTRIBUTING.md) guide for more information about contributing.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## License
 
-Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Celerium.ITGlue/blob/master/LICENSE) for more information.
+Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Celerium.ITGlue/blob/main/LICENSE) for more information.
 
 [![GitHub_License][GitHub_License-shield]][GitHub_License-url]
 
@@ -205,14 +282,14 @@ Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Cel
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
 
-[Az_Pipeline-shield]:               https://img.shields.io/azure-devops/build/AzCelerium/Celerium.ITGlue/12?style=for-the-badge&label=DevOps_Build
-[Az_Pipeline-url]:                  https://dev.azure.com/AzCelerium/Celerium.ITGlue/_build?definitionId=12
+[CI-shield]:                        https://img.shields.io/github/actions/workflow/status/Celerium/Celerium.ITGlue/ci.yml?style=for-the-badge&label=CI
+[CI-url]:                           https://github.com/Celerium/Celerium.ITGlue/actions/workflows/ci.yml
 
 [GitHub_Pages-shield]:              https://img.shields.io/github/actions/workflow/status/celerium/Celerium.ITGlue/pages%2Fpages-build-deployment?style=for-the-badge&label=GitHub%20Pages
 [GitHub_Pages-url]:                 https://github.com/Celerium/Celerium.ITGlue/actions/workflows/pages/pages-build-deployment
 
 [GitHub_License-shield]:            https://img.shields.io/github/license/celerium/Celerium.ITGlue?style=for-the-badge
-[GitHub_License-url]:               https://github.com/Celerium/Celerium.ITGlue/blob/master/LICENSE
+[GitHub_License-url]:               https://github.com/Celerium/Celerium.ITGlue/blob/main/LICENSE
 
 [PoshGallery_Version-shield]:       https://img.shields.io/powershellgallery/v/Celerium.ITGlue?include_prereleases&style=for-the-badge
 [PoshGallery_Version-url]:          https://www.powershellgallery.com/packages/Celerium.ITGlue

@@ -1,392 +1,599 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Organizations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html
 parent: PATCH
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Set-ITGlueOrganization
 ---
 
 # Set-ITGlueOrganization
 
 ## SYNOPSIS
-Updates one or more organizations
+
+Update multiple organizations / Update an organization
 
 ## SYNTAX
 
 ### BulkUpdate (Default)
-```powershell
-Set-ITGlueOrganization [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationTypeID <Int64>]
- [-FilterOrganizationStatusID <Int64>] [-FilterCreatedAt <String>] [-FilterUpdatedAt <String>]
- [-FilterMyGlueAccountID <Int64>] [-FilterPsaIntegrationType <String>] [-FilterGroupID <Int64>]
- [-FilterPrimary <String>] [-FilterExcludeID <Int64>] [-FilterExcludeName <String>]
- [-FilterExcludeOrganizationTypeID <Int64>] [-FilterExcludeOrganizationStatusID <Int64>] -Data <Object>
- [-WhatIf] [-Confirm] [<CommonParameters>]
+
+```
+Set-ITGlueOrganization -Data <Object> [-FilterCreatedAt <string>] [-FilterExcludeId <long>]
+ [-FilterExcludeName <string>] [-FilterExcludeOrganizationStatusId <long>]
+ [-FilterExcludeOrganizationTypeId <long>] [-FilterGroupId <long>] [-FilterId <long>]
+ [-FilterMyGlueAccountId <long>] [-FilterName <string>] [-FilterOrganizationStatusId <long>]
+ [-FilterOrganizationTypeId <long>] [-FilterPrimary <string>] [-FilterPsaId <string>]
+ [-FilterPsaIntegrationType <string>] [-FilterUpdatedAt <string>] [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### Update
-```powershell
-Set-ITGlueOrganization -ID <Int64> -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+### ById
+
+```
+Set-ITGlueOrganization [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### BulkUpdatePSA
-```powershell
-Set-ITGlueOrganization [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationTypeID <Int64>]
- [-FilterOrganizationStatusID <Int64>] [-FilterCreatedAt <String>] [-FilterUpdatedAt <String>]
- [-FilterMyGlueAccountID <Int64>] [-FilterPsaID <String>] -FilterPsaIntegrationType <String>
- [-FilterGroupID <Int64>] [-FilterPrimary <String>] [-FilterExcludeID <Int64>] [-FilterExcludeName <String>]
- [-FilterExcludeOrganizationTypeID <Int64>] [-FilterExcludeOrganizationStatusID <Int64>] -Data <Object>
- [-WhatIf] [-Confirm] [<CommonParameters>]
-```
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Set-ITGlueOrganization cmdlet updates the details of an
-existing organization or multiple organizations
 
-Any attributes you don't specify will remain unchanged
+Parameter set [ BulkUpdate ] - The Set-ITGlueOrganization cmdlet invokes the PATCH method of the /organizations endpoint (Update multiple organizations)
 
-Returns 422 Bad Request error if trying to update an externally synced record on
-attributes other than: alert, description, quick_notes
+Updates a list of organizations, also known as bulk updating.
+Bulk updates using a nested relationships route are not supported.
+Returns 422 Bad Request error if trying to update an externally synced record on attributes other than: alert, description, quick_notes, my_glue_account_id
+
+The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource.
+It will accept a partial representation of objects, as long as the required parameters are present.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON array with one or more objects:
+
+{
+  "data": [
+    {
+      "type": "organizations",
+      "attributes": {
+        "id": 28,
+        "organization-status-id": 70
+      }
+    },
+    {
+      "type": "organizations",
+      "attributes": {
+        "id": 29,
+        "organization-status-id": 70
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Set-ITGlueOrganization cmdlet invokes the PATCH method of the /organizations/{id} endpoint (Update an organization)
+
+Updates the details of an existing organization.
+Returns 422 Bad Request error if trying to update an externally synced record on attributes other than: alert, description, quick_notes, my_glue_account_id
+
+A PATCH request does not require that the entire object resource with all of its attributes be enclosed.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON object, for example:
+
+{
+  "data": {
+    "type": "organizations",
+    "attributes": {
+      "organization-type-id": 86,
+      "organization-status-id": 68,
+      "quick-notes": "Onboarding completed week of September 12",
+      "short-name": "accfit"
+    }
+  }
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Set-ITGlueOrganization -id 8765309 -Data $JsonBody
+Set-ITGlueOrganization -Data @{} -WhatIf
 ```
 
-Updates an organization with the specified JSON body
+Shows the PATCH request to the /organizations endpoint without sending it
 
 ### EXAMPLE 2
+
 ```powershell
-Set-ITGlueOrganization -FilterOrganizationStatusID 12345 -Data $JsonBody
+Set-ITGlueOrganization -Id 12345 -Data @{} -WhatIf
 ```
 
-Updates all defined organization with the specified JSON body
+Shows the PATCH request to the /organizations/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -ID
-Update an organization by id
+### -Confirm
+
+Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: Int64
-Parameter Sets: Update
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by an organization id
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - organizations
+- attributes (object):
+  - alert (string)
+  - description (string)
+  - id (integer) - Required identifier for bulk updates
+  - name (string)
+  - organization_status_id (integer)
+  - organization_type_id (integer)
+  - parent_id (integer)
+  - quick_notes (string)
+  - short_name (string)
 
 ```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by an organization name
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationTypeID
-Filter by an organization type id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationStatusID
-Filter by an organization status id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterCreatedAt
-Filter by when an organization created
+
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterUpdatedAt
-Filter by when an organization updated
+### -FilterExcludeId
+
+Filter by exclude id
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterMyGlueAccountID
-Filter by a MyGlue id
+### -FilterExcludeName
+
+Filter by exclude name
 
 ```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a PSA id
+### -FilterExcludeOrganizationStatusId
+
+Filter by exclude organization status id
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdatePSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterExcludeOrganizationTypeId
+
+Filter by exclude organization type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterGroupId
+
+Filter by group id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterMyGlueAccountId
+
+Filter by my glue account id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+Filter by name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationStatusId
+
+Filter by organization status id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationTypeId
+
+Filter by organization type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPrimary
+
+Filter by primary
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a PSA integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdate
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkUpdatePSA
-Aliases:
+### -FilterUpdatedAt
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterGroupID
-Filter by a group id
+### -Id
+
+Defines the ID of the item
 
 ```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPrimary
-Filter for primary organization
+### -Raw
 
-Allowed values:
-'true', 'false'
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeID
-Filter to excluded a certain organization id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeName
-Filter to excluded a certain organization name
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeOrganizationTypeID
-Filter to excluded a certain organization type id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeOrganizationStatusID
-Filter to excluded a certain organization status id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate, BulkUpdatePSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Data
-JSON body depending on bulk changes or not
-
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
-
-```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
+
+Runs the command in a mode that only reports what would happen without performing the actions.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Confirm
-Prompts you for confirmation before running the cmdlet.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : PATCH /organizations
+Endpoint : PATCH /organizations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html](https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html)
-
-[https://api.itglue.com/developer/#organizations](https://api.itglue.com/developer/#organizations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html)

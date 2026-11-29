@@ -1,95 +1,160 @@
 function Get-ITGlueOperatingSystem {
 <#
     .SYNOPSIS
-        List or show all operating systems
+        List all operating systems / Retrieve an operating system
 
     .DESCRIPTION
-        The Get-ITGlueOperatingSystem cmdlet returns a list of supported operating systems
-        or the details of a defined operating system
+        Parameter set [ List ] - The Get-ITGlueOperatingSystem cmdlet invokes the GET method of the /operating_systems endpoint (List all operating systems)
+
+        Returns a list of supported operating systems.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "operating-systems",
+              "attributes": {
+                "name": "Mac OS X 10.0 Cheetah",
+                "platform-id": 1,
+                "platform-name": "Mac OS",
+                "created-at": "2016-10-12T21:15:00.000Z",
+                "updated-at": "2016-10-12T21:15:00.000Z"
+              }
+            },
+            {
+              "id": "2",
+              "type": "operating-systems",
+              "attributes": {
+                "name": "Mac OS X 10.1 Puma",
+                "platform-id": 1,
+                "platform-name": "Mac OS",
+                "created-at": "2016-10-12T21:15:00.000Z",
+                "updated-at": "2016-10-12T21:15:00.000Z"
+              }
+            },
+            {
+              "id": "3",
+              "type": "operating-systems",
+              "attributes": {
+                "name": "Mac OS X 10.2 Jaguar",
+                "platform-id": 1,
+                "platform-name": "Mac OS",
+                "created-at": "2016-10-12T21:15:00.000Z",
+                "updated-at": "2016-10-12T21:15:00.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueOperatingSystem cmdlet invokes the GET method of the /operating_systems/{id} endpoint (Retrieve an operating system)
+
+        Returns the details of one of the supported operating systems.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "1",
+            "type": "operating-systems",
+            "attributes": {
+              "name": "Mac OS X 10.0 Cheetah",
+              "platform-id": 1,
+              "platform-name": "Mac OS",
+              "created-at": "2016-10-12T21:15:00.000Z",
+              "updated-at": "2016-10-12T21:15:00.000Z"
+            }
+          }
+        }
 
     .PARAMETER FilterName
-        Filter by operating system name
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+        exact match only
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get an operating system by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueOperatingSystem
 
-        Returns the first 50 operating system results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueOperatingSystem -ID 8765309
-
-        Returns the operating systems with the defined id
+        Returns the result of the /operating_systems endpoint
 
     .EXAMPLE
         Get-ITGlueOperatingSystem -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for operating systems
-        in your ITGlue account
+        Returns the second page of 10 items from the /operating_systems endpoint
+
+    .EXAMPLE
+        Get-ITGlueOperatingSystem -AllResults
+
+        Returns every item from the /operating_systems endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueOperatingSystem -Id 12345
+
+        Returns the result of the /operating_systems/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /operating_systems
+        Endpoint : GET /operating_systems/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/OperatingSystems/Get-ITGlueOperatingSystem.html
-
-    .LINK
-        https://api.itglue.com/developer/#operating-systems
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -98,27 +163,28 @@ function Get-ITGlueOperatingSystem {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/operating_systems" }
-            'Show'  { $ResourceUri = "/operating_systems/$ID" }
+            'ById' {
+                $ResourceUri = "/operating_systems/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/operating_systems"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)    { $UriParameters['filter[name]'] = $FilterName }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]'] = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

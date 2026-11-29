@@ -1,100 +1,154 @@
 function Get-ITGlueCountry {
 <#
     .SYNOPSIS
-        Returns a list of supported countries
+        List all countries / Retrieve a country
 
     .DESCRIPTION
-        The Get-ITGlueCountry cmdlet returns a list of supported countries
-        as well or details of one of the supported countries
+        Parameter set [ List ] - The Get-ITGlueCountry cmdlet invokes the GET method of the /countries endpoint (List all countries)
+
+        Returns a list of supported countries.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "countries",
+              "attributes": {
+                "name": "Canada",
+                "iso": "CA"
+              }
+            },
+            {
+              "id": "2",
+              "type": "countries",
+              "attributes": {
+                "name": "United States",
+                "iso": "US"
+              }
+            },
+            {
+              "id": "3",
+              "type": "countries",
+              "attributes": {
+                "name": "Afghanistan",
+                "iso": "AF"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueCountry cmdlet invokes the GET method of the /countries/{id} endpoint (Retrieve a country)
+
+        Returns the details of one of the supported countries.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "1",
+            "type": "countries",
+            "attributes": {
+              "name": "Canada",
+              "iso": "CA"
+            }
+          }
+        }
+
+    .PARAMETER FilterIso
+        Filter by iso
 
     .PARAMETER FilterName
-        Filter by country name
-
-    .PARAMETER FilterISO
-        Filter by country iso abbreviation
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+        exact match only
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a country by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueCountry
 
-        Returns the first 50 results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueCountry -ID 8765309
-
-        Returns the country details with the defined id
+        Returns the result of the /countries endpoint
 
     .EXAMPLE
         Get-ITGlueCountry -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for countries
-        in your ITGlue account
+        Returns the second page of 10 items from the /countries endpoint
+
+    .EXAMPLE
+        Get-ITGlueCountry -AllResults
+
+        Returns every item from the /countries endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueCountry -Id 12345
+
+        Returns the result of the /countries/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /countries
+        Endpoint : GET /countries/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Countries/Get-ITGlueCountry.html
-
-    .LINK
-        https://api.itglue.com/developer/#countries
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterIso,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterISO,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -103,28 +157,28 @@ function Get-ITGlueCountry {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/countries" }
-            'Show'  { $ResourceUri = "/countries/$ID" }
+            'ById' {
+                $ResourceUri = "/countries/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/countries"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterIso' = 'filter[iso]'; 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)    { $UriParameters['filter[name]'] = $FilterName }
-            if ($FilterISO)     { $UriParameters['filter[iso]']  = $FilterISO }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters["page[number]"] = $PageNumber }
-            if ($PageSize)      { $UriParameters["page[size]"]   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

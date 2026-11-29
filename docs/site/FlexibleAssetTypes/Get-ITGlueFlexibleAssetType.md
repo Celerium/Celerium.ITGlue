@@ -1,238 +1,662 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: FlexibleAssetTypes
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueFlexibleAssetType
 ---
 
 # Get-ITGlueFlexibleAssetType
 
 ## SYNOPSIS
-List or show all flexible asset types
+
+List all flexible asset types / Retrieve a flexible asset type
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueFlexibleAssetType [-FilterID <Int64>] [-FilterName <String>] [-FilterIcon <String>]
- [-FilterEnabled <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-Include <String>]
- [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueFlexibleAssetType [-FilterEnabled <bool>] [-FilterIcon <string>] [-FilterId <long>]
+ [-FilterName <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
+ [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueFlexibleAssetType -ID <Int64> [<CommonParameters>]
+### ById
+
 ```
+Get-ITGlueFlexibleAssetType [-Id] <long> [-Include <string>] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueFlexibleAssetType cmdlet returns details on a flexible asset type
-or a list of flexible asset types in your account
+
+Parameter set [ List ] - The Get-ITGlueFlexibleAssetType cmdlet invokes the GET method of the /flexible_asset_types endpoint (List all flexible asset types)
+
+Returns a list of flexible asset types in your account.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "33",
+      "type": "flexible-asset-types",
+      "attributes": {
+        "name": "Email",
+        "description": "Email Platform Information",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z",
+        "icon": "envelope",
+        "show-in-menu": true
+      },
+      "relationships": {
+        "flexible-asset-fields": {
+          "data": [
+            {
+                "id": "401",
+                "type": "flexible-asset-fields"
+            },
+            {
+                "id": "402",
+                "type": "flexible-asset-fields"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "34",
+      "type": "flexible-asset-types",
+      "attributes": {
+        "name": "File Sharing",
+        "description": "Network File Shares",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z",
+        "icon": "file",
+        "show-in-menu": true
+      },
+      "relationships": {
+        "flexible-asset-fields": {
+          "data": [
+            {
+                "id": "425",
+                "type": "flexible-asset-fields"
+            },
+            {
+                "id": "426",
+                "type": "flexible-asset-fields"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "35",
+      "type": "flexible-asset-types",
+      "attributes": {
+        "name": "LAN",
+        "description": "LAN Configuration",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z",
+        "icon": "arrows",
+        "show-in-menu": true
+      },
+      "relationships": {
+        "flexible-asset-fields": {
+          "data": [
+            {
+                "id": "490",
+                "type": "flexible-asset-fields"
+            },
+            {
+                "id": "491",
+                "type": "flexible-asset-fields"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueFlexibleAssetType cmdlet invokes the GET method of the /flexible_asset_types/{id} endpoint (Retrieve a flexible asset type)
+
+Returns the details of an existing flexible asset type.
+
+The following example demonstrates a return value for a request with the 'flexible_asset_fields' parameter included :
+
+{
+  "data": {
+    "id": "33",
+    "type": "flexible-asset-types",
+    "attributes": {
+      "name": "Email",
+      "description": "Email Platform Information",
+      "created-at": "2017-07-27T16:20:43.000Z",
+      "updated-at": "2017-07-27T16:20:43.000Z",
+      "icon": "envelope",
+      "show-in-menu": true
+    },
+    "relationships": {
+      "flexible-asset-fields": {
+        "data": [
+          {
+              "id": "401",
+              "type": "flexible-asset-fields"
+          },
+          {
+              "id": "402",
+              "type": "flexible-asset-fields"
+          },
+          {
+              "id": "403",
+              "type": "flexible-asset-fields"
+          },
+          {
+              "id": "404",
+              "type": "flexible-asset-fields"
+          },
+          {
+              "id": "405",
+              "type": "flexible-asset-fields"
+          },
+          {
+              "id": "406",
+              "type": "flexible-asset-fields"
+          }
+        ]
+      }
+    }
+  },
+  "included": [
+    {
+      "id": 401,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 1,
+        "name": "Domains",
+        "kind": "Tag",
+        "hint": "Tag accepted domains for this email system",
+        "decimals": 0,
+        "default-value": null,
+        "tag-type": "Domains",
+        "required": true,
+        "use-for-title": false,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "domains",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    },
+    {
+      "id": 402,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 2,
+        "name": "Type",
+        "kind": "Select",
+        "hint": "Select the email platform",
+        "decimals": 0,
+        "default-value": "Office 365\nExchange 2016\nExchange 2013\nGoogle Apps\nPOP/IMAP",
+        "tag-type": null,
+        "required": true,
+        "use-for-title": true,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "type",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    },
+    {
+      "id": 403,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 3,
+        "name": "Email Servers",
+        "kind": "Tag",
+        "hint": "Tag server(s) participating in email delivery",
+        "decimals": 0,
+        "default-value": null,
+        "tag-type": "Configurations",
+        "required": false,
+        "use-for-title": false,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "email-servers",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    },
+    {
+      "id": 404,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 4,
+        "name": "Location",
+        "kind": "Select",
+        "hint": "Where is email hosted",
+        "decimals": 0,
+        "default-value": "Cloud\nOn-Premises",
+        "tag-type": null,
+        "required": false,
+        "use-for-title": false,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "location",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    },
+    {
+      "id": 405,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 5,
+        "name": "Inbound Delivery",
+        "kind": "Select",
+        "hint": "How is inbound email delivered",
+        "decimals": 0,
+        "default-value": "Office 365\nGoogle\nProofpoint\nMimecast\nReflexion",
+        "tag-type": null,
+        "required": false,
+        "use-for-title": false,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "inbound-delivery",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    },
+    {
+      "id": 406,
+      "type": "flexible-asset-fields",
+      "attributes": {
+        "flexible-asset-type-id": 33,
+        "order": 6,
+        "name": "Webmail URL",
+        "kind": "Text",
+        "hint": null,
+        "decimals": 0,
+        "default-value": null,
+        "tag-type": null,
+        "required": false,
+        "use-for-title": false,
+        "expiration": false,
+        "show-in-list": true,
+        "name-key": "webmail-url",
+        "created-at": "2017-07-27T16:20:43.000Z",
+        "updated-at": "2017-07-27T16:20:43.000Z"
+      },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    }
+  ]
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueFlexibleAssetType
 ```
 
-Returns the first 50 flexible asset results from your ITGlue account
+Returns the result of the /flexible_asset_types endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueFlexibleAssetType -ID 8765309
-```
 
-Returns the defined flexible asset with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueFlexibleAssetType -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for flexible assets
-in your ITGlue account
+Returns the second page of 10 items from the /flexible_asset_types endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueFlexibleAssetType -AllResults
+```
+
+Returns every item from the /flexible_asset_types endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueFlexibleAssetType -Id 12345
+```
+
+Returns the result of the /flexible_asset_types/{id} endpoint
 
 ## PARAMETERS
 
-### -FilterID
-Filter by a flexible asset id
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by a flexible asset name
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterIcon
-Filter by a flexible asset icon
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterEnabled
-Filter if a flexible asset is enabled
+
+Filter by enabled
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterIcon
 
-Allowed values:
-'name', 'id', 'created_at', 'updated_at',
-'-name', '-id', '-created_at', '-updated_at'
+Filter by icon
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -PageNumber
-Return results starting from the defined number
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -PageSize
-Number of results to return per page
+### -FilterName
 
-The maximum number of page results that can be
-requested is 1000
+Filter by name
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values:
-'flexible_asset_fields'
+Notes: Comma separated values
+
+Allowed values: 'flexible_asset_fields'
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-A valid flexible asset id in your account
+### -PageNumber
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -PageSize
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'id', 'name', 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /flexible_asset_types
+Endpoint : GET /flexible_asset_types/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html)
-
-[https://api.itglue.com/developer/#flexible-asset-types](https://api.itglue.com/developer/#flexible-asset-types)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html)

@@ -4,50 +4,89 @@ function Remove-ITGluePasswordFolder {
         Delete multiple password folders for a particular organization
 
     .DESCRIPTION
-        The Remove-ITGluePasswordFolder cmdlet deletes one or more
-        specified password folders
+        The Remove-ITGluePasswordFolder cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/password_folders endpoint (Delete multiple password folders for a particular organization)
 
-        Returns the deleted password folders and a 200 status code if successful
-        Returns 422 Unprocessable Entity error if trying to delete a password folder
-        that has dependent folders or passwords.
+        Deletes one or more specified password folders. Returns the deleted password folders and a 200 status code if successful. Returns 422 Unprocessable Entity error if trying to delete a password folder that has dependent folders or passwords.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Below is a sample request body with a JSON array to delete multiple objects:
+
+        {
+          "data": [
+            {
+              "type": "password-folders",
+              "attributes": {
+                "id": 2
+              }
+            },
+            {
+              "type": "password-folders",
+              "attributes": {
+                "id": 4
+              }
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - password_folders
+        - attributes (object):
+          - id (integer)
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterParentId
+        Filter by parent id
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGluePasswordFolder -OrganizationID 12345 -Data $JsonBody
+        Remove-ITGluePasswordFolder -OrganizationId 12345 -Data @{} -WhatIf
 
-        Deletes one or more specified password folders with the defined JSON object
+        Shows the DELETE request to the /organizations/{organization_id}/relationships/password_folders endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /organizations/{organization_id}/relationships/password_folders
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Remove-ITGluePasswordFolder.html
-
-    .LINK
-        https://api.itglue.com/developer/#password-folders
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'BulkDestroy', ValueFromPipeline = $true, Mandatory = $true)]
-        [int64]$OrganizationID,
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true)]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterParentId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -55,11 +94,26 @@ function Remove-ITGluePasswordFolder {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/organizations/$OrganizationID/relationships/password_folders"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]' }
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
+        }
 
     }
 

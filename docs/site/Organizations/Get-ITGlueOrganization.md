@@ -1,474 +1,719 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Organizations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueOrganization
 ---
 
 # Get-ITGlueOrganization
 
 ## SYNOPSIS
-List or show all organizations
+
+List all organizations in your account / Retrieve an organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueOrganization [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationTypeID <Int64>]
- [-FilterOrganizationStatusID <Int64>] [-FilterCreatedAt <String>] [-FilterUpdatedAt <String>]
- [-FilterMyGlueAccountID <Int64>] [-FilterPsaIntegrationType <String>] [-FilterGroupID <Int64>]
- [-FilterPrimary <String>] [-FilterExcludeID <Int64>] [-FilterExcludeName <String>]
- [-FilterExcludeOrganizationTypeID <Int64>] [-FilterExcludeOrganizationStatusID <Int64>]
- [-FilterRange <String>] [-FilterRangeMyGlueAccountID <Int64>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueOrganization [-FilterCreatedAt <string>] [-FilterExcludeId <long>]
+ [-FilterExcludeName <string>] [-FilterExcludeOrganizationStatusId <long>]
+ [-FilterExcludeOrganizationTypeId <long>] [-FilterGroupId <long>] [-FilterId <long>]
+ [-FilterMyGlueAccountId <long>] [-FilterName <string>] [-FilterOrganizationStatusId <long>]
+ [-FilterOrganizationTypeId <long>] [-FilterPrimary <string>] [-FilterPsaId <string>]
+ [-FilterPsaIntegrationType <string>] [-FilterRangeMyGlueAccountId <long>]
+ [-FilterUpdatedAt <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### IndexPSA
-```powershell
-Get-ITGlueOrganization [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationTypeID <Int64>]
- [-FilterOrganizationStatusID <Int64>] [-FilterCreatedAt <String>] [-FilterUpdatedAt <String>]
- [-FilterMyGlueAccountID <Int64>] [-FilterPsaID <String>] -FilterPsaIntegrationType <String>
- [-FilterGroupID <Int64>] [-FilterPrimary <String>] [-FilterExcludeID <Int64>] [-FilterExcludeName <String>]
- [-FilterExcludeOrganizationTypeID <Int64>] [-FilterExcludeOrganizationStatusID <Int64>]
- [-FilterRange <String>] [-FilterRangeMyGlueAccountID <Int64>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### ById
+
+```
+Get-ITGlueOrganization [-Id] <long> [-Include <string>] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueOrganization -ID <Int64> [-Include <String>] [<CommonParameters>]
-```
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueOrganization cmdlet returns a list of organizations
-or details for a single organization in your account
+
+Parameter set [ List ] - The Get-ITGlueOrganization cmdlet invokes the GET method of the /organizations endpoint (List all organizations in your account)
+
+Returns a list of organizations in your account.
+
+Any quick notes on an organization will be truncated to the first 250 characters.
+The full quick notes are available via the Show request.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "2",
+      "type": "organizations",
+      "attributes": {
+        "name": "Happy Frog",
+        "alert": null,
+        "description": null,
+        "organization-type-id": 86,
+        "organization-type-name": "Customer",
+        "organization-status-id": 68,
+        "organization-status-name": "Active",
+        "primary": false,
+        "logo": "",
+        "quick-notes": null,
+        "short-name": "happy",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z",
+        "parent-id": "1",
+        "ancestor-ids": "[1,6]"
+      }
+    },
+    {
+      "id": "6",
+      "type": "organizations",
+      "attributes": {
+        "name": "Kraken Techs",
+        "alert": null,
+        "description": null,
+        "organization-type-id": 15,
+        "organization-type-name": "Owner",
+        "organization-status-id": 68,
+        "organization-status-name": "Active",
+        "primary": true,
+        "logo": "",
+        "quick-notes": null,
+        "short-name": "kraken",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z",
+        "parent-id": "1",
+        "ancestor-ids": "[1,6]"
+      }
+    },
+    {
+      "id": "9",
+      "type": "organizations",
+      "attributes": {
+        "name": "Dell Support",
+        "alert": null,
+        "description": null,
+        "organization-type-id": 87,
+        "organization-type-name": "Vendor",
+        "organization-status-id": 68,
+        "organization-status-name": "Active",
+        "primary": false,
+        "logo": "",
+        "quick-notes": null,
+        "short-name": "dell",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z",
+        "parent-id": "1",
+        "ancestor-ids": "[1,6]"
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueOrganization cmdlet invokes the GET method of the /organizations/{id} endpoint (Retrieve an organization)
+
+Returns the details of an existing organization.
+
+Example return value:
+
+{
+  "data": {
+    "id": "2",
+    "type": "organizations",
+    "attributes": {
+      "name": "Happy Frog",
+      "alert": null,
+      "description": null,
+      "organization-type-id": 86,
+      "organization-type-name": "Customer",
+      "organization-status-id": 68,
+      "organization-status-name": "Active",
+      "primary": false,
+      "logo": "",
+      "quick-notes": null,
+      "short-name": "happy",
+      "created-at": "2016-09-14T17:02:44.000Z",
+      "updated-at": "2016-09-14T17:02:44.000Z",
+      "parent-id": "1",
+      "ancestor-ids": "[1,6]"
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueOrganization
 ```
 
-Returns the first 50 organizations results from your ITGlue account
+Returns the result of the /organizations endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueOrganization -ID 8765309
-```
 
-Returns the organization with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueOrganization -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for organizations
-in your ITGlue account
+Returns the second page of 10 items from the /organizations endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueOrganization -AllResults
+```
+
+Returns every item from the /organizations endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueOrganization -Id 12345
+```
+
+Returns the result of the /organizations/{id} endpoint
 
 ## PARAMETERS
 
-### -FilterID
-Filter by an organization id
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by an organization name
-
-```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationTypeID
-Filter by an organization type id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationStatusID
-Filter by an organization status id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterCreatedAt
-Filter by when an organization created
+
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterUpdatedAt
-Filter by when an organization updated
+### -FilterExcludeId
+
+Filter by exclude id
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterMyGlueAccountID
-Filter by a MyGlue id
+### -FilterExcludeName
+
+Filter by exclude name
 
 ```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a PSA id
+### -FilterExcludeOrganizationStatusId
+
+Filter by exclude organization status id
 
 ```yaml
-Type: String
-Parameter Sets: IndexPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterExcludeOrganizationTypeId
+
+Filter by exclude organization type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterGroupId
+
+Filter by group id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterMyGlueAccountId
+
+Filter by my glue account id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+Filter by name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationStatusId
+
+Filter by organization status id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationTypeId
+
+Filter by organization type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPrimary
+
+Filter by primary
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a PSA integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: IndexPSA
-Aliases:
+### -FilterRangeMyGlueAccountId
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by range my glue account id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterGroupID
-Filter by a group id
+### -FilterUpdatedAt
+
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
 
 ```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPrimary
-Filter for primary organization
+### -Id
 
-Allowed values:
-'true', 'false'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeID
-Filter to excluded a certain organization id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeName
-Filter to excluded a certain organization name
-
-```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeOrganizationTypeID
-Filter to excluded a certain organization type id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterExcludeOrganizationStatusID
-Filter to excluded a certain organization status id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterRange
-Filter organizations by range
-
-```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterRangeMyGlueAccountID
-Filter MyGLue organization id range
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Sort
-Sort results by a defined value
-
-Allowed values:
-'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name',
-'created_at', 'short_name', 'my_glue_account_id', '-name', '-id', '-updated_at',
-'-organization_status_name', '-organization_type_name', '-created_at',
-'-short_name', '-my_glue_account_id'
-
-```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int32
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ID
-Get an organization by id
-
-```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values (Shared):
-adapters_resources, attachments, rmm_companies
+Notes: Comma separated values
 
-Allowed values (Index-Unique):
-N/A
-
-Allowed values (Show-Unique):
-N/A
+Allowed values: 'adapters_resources', 'attachments', 'rmm_companies'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -PageNumber
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Defines the page number to return
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index, IndexPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /organizations
+Endpoint : GET /organizations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html](https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html)
-
-[https://api.itglue.com/developer/#organizations](https://api.itglue.com/developer/#organizations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html)

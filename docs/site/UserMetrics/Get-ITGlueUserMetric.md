@@ -1,209 +1,319 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: UserMetrics
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueUserMetric
 ---
 
 # Get-ITGlueUserMetric
 
 ## SYNOPSIS
-Lists all user metrics
+
+List all user metrics
 
 ## SYNTAX
 
-```powershell
-Get-ITGlueUserMetric [-FilterUserID <Int64>] [-FilterOrganizationID <Int64>] [-FilterResourceType <String>]
- [-FilterDate <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-AllResults]
- [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-ITGlueUserMetric [[-FilterDate] <string>] [[-FilterOrganizationId] <long>]
+ [[-FilterResourceType] <string>] [[-FilterUserId] <long>] [[-PageNumber] <long>]
+ [[-PageSize] <long>] [[-Sort] <string>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-ITGlueUserMetric cmdlet lists all user metrics
+
+The Get-ITGlueUserMetric cmdlet invokes the GET method of the /user_metrics endpoint (List all user metrics)
+
+Returns a list of the user metrics in your account.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "23948",
+      "type": "user-metrics",
+      "attributes": {
+        "user-id": 54,
+        "organization-id": 226,
+        "resource-type": "Active Directory",
+        "created": 1,
+        "viewed": 5,
+        "edited": 1,
+        "deleted": 0,
+        "date": "2017-08-27"
+      }
+    },
+    {
+      "id": "23947",
+      "type": "user-metrics",
+      "attributes": {
+        "user-id": 54,
+        "organization-id": 226,
+        "resource-type": "Configuration",
+        "created": 2,
+        "viewed": 24,
+        "edited": 3,
+        "deleted": 1,
+        "date": "2017-08-27"
+      }
+    }
+  ]
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueUserMetric
 ```
 
-Returns the first 50 user metric results from your ITGlue account
+Returns the result of the /user_metrics endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueUserMetric -FilterUserID 12345
-```
 
-Returns the user metric for the user with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueUserMetric -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for user metrics
-in your ITGlue account
+Returns the second page of 10 items from the /user_metrics endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueUserMetric -AllResults
+```
+
+Returns every item from the /user_metrics endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -FilterUserID
-Filter by user id
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationID
-Filter for users metrics by organization id
-
-```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterResourceType
-Filter for user metrics by resource type
-
-Example:
-    'Configurations','Passwords','Active Directory'
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterDate
-Filter for users metrics by a date range
 
-The dates are UTC
-
-The specified string must be a date range and comma-separated start_date, end_date
-
-Use * for unspecified start_date or end_date
-
-Date ranges longer than a week may be disallowed for performance reasons
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterOrganizationId
 
-Allowed values:
-'id', 'created', 'viewed', 'edited', 'deleted', 'date',
-'-id', '-created', '-viewed', '-edited', '-deleted', '-date'
+Filter by organization id
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterResourceType
+
+Filter by resource type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 2
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterUserId
+
+Filter by user id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 3
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 4
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 5
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'id', 'created', 'viewed', 'edited', 'deleted', 'date'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 6
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /user_metrics
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html](https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html)
-
-[https://api.itglue.com/developer/#accounts-user-metrics-daily](https://api.itglue.com/developer/#accounts-user-metrics-daily)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html)

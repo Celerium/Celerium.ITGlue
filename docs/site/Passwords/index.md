@@ -6,14 +6,14 @@ has_children: true
 ## Passwords - endpoint help & documentation
 
 {: .highlight }
-Some functions will handle more than one endpoint and the numbers below show the total endpoints **not** the total functions
+Some functions will handle more than one endpoint and the numbers below show the total endpoints **not** the total functions. Write endpoints (POST, PUT, PATCH, DELETE) change data in ITGlue, use `-WhatIf` to preview a request
 
-| **Method** | **Endpoint Count**  |
-|------------|---------------------|
-| DELETE     | 3       |
-| GET        | 4          |
-| PATCH      | 3        |
-| POST       | 2         |
-| PUT        | 0          |
+| **Method** | **Implemented** | **Total** |
+|------------|-----------------|-----------|
+| GET        | 4           | 4       |
+| POST       | 2           | 2       |
+| PUT        | 0           | 0       |
+| PATCH      | 3           | 3       |
+| DELETE     | 3           | 3       |
 
-Have a look around and if you would like to contribute please read over the [Contributing guide](https://github.com/Celerium/Celerium.ITGlue/blob/master/.github/CONTRIBUTING.md)
+Have a look around and if you would like to contribute please read over the [Contributing guide](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/CONTRIBUTING.md)

@@ -1,124 +1,440 @@
 function Get-ITGlueFlexibleAssetType {
 <#
     .SYNOPSIS
-        List or show all flexible asset types
+        List all flexible asset types / Retrieve a flexible asset type
 
     .DESCRIPTION
-        The Get-ITGlueFlexibleAssetType cmdlet returns details on a flexible asset type
-        or a list of flexible asset types in your account
+        Parameter set [ List ] - The Get-ITGlueFlexibleAssetType cmdlet invokes the GET method of the /flexible_asset_types endpoint (List all flexible asset types)
 
-    .PARAMETER FilterID
-        Filter by a flexible asset id
+        Returns a list of flexible asset types in your account.
 
-    .PARAMETER FilterName
-        Filter by a flexible asset name
+        Example return value:
 
-    .PARAMETER FilterIcon
-        Filter by a flexible asset icon
+        {
+          "data": [
+            {
+              "id": "33",
+              "type": "flexible-asset-types",
+              "attributes": {
+                "name": "Email",
+                "description": "Email Platform Information",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z",
+                "icon": "envelope",
+                "show-in-menu": true
+              },
+              "relationships": {
+                "flexible-asset-fields": {
+                  "data": [
+                    {
+                        "id": "401",
+                        "type": "flexible-asset-fields"
+                    },
+                    {
+                        "id": "402",
+                        "type": "flexible-asset-fields"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "34",
+              "type": "flexible-asset-types",
+              "attributes": {
+                "name": "File Sharing",
+                "description": "Network File Shares",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z",
+                "icon": "file",
+                "show-in-menu": true
+              },
+              "relationships": {
+                "flexible-asset-fields": {
+                  "data": [
+                    {
+                        "id": "425",
+                        "type": "flexible-asset-fields"
+                    },
+                    {
+                        "id": "426",
+                        "type": "flexible-asset-fields"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "35",
+              "type": "flexible-asset-types",
+              "attributes": {
+                "name": "LAN",
+                "description": "LAN Configuration",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z",
+                "icon": "arrows",
+                "show-in-menu": true
+              },
+              "relationships": {
+                "flexible-asset-fields": {
+                  "data": [
+                    {
+                        "id": "490",
+                        "type": "flexible-asset-fields"
+                    },
+                    {
+                        "id": "491",
+                        "type": "flexible-asset-fields"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueFlexibleAssetType cmdlet invokes the GET method of the /flexible_asset_types/{id} endpoint (Retrieve a flexible asset type)
+
+        Returns the details of an existing flexible asset type.
+
+        The following example demonstrates a return value for a request with the 'flexible_asset_fields' parameter included :
+
+        {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types",
+            "attributes": {
+              "name": "Email",
+              "description": "Email Platform Information",
+              "created-at": "2017-07-27T16:20:43.000Z",
+              "updated-at": "2017-07-27T16:20:43.000Z",
+              "icon": "envelope",
+              "show-in-menu": true
+            },
+            "relationships": {
+              "flexible-asset-fields": {
+                "data": [
+                  {
+                      "id": "401",
+                      "type": "flexible-asset-fields"
+                  },
+                  {
+                      "id": "402",
+                      "type": "flexible-asset-fields"
+                  },
+                  {
+                      "id": "403",
+                      "type": "flexible-asset-fields"
+                  },
+                  {
+                      "id": "404",
+                      "type": "flexible-asset-fields"
+                  },
+                  {
+                      "id": "405",
+                      "type": "flexible-asset-fields"
+                  },
+                  {
+                      "id": "406",
+                      "type": "flexible-asset-fields"
+                  }
+                ]
+              }
+            }
+          },
+          "included": [
+            {
+              "id": 401,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 1,
+                "name": "Domains",
+                "kind": "Tag",
+                "hint": "Tag accepted domains for this email system",
+                "decimals": 0,
+                "default-value": null,
+                "tag-type": "Domains",
+                "required": true,
+                "use-for-title": false,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "domains",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            },
+            {
+              "id": 402,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 2,
+                "name": "Type",
+                "kind": "Select",
+                "hint": "Select the email platform",
+                "decimals": 0,
+                "default-value": "Office 365\nExchange 2016\nExchange 2013\nGoogle Apps\nPOP/IMAP",
+                "tag-type": null,
+                "required": true,
+                "use-for-title": true,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "type",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            },
+            {
+              "id": 403,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 3,
+                "name": "Email Servers",
+                "kind": "Tag",
+                "hint": "Tag server(s) participating in email delivery",
+                "decimals": 0,
+                "default-value": null,
+                "tag-type": "Configurations",
+                "required": false,
+                "use-for-title": false,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "email-servers",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            },
+            {
+              "id": 404,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 4,
+                "name": "Location",
+                "kind": "Select",
+                "hint": "Where is email hosted",
+                "decimals": 0,
+                "default-value": "Cloud\nOn-Premises",
+                "tag-type": null,
+                "required": false,
+                "use-for-title": false,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "location",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            },
+            {
+              "id": 405,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 5,
+                "name": "Inbound Delivery",
+                "kind": "Select",
+                "hint": "How is inbound email delivered",
+                "decimals": 0,
+                "default-value": "Office 365\nGoogle\nProofpoint\nMimecast\nReflexion",
+                "tag-type": null,
+                "required": false,
+                "use-for-title": false,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "inbound-delivery",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            },
+            {
+              "id": 406,
+              "type": "flexible-asset-fields",
+              "attributes": {
+                "flexible-asset-type-id": 33,
+                "order": 6,
+                "name": "Webmail URL",
+                "kind": "Text",
+                "hint": null,
+                "decimals": 0,
+                "default-value": null,
+                "tag-type": null,
+                "required": false,
+                "use-for-title": false,
+                "expiration": false,
+                "show-in-list": true,
+                "name-key": "webmail-url",
+                "created-at": "2017-07-27T16:20:43.000Z",
+                "updated-at": "2017-07-27T16:20:43.000Z"
+              },
+              "relationships": {
+                "flexible-asset-type": {
+                  "data": {
+                    "id": "33",
+                    "type": "flexible-asset-types"
+                  }
+                }
+              }
+            }
+          ]
+        }
 
     .PARAMETER FilterEnabled
-        Filter if a flexible asset is enabled
+        Filter by enabled
 
-    .PARAMETER Sort
-        Sort results by a defined value
+    .PARAMETER FilterIcon
+        Filter by icon
 
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+    .PARAMETER FilterId
+        Filter by id
 
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
+    .PARAMETER FilterName
+        Filter by name
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values:
-        'flexible_asset_fields'
+        Allowed values: 'flexible_asset_fields'
 
-    .PARAMETER ID
-        A valid flexible asset id in your account
+    .PARAMETER PageNumber
+        Defines the page number to return
+
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'id', 'name', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueFlexibleAssetType
 
-        Returns the first 50 flexible asset results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueFlexibleAssetType -ID 8765309
-
-        Returns the defined flexible asset with the defined id
+        Returns the result of the /flexible_asset_types endpoint
 
     .EXAMPLE
         Get-ITGlueFlexibleAssetType -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for flexible assets
-        in your ITGlue account
+        Returns the second page of 10 items from the /flexible_asset_types endpoint
+
+    .EXAMPLE
+        Get-ITGlueFlexibleAssetType -AllResults
+
+        Returns every item from the /flexible_asset_types endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueFlexibleAssetType -Id 12345
+
+        Returns the result of the /flexible_asset_types/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /flexible_asset_types
+        Endpoint : GET /flexible_asset_types/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.html
-
-    .LINK
-        https://api.itglue.com/developer/#flexible-asset-types
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterName,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [bool]$FilterEnabled,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterIcon,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet('true', 'false')]
-        [string]$FilterEnabled,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$PageNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet('flexible_asset_fields')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [ArgumentCompleter({ @('flexible_asset_fields') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('id', 'name', 'created_at', 'updated_at', '-id', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -127,32 +443,28 @@ function Get-ITGlueFlexibleAssetType {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/flexible_asset_types" }
-            'Show'  { $ResourceUri = "/flexible_asset_types/$ID" }
+            'ById' {
+                $ResourceUri = "/flexible_asset_types/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/flexible_asset_types"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterEnabled' = 'filter[enabled]'; 'FilterIcon' = 'filter[icon]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)      { $UriParameters['filter[id]']       = $FilterID }
-            if ($FilterName)    { $UriParameters['filter[name]']     = $FilterName }
-            if ($FilterIcon)    { $UriParameters['filter[icon]']     = $FilterIcon }
-            if ($FilterEnabled) { $UriParameters['filter[enabled]']  = $FilterEnabled }
-            if ($Sort)          { $UriParameters['sort']             = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]']     = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']       = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if($Include) { $UriParameters['include'] = $Include }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

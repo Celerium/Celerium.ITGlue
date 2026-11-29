@@ -1,95 +1,152 @@
 function Get-ITGlueOrganizationType {
 <#
     .SYNOPSIS
-        List or show all organization types
+        List all organization types / Retrieve an organization type
 
     .DESCRIPTION
-        The Get-ITGlueOrganizationType cmdlet returns a list of organization types
-        or the details of a single organization type in your account
+        Parameter set [ List ] - The Get-ITGlueOrganizationType cmdlet invokes the GET method of the /organization_types endpoint (List all organization types)
+
+        Returns a list of organization types in your account.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "86",
+              "type": "organization-types",
+              "attributes": {
+                "name": "Customer",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+              "id": "87",
+              "type": "organization-types",
+              "attributes": {
+                "name": "Vendor",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+              "id": "88",
+              "type": "organization-types",
+              "attributes": {
+                "name": "Testing Only",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueOrganizationType cmdlet invokes the GET method of the /organization_types/{id} endpoint (Retrieve an organization type)
+
+        Returns the details of an existing organization type.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "86",
+            "type": "organization-types",
+            "attributes": {
+              "name": "Customer",
+              "created-at": "2016-09-14T17:02:44.000Z",
+              "updated-at": "2016-09-14T17:02:44.000Z"
+            }
+          }
+        }
 
     .PARAMETER FilterName
-        Filter by organization type name
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+        exact match only
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a organization type by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueOrganizationType
 
-        Returns the first 50 organization types from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueOrganizationType -ID 8765309
-
-        Returns the organization type with the defined id
+        Returns the result of the /organization_types endpoint
 
     .EXAMPLE
         Get-ITGlueOrganizationType -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for organization types
-        in your ITGlue account
+        Returns the second page of 10 items from the /organization_types endpoint
+
+    .EXAMPLE
+        Get-ITGlueOrganizationType -AllResults
+
+        Returns every item from the /organization_types endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueOrganizationType -Id 12345
+
+        Returns the result of the /organization_types/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /organization_types
+        Endpoint : GET /organization_types/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html
-
-    .LINK
-        https://api.itglue.com/developer/#organization-types
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -98,30 +155,31 @@ function Get-ITGlueOrganizationType {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/organization_types" }
-            'Show'  { $ResourceUri = "/organization_types/$ID" }
+            'ById' {
+                $ResourceUri = "/organization_types/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/organization_types"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)    { $UriParameters['filter[name]'] = $FilterName }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]'] = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 
-    end{}
+    end {}
 
 }

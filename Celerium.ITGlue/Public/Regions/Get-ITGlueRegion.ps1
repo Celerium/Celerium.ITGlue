@@ -1,115 +1,259 @@
 function Get-ITGlueRegion {
 <#
     .SYNOPSIS
-        List or show all regions
+        List all regions / List all regions for a particular country / Retrieve a region / Retrieve a region for a paricular country
 
     .DESCRIPTION
-        The Get-ITGlueRegion cmdlet returns a list of supported regions
-        or the details of a single support region
+        Parameter set [ List ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /regions endpoint (List all regions)
 
-    .PARAMETER CountryID
-        Get regions by country id
+        Returns a list of supported regions.
 
-    .PARAMETER FilterName
-        Filter by region name
+        Example return value:
 
-    .PARAMETER FilterISO
-        Filter by region iso abbreviation
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "regions",
+              "attributes": {
+                "name": "Alberta",
+                "iso": "AB",
+                "country-id": 1
+              }
+            },
+            {
+              "id": "2",
+              "type": "regions",
+              "attributes": {
+                "name": "British Columbia",
+                "iso": "BC",
+                "country-id": 1
+              }
+            },
+            {
+              "id": "3",
+              "type": "regions",
+              "attributes": {
+                "name": "Manitoba",
+                "iso": "MB",
+                "country-id": 1
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterCountryID
+        Parameter set [ ByCountry ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /countries/{country_id}/relationships/regions endpoint (List all regions for a particular country)
+
+        Returns a list of supported regions.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "regions",
+              "attributes": {
+                "name": "Alberta",
+                "iso": "AB",
+                "country-id": 1
+              }
+            },
+            {
+              "id": "2",
+              "type": "regions",
+              "attributes": {
+                "name": "British Columbia",
+                "iso": "BC",
+                "country-id": 1
+              }
+            },
+            {
+              "id": "3",
+              "type": "regions",
+              "attributes": {
+                "name": "Manitoba",
+                "iso": "MB",
+                "country-id": 1
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /regions/{id} endpoint (Retrieve a region)
+
+        Returns the details of one of the supported regions.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "1",
+            "type": "regions",
+            "attributes": {
+              "name": "Alberta",
+              "iso": "AB",
+              "country-id": 1
+            }
+          }
+        }
+
+        Parameter set [ ByCountryById ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /countries/{country_id}/relationships/regions/{id} endpoint (Retrieve a region for a paricular country)
+
+        Returns the details of one of the supported regions.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "1",
+            "type": "regions",
+            "attributes": {
+              "name": "Alberta",
+              "iso": "AB",
+              "country-id": 1
+            }
+          }
+        }
+
+    .PARAMETER FilterCountryId
         Filter by country id
 
-    .PARAMETER Sort
-        Sort results by a defined value
+    .PARAMETER FilterIso
+        Filter by iso
 
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+    .PARAMETER FilterName
+        exact match only
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a region by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER CountryId
+        Only required for nested relationships route.
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueRegion
 
-        Returns the first 50 region results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueRegion -ID 8765309
-
-        Returns the region with the defined id
+        Returns the result of the /regions endpoint
 
     .EXAMPLE
         Get-ITGlueRegion -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for regions
-        in your ITGlue account
+        Returns the second page of 10 items from the /regions endpoint
+
+    .EXAMPLE
+        Get-ITGlueRegion -AllResults
+
+        Returns every item from the /regions endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueRegion -CountryId 12345
+
+        Returns the result of the /countries/{country_id}/relationships/regions endpoint
+
+    .EXAMPLE
+        Get-ITGlueRegion -CountryId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /countries/{country_id}/relationships/regions endpoint
+
+    .EXAMPLE
+        Get-ITGlueRegion -CountryId 12345 -AllResults
+
+        Returns every item from the /countries/{country_id}/relationships/regions endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueRegion -Id 12345
+
+        Returns the result of the /regions/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueRegion -CountryId 12345 -Id 12345
+
+        Returns the result of the /countries/{country_id}/relationships/regions/{id} endpoint
 
     .NOTES
-        2024-09-26 - Using the "country_id" parameter does not appear to
-        function at this time for either parameter set
+        Endpoint : GET /regions
+        Endpoint : GET /countries/{country_id}/relationships/regions
+        Endpoint : GET /regions/{id}
+        Endpoint : GET /countries/{country_id}/relationships/regions/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html
-
-    .LINK
-        https://api.itglue.com/developer/#regions
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$CountryID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByCountry')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByCountryById')]
+        [Alias('country_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$CountryId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByCountryById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [int64]$FilterCountryId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [string]$FilterIso,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterISO,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Int]$FilterCountryID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByCountry')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -118,35 +262,37 @@ function Get-ITGlueRegion {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' {
-                if ($CountryID) {   $ResourceUri = "/countries/$CountryID/relationships/regions" }
-                else{               $ResourceUri = "/regions" }
+            'ByCountry' {
+                $ResourceUri = "/countries/$([System.Uri]::EscapeDataString($CountryId))/relationships/regions"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'CountryId' -NameMap @{ 'FilterCountryId' = 'filter[country_id]'; 'FilterIso' = 'filter[iso]'; 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show'  {
-                if ($CountryID) {   $ResourceUri = "/countries/$CountryID/relationships/regions/$ID" }
-                else{               $ResourceUri = "/regions/$ID" }
+            'ById' {
+                $ResourceUri = "/regions/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            'ByCountryById' {
+                $ResourceUri = "/countries/$([System.Uri]::EscapeDataString($CountryId))/relationships/regions/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'CountryId', 'Id'
+            }
+            default {
+                $ResourceUri = "/regions"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterCountryId' = 'filter[country_id]'; 'FilterIso' = 'filter[iso]'; 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)        { $UriParameters['filter[name]']         = $FilterName }
-            if ($FilterISO)         { $UriParameters['filter[iso]']          = $FilterISO }
-            if ($FilterCountryID)   { $UriParameters['filter[CountryID]']    = $FilterCountryID }
-            if ($Sort)              { $UriParameters['sort']                 = $Sort }
-            if ($PageNumber)        { $UriParameters['page[number]']         = $PageNumber }
-            if ($PageSize)          { $UriParameters['page[size]']           = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

@@ -1,181 +1,390 @@
 function Get-ITGlueLocation {
 <#
     .SYNOPSIS
-        List or show all location
+        List all locations in your account / List all locations for a particular organization / Retrieve a location / Retrieve a location for a particular organization
 
     .DESCRIPTION
-        The Get-ITGlueLocation cmdlet returns a list of locations for
-        all organizations or for a specified organization
+        Parameter set [ List ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /locations endpoint (List all locations in your account)
 
-    .PARAMETER OrganizationID
-        The valid organization id in your account
+        Returns a list of locations for all organizations or for a specified organization.
 
-    .PARAMETER FilterID
-        Filter by a location id
+        Example return value:
 
-    .PARAMETER FilterName
-        Filter by a location name
+        {
+          "data": [
+            {
+              "id": "795",
+              "type": "locations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "San Francisco - HQ",
+                "primary": true,
+                "address-1": "120 Kearny Street",
+                "address-2": "Unit 508",
+                "city": "San Francisco",
+                "postal-code": "94108",
+                "region-id": 26,
+                "region-name": "California",
+                "country-id": 84,
+                "country-name": "United States",
+                "phone": "4152132000",
+                "fax": "4152132004",
+                "notes": null,
+                "created-at": "2016-11-08T23:02:06.000Z",
+                "updated-at": "2016-11-08T23:02:06.000Z",
+                "formatted-phone": "(415) 213-2000",
+                "formatted-fax": "(415) 213-2004"
+              }
+            },
+            {
+              "id": "796",
+              "type": "locations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "Detroit - Finance",
+                "primary": false,
+                "address-1": "2014 E Madison Street",
+                "address-2": "Ste 400",
+                "city": "Detroit",
+                "postal-code": "98122",
+                "region-id": 102,
+                "region-name": "Michigan",
+                "country-id": 84,
+                "country-name": "United States",
+                "phone": "3137182000",
+                "fax": "3137182002",
+                "notes": null,
+                "created-at": "2016-11-08T23:02:06.000Z",
+                "updated-at": "2016-11-08T23:02:06.000Z",
+                "formatted-phone": "(313) 718-2000",
+                "formatted-fax": "(313) 718-2002"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ByOrganization ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/locations endpoint (List all locations for a particular organization)
+
+        Returns a list of locations for all organizations or for a specified organization.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "795",
+              "type": "locations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "San Francisco - HQ",
+                "primary": true,
+                "address-1": "120 Kearny Street",
+                "address-2": "Unit 508",
+                "city": "San Francisco",
+                "postal-code": "94108",
+                "region-id": 26,
+                "region-name": "California",
+                "country-id": 84,
+                "country-name": "United States",
+                "phone": "4152132000",
+                "fax": "4152132004",
+                "notes": null,
+                "created-at": "2016-11-08T23:02:06.000Z",
+                "updated-at": "2016-11-08T23:02:06.000Z",
+                "formatted-phone": "(415) 213-2000",
+                "formatted-fax": "(415) 213-2004"
+              }
+            },
+            {
+              "id": "796",
+              "type": "locations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "Detroit - Finance",
+                "primary": false,
+                "address-1": "2014 E Madison Street",
+                "address-2": "Ste 400",
+                "city": "Detroit",
+                "postal-code": "98122",
+                "region-id": 102,
+                "region-name": "Michigan",
+                "country-id": 84,
+                "country-name": "United States",
+                "phone": "3137182000",
+                "fax": "3137182002",
+                "notes": null,
+                "created-at": "2016-11-08T23:02:06.000Z",
+                "updated-at": "2016-11-08T23:02:06.000Z",
+                "formatted-phone": "(313) 718-2000",
+                "formatted-fax": "(313) 718-2002"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /locations/{id} endpoint (Retrieve a location)
+
+        Returns the details of an existing location.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "795",
+            "type": "locations",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "name": "San Francisco - HQ",
+              "primary": true,
+              "address-1": "120 Kearny Street",
+              "address-2": "Unit 508",
+              "city": "San Francisco",
+              "postal-code": "94108",
+              "region-id": 26,
+              "region-name": "California",
+              "country-id": 84,
+              "country-name": "United States",
+              "phone": "4152132000",
+              "fax": "4152132004",
+              "notes": null,
+              "created-at": "2016-11-08T23:02:06.000Z",
+              "updated-at": "2016-11-08T23:02:06.000Z",
+              "formatted-phone": "(415) 213-2000",
+              "formatted-fax": "(415) 213-2004"
+            }
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/locations/{id} endpoint (Retrieve a location for a particular organization)
+
+        Returns the details of an existing location.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "795",
+            "type": "locations",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "name": "San Francisco - HQ",
+              "primary": true,
+              "address-1": "120 Kearny Street",
+              "address-2": "Unit 508",
+              "city": "San Francisco",
+              "postal-code": "94108",
+              "region-id": 26,
+              "region-name": "California",
+              "country-id": 84,
+              "country-name": "United States",
+              "phone": "4152132000",
+              "fax": "4152132004",
+              "notes": null,
+              "created-at": "2016-11-08T23:02:06.000Z",
+              "updated-at": "2016-11-08T23:02:06.000Z",
+              "formatted-phone": "(415) 213-2000",
+              "formatted-fax": "(415) 213-2004"
+            }
+          }
+        }
 
     .PARAMETER FilterCity
-        Filter by a location city
+        Filter by city
 
-    .PARAMETER FilterRegionID
-        Filter by a location region id
+    .PARAMETER FilterCountryId
+        Filter by country id
 
-    .PARAMETER FilterCountryID
-        Filter by a location country id
+    .PARAMETER FilterId
+        Filter by id
 
-    .PARAMETER FilterOrganizationID
-        Filter by an organization ID
+    .PARAMETER FilterName
+        Filter by name
 
-    .PARAMETER FilterPsaID
-        Filter by a psa integration id
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a psa integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
-
-    .PARAMETER ID
-        Get a location by id
+    .PARAMETER FilterRegionId
+        Filter by region id
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values (Shared):
-        adapters_resources, attachments, group_resource_accesses,
-        passwords ,user_resource_accesses
+        Allowed values: 'adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Show-Unique):
-        recent_versions ,related_items ,authorized_users
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'primary', 'created_at', 'updated_at'
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid organization ID in your account.
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueLocation
 
-        Returns the first 50 location results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueLocation -ID 8765309
-
-        Returns the location with the defined id
+        Returns the result of the /locations endpoint
 
     .EXAMPLE
         Get-ITGlueLocation -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for locations
-        in your ITGlue account
+        Returns the second page of 10 items from the /locations endpoint
+
+    .EXAMPLE
+        Get-ITGlueLocation -AllResults
+
+        Returns every item from the /locations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueLocation -OrganizationId 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/locations endpoint
+
+    .EXAMPLE
+        Get-ITGlueLocation -OrganizationId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/locations endpoint
+
+    .EXAMPLE
+        Get-ITGlueLocation -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/locations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueLocation -Id 12345
+
+        Returns the result of the /locations/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueLocation -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/locations/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /locations
+        Endpoint : GET /organizations/{organization_id}/relationships/locations
+        Endpoint : GET /locations/{id}
+        Endpoint : GET /organizations/{organization_id}/relationships/locations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html
-
-    .LINK
-        https://api.itglue.com/developer/#locations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterCity,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterRegionID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterCountryId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterCountryID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$FilterOrganizationID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterPsaID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterRegionId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$PageNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$PageSize,
-
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet(   'adapters_resources', 'attachments', 'group_resource_accesses', 'passwords',
-                        'user_resource_accesses', 'recent_versions', 'related_items', 'authorized_users'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [ArgumentCompleter({ @('adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('name', 'id', 'primary', 'created_at', 'updated_at', '-name', '-id', '-primary', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -183,57 +392,38 @@ function Get-ITGlueLocation {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'Index*'   {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/locations" }
-                    $false  { $ResourceUri = "/locations" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/locations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterCity' = 'filter[city]'; 'FilterCountryId' = 'filter[country_id]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRegionId' = 'filter[region_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show'  {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/locations/$ID" }
-                    $false  { $ResourceUri = "/locations/$ID" }
-                }
-
+            'ById' {
+                $ResourceUri = "/locations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
             }
-
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/locations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/locations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterCity' = 'filter[city]'; 'FilterCountryId' = 'filter[country_id]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRegionId' = 'filter[region_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if (($PSCmdlet.ParameterSetName -like 'Index*')) {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterName)                { $UriParameters['filter[name]']                 = $FilterName }
-            if ($FilterCity)                { $UriParameters['filter[city]']                 = $FilterCity }
-            if ($FilterRegionID)            { $UriParameters['filter[region_id]']            = $FilterRegionID }
-            if ($FilterCountryID)           { $UriParameters['filter[country_id]']            = $FilterCountryID }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization_id]']      = $FilterOrganizationID }
-            if ($FilterPsaIntegrationType)  { $UriParameters['filter[psa_integration_type]'] = $FilterPsaIntegrationType }
-            if ($Sort)                      { $UriParameters['sort']                         = $Sort }
-            if ($PageNumber)                { $UriParameters['page[number]']                 = $PageNumber }
-            if ($PageSize)                  { $UriParameters['page[size]']                   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -eq 'IndexPSA') {
-            $UriParameters['filter[psa_id]'] = $FilterPsaID
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if($Include) {
-            $UriParameters['include'] = $Include
-        }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

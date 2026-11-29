@@ -35,7 +35,7 @@ function Get-ITGlueModuleSettings {
             $env:USERPROFILE\Celerium.ITGlue\config.psd1
 
     .EXAMPLE
-        Get-ITGlueModuleSettings -ITGlueConfigPath C:\Celerium.ITGlue -ITGlueConfigFile MyConfig.psd1 -openConfFile
+        Get-ITGlueModuleSettings -ITGlueConfigPath C:\Celerium.ITGlue -ITGlueConfigFile MyConfig.psd1 -OpenConfigFile
 
         Opens the configuration file from the defined location in the default editor
 
@@ -52,12 +52,15 @@ function Get-ITGlueModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Index')]
     Param (
         [Parameter()]
+        [Alias('ITGlueConfPath')]
         [string]$ITGlueConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.ITGlue"}else{".Celerium.ITGlue"}) ),
 
         [Parameter()]
+        [Alias('ITGlueConfFile')]
         [string]$ITGlueConfigFile = 'config.psd1',
 
         [Parameter()]
+        [Alias('OpenConfFile')]
         [switch]$OpenConfigFile
     )
 
@@ -73,7 +76,7 @@ function Get-ITGlueModuleSettings {
                 Invoke-Item -Path $ITGlueConfig
             }
             else{
-                Import-LocalizedData -BaseDirectory $ITGlueConfigPath -FileName $ITGlueConfigFile
+                Import-LocalizedData -BaseDirectory $ITGlueConfigPath -Filename $ITGlueConfigFile
             }
 
         }

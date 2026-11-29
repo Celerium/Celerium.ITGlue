@@ -1,65 +1,141 @@
 function Set-ITGlueDocumentFolder {
 <#
     .SYNOPSIS
-        Updates one or more document folders
+        Update multiple document folders / Update a document folder for a particular organization
 
     .DESCRIPTION
-        The Set-ITGlueDocumentFolder cmdlet updates one or
-        more existing document folders
+        Parameter set [ BulkUpdate ] - The Set-ITGlueDocumentFolder cmdlet invokes the PATCH method of the /document_folders endpoint (Update multiple document folders)
 
-        Any attributes you don't specify will remain unchanged
+        Updates a list of document folders, also known as bulk updating. Bulk updates using a nested relationships route are not supported.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your Account
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER ID
-        The document folder id to update
+        The request body must contain a JSON array with one or more objects:
+
+        {
+          "data": [
+            {
+              "type": "document-folders",
+              "attributes": {
+                "id": 1,
+                "name": "Parent Folder"
+              }
+            },
+            {
+              "type": "document-folders",
+              "attributes": {
+                "id": 2,
+                "name": "Child Folder"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ByOrganizationById ] - The Set-ITGlueDocumentFolder cmdlet invokes the PATCH method of the /organizations/{organization_id}/relationships/document_folders/{id} endpoint (Update a document folder for a particular organization)
+
+        Updates the details of an existing document folder.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "document-folders",
+            "attributes": {
+              "name": "Folder Name"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
+
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - document_folders
+        - attributes (object):
+          - id (integer) - Required identifier for bulk updates
+          - my_glue (boolean)
+          - name (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - parent_id (integer)
+          - restricted (boolean)
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterParentId
+        Filter by parent id
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER NewName
         The new name of the document folder
 
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Sets the name attribute of the request body when -Data is not used
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueDocumentFolder -ID 8675309 -Data $JsonBody
+        Set-ITGlueDocumentFolder -Data @{} -WhatIf
 
-        Updates the defined document folder with the specified JSON body
+        Shows the PATCH request to the /document_folders endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueDocumentFolder -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /organizations/{organization_id}/relationships/document_folders/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /document_folders
+        Endpoint : PATCH /organizations/{organization_id}/relationships/document_folders/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentFolders/Set-ITGlueDocumentFolder.html
-
-    .LINK
-        https://api.itglue.com/developer/#document-folders
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterParentId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
         [ValidateNotNullOrEmpty()]
         [string]$NewName,
 
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -67,27 +143,42 @@ function Set-ITGlueDocumentFolder {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($PSCmdlet.ParameterSetName) {
-            'Update'        { $ResourceUri = "/organizations/$OrganizationID/relationships/document_folders/$ID" }
-            'BulkUpdate'    { $ResourceUri = "/document_folders" }
-        }
+        $HasData = $false
+        $RequestData = @{}
 
-        if ($PSCmdlet.ParameterSetName -eq 'Update') {
-            $Data = @{
-                type        = 'document-folders'
-                attributes  = @{
-                    name = $NewName
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/document_folders/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id', 'Data', 'NewName'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+                else {
+                    $Attributes = @{}
+                    if ($PSBoundParameters.ContainsKey('NewName')) { $Attributes['name'] = $NewName }
+                    if ($Attributes.Count -eq 0) { throw "[ $FunctionName ] - Define -Data or at least one of -NewName" }
+                    $HasData = $true
+                    $RequestData = @{ type = 'document-folders'; attributes = $Attributes }
                 }
+            }
+            default {
+                $ResourceUri = "/document_folders"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
+        }
 
     }
 

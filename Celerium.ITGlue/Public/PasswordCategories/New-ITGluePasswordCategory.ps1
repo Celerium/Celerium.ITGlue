@@ -1,43 +1,64 @@
 function New-ITGluePasswordCategory {
 <#
     .SYNOPSIS
-        Creates a password category
+        Create a password category
 
     .DESCRIPTION
-        The New-ITGluePasswordCategory cmdlet creates a new password category
-        in your account
+        The New-ITGluePasswordCategory cmdlet invokes the POST method of the /password_categories endpoint (Create a password category)
+
+        Creates a new password category in your account. Returns the created object if successful.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "password-categories",
+            "attributes": {
+              "name": "Active Directory"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - password_categories
+        - attributes (object):
+          - name (string)
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGluePasswordCategory -Data $JsonBody
+        New-ITGluePasswordCategory -Data @{} -WhatIf
 
-        Creates a new password category with the specified JSON body
+        Shows the POST request to the /password_categories endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /password_categories
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/PasswordCategories/New-ITGluePasswordCategory.html
-
-    .LINK
-        https://api.itglue.com/developer/#password-categories
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
         [Parameter(Mandatory = $true)]
-        $Data
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -45,16 +66,29 @@ function New-ITGluePasswordCategory {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = '/password_categories'
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/password_categories"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }
 
-    end{}
+    end {}
 
 }

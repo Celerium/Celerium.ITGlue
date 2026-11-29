@@ -26,10 +26,8 @@ function Get-ITGlueBaseURI {
 
     process {
 
-        switch ([bool]$ITGlueModuleBaseURI) {
-            $true   { $ITGlueModuleBaseURI }
-            $false  { Write-Warning "The ITGlue base URI is not set. Run Add-ITGlueBaseURI to set the base URI." }
-        }
+        if ([bool]$ITGlueModuleBaseURI) { $ITGlueModuleBaseURI }
+        else { Write-Warning "The ITGlue base URI is not set. Run Add-ITGlueBaseURI to set the base URI." }
 
     }
 

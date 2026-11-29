@@ -1,64 +1,92 @@
 function Remove-ITGlueRelatedItem {
 <#
     .SYNOPSIS
-        Deletes one or more related items
+        Delete multiple related items
 
     .DESCRIPTION
-        The Remove-ITGlueRelatedItem cmdlet deletes one or more specified
-        related items
+        The Remove-ITGlueRelatedItem cmdlet invokes the DELETE method of the /{resource_type}/{resource_id}/relationships/related_items endpoint (Delete multiple related items)
+
+        Deletes one or more specified related items. Returns the deleted related items and a 200 status code if successful.
+
+        Below is a sample request body with a JSON array to delete multiple objects:
+
+        {
+          "data": [
+            {
+              "type": "related_items",
+              "attributes": {
+                "id": 2
+              }
+            },
+            {
+              "type": "related_items",
+              "attributes": {
+                "id": 4
+              }
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER ResourceType
         The resource type of the parent resource
 
         Allowed values:
-        'checklists', 'checklist_templates', 'configurations', 'contacts',
-        'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates',
-        'flexible_assets', 'tickets'
+        'checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets'
 
-    .PARAMETER ResourceID
-        The id of the related item
+    .PARAMETER ResourceId
+        The resource id of the parent resource.
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - related_items
+        - attributes (object):
+          - id (integer)
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueRelatedItem -ResourceType passwords -ResourceID 8675309 -Data $JsonBody
+        Remove-ITGlueRelatedItem -ResourceType 'checklists' -ResourceId 12345 -Data @{} -WhatIf
 
-        Deletes the defined related item on the defined resource with the structured
-        JSON object
+        Shows the DELETE request to the /{resource_type}/{resource_id}/relationships/related_items endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /{resource_type}/{resource_id}/relationships/related_items
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/RelatedItems/Remove-ITGlueRelatedItem.html
-
-    .LINK
-        https://api.itglue.com/developer/#related-items
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(Mandatory = $true)]
-        [ValidateSet(   'checklists', 'checklist_templates', 'configurations', 'contacts',
-                        'documents', 'domains','folders', 'locations', 'passwords', 'ssl_certificates',
-                        'flexible_assets', 'tickets')]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets')]
         [string]$ResourceType,
 
-        [Parameter(Mandatory = $true)]
-        [int64]$ResourceID,
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ResourceId,
 
         [Parameter(Mandatory = $true)]
-        $Data
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -66,12 +94,25 @@ function Remove-ITGlueRelatedItem {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/$ResourceType/$ResourceID/relationships/related_items"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/$([System.Uri]::EscapeDataString($ResourceType))/$([System.Uri]::EscapeDataString($ResourceId))/relationships/related_items"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ResourceType', 'ResourceId', 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

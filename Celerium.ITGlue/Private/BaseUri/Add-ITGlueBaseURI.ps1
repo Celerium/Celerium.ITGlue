@@ -7,22 +7,24 @@ function Add-ITGlueBaseURI {
         The Add-ITGlueBaseURI cmdlet sets the base URI which is used
         to construct the full URI for all API calls
 
-    .PARAMETER BaseUri
-        Sets the base URI for the ITGlue API connection. Helpful
-        if using a custom API gateway
+        Only the scheme, host, & path of the URL are kept, a trailing slash is removed
 
-        The default value is 'https://api.itglue.com'
+    .PARAMETER BaseURI
+        Sets the base URI for the ITGlue API connection
+
+        The URL must use https
+
+        Default value: https://api.itglue.com
 
     .PARAMETER DataCenter
-        Defines the data center to use which in turn defines which
-        base API URL is used
+        Defines the data center to use, which sets a predefined base URI
 
         Allowed values:
         'US', 'EU', 'AU'
 
-            'US' = 'https://api.itglue.com'
-            'EU' = 'https://api.eu.itglue.com'
-            'AU' = 'https://api.au.itglue.com'
+        US = https://api.itglue.com
+        EU = https://api.eu.itglue.com
+        AU = https://api.au.itglue.com
 
     .EXAMPLE
         Add-ITGlueBaseURI
@@ -30,19 +32,14 @@ function Add-ITGlueBaseURI {
         The base URI will use https://api.itglue.com
 
     .EXAMPLE
-        Add-ITGlueBaseURI -BaseUri 'https://gateway.celerium.org'
-
-        The base URI will use https://gateway.celerium.org
-
-    .EXAMPLE
-        'https://gateway.celerium.org' | Add-ITGlueBaseURI
-
-        The base URI will use https://gateway.celerium.org
-
-    .EXAMPLE
         Add-ITGlueBaseURI -DataCenter EU
 
         The base URI will use https://api.eu.itglue.com
+
+    .EXAMPLE
+        'https://myapi.gateway.celerium.org' | Add-ITGlueBaseURI
+
+        The base URI is passed in from the pipeline and will use https://myapi.gateway.celerium.org
 
     .NOTES
         N/A
@@ -51,31 +48,43 @@ function Add-ITGlueBaseURI {
         https://celerium.github.io/Celerium.ITGlue/site/Internal/Add-ITGlueBaseURI.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Set')]
+    [CmdletBinding(DefaultParameterSetName = 'CustomUri')]
     [Alias('Set-ITGlueBaseURI')]
     Param (
-        [parameter(ValueFromPipeline)]
-        [string]$BaseUri = 'https://api.itglue.com',
+        [Parameter(Mandatory = $false, ValueFromPipeline = $true, Position = 0, ParameterSetName = 'CustomUri')]
+        [ValidateNotNullOrEmpty()]
+        [string]$BaseURI = 'https://api.itglue.com',
 
-        [ValidateSet( 'AU', 'EU', 'US')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'DataCenter')]
+        [ValidateSet('US', 'EU', 'AU')]
         [string]$DataCenter
     )
 
-    process{
+    begin {}
 
-        if($BaseUri[$BaseUri.Length-1] -eq "/") {
-            $BaseUri = $BaseUri.Substring(0,$BaseUri.Length-1)
+    process {
+
+        if ($PSCmdlet.ParameterSetName -eq 'DataCenter') {
+            switch ($DataCenter) {
+                'US' { $BaseURI = 'https://api.itglue.com' }
+                'EU' { $BaseURI = 'https://api.eu.itglue.com' }
+                'AU' { $BaseURI = 'https://api.au.itglue.com' }
+            }
         }
 
-        switch ($DataCenter) {
-            'AU' {$BaseUri = 'https://api.au.itglue.com'}
-            'EU' {$BaseUri = 'https://api.eu.itglue.com'}
-            'US' {$BaseUri = 'https://api.itglue.com'}
-            Default {}
+        $ParsedUri = $null
+        if (-not [System.Uri]::TryCreate($BaseURI.Trim(), [System.UriKind]::Absolute, [ref]$ParsedUri) -or $ParsedUri.Scheme -ne 'https') {
+            throw "The base URI [ $BaseURI ] is not valid, it must be an absolute https url such as https://api.itglue.com"
         }
 
-        Set-Variable -Name "ITGlueModuleBaseURI" -Value $BaseUri -Option ReadOnly -Scope Global -Force
+        # A gateway or proxy can use a path, the query string & a trailing slash are removed
+        $NormalizedUri = ($ParsedUri.GetLeftPart([System.UriPartial]::Path)).TrimEnd('/')
+
+        Write-Verbose "Using URI: [ $NormalizedUri ]"
+        Set-Variable -Name 'ITGlueModuleBaseURI' -Value $NormalizedUri -Option ReadOnly -Scope Global -Force
 
     }
+
+    end {}
 
 }

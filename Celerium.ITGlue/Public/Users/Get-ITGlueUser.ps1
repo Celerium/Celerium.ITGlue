@@ -1,123 +1,230 @@
 function Get-ITGlueUser {
 <#
     .SYNOPSIS
-        List or show all users
+        List all users / Retrieve a user
 
     .DESCRIPTION
-        The Get-ITGlueUser cmdlet returns a list of the users
-        or the details of a single user in your account
+        Parameter set [ List ] - The Get-ITGlueUser cmdlet invokes the GET method of the /users endpoint (List all users)
 
-    .PARAMETER FilterID
-        Filter by user ID
+        Returns a list of the users in your account.
 
-    .PARAMETER FilterName
-        Filter by user name
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "35",
+              "type": "users",
+              "attributes": {
+                "first-name": "Carl",
+                "last-name": "Beck",
+                "role-name": "Editor",
+                "email": "carl.beck@krakentechs.com",
+                "avatar": "",
+                "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+                "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-ip": 127.0.0.1,
+                "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "last-sign-in-ip": 127.0.0.1,
+                "reputation": 6543,
+                "my-glue": false,
+                "my-glue-account-id": null
+              }
+            },
+            {
+              "id": "36",
+              "type": "users",
+              "attributes": {
+                "first-name": "Larry",
+                "last-name": null,
+                "role-name": "Creator",
+                "email": "larry.watson@krakentechs.com",
+                "avatar": "",
+                "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+                "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-ip": 127.0.0.1,
+                "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "last-sign-in-ip": 127.0.0.1,
+                "reputation": 4927,
+                "my-glue": false,
+                "my-glue-account-id": null
+              }
+            },
+            {
+              "id": "37",
+              "type": "users",
+              "attributes": {
+                "first-name": "Jackie",
+                "last-name": "Tilds",
+                "role-name": "Lite",
+                "email": "jackie@happyfrog.itglue.com",
+                "avatar": "",
+                "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+                "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "current-sign-in-ip": 127.0.0.1,
+                "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+                "last-sign-in-ip": 127.0.0.1,
+                "reputation": 4749,
+                "my-glue": true,
+                "my-glue-account-id": 2
+              }
+          }
+        ]
+
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueUser cmdlet invokes the GET method of the /users/{id} endpoint (Retrieve a user)
+
+        Returns information about one user. When the 'check_authorization' parameter is provided, the response includes a 'resource-authorizations' attribute containing authorization status for the requested resource types. Example return value:
+
+        {
+          "data": {
+            "id": "35",
+            "type": "users",
+            "attributes": {
+              "first-name": "Carl",
+              "last-name": "Beck",
+              "role-name": "Editor",
+              "email": "carl.beck@krakentechs.com",
+              "avatar": "",
+              "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+              "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+              "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+              "current-sign-in-ip": 127.0.0.1,
+              "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+              "last-sign-in-ip": 127.0.0.1,
+              "reputation": 6543,
+              "my-glue": true,
+              "my-glue-account-id": 2,
+              "resource-authorizations": {
+                "document": true,
+                "password": false
+              },
+            }
+          }
+        }
 
     .PARAMETER FilterEmail
-        Filter by user email address
+        Filter by email
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterName
+        exact match only
 
     .PARAMETER FilterRoleName
-        Filter by a users role
+        Filter by role name
 
-        Allowed values:
-            'Administrator', 'Manager', 'Editor', 'Creator', 'Lite', 'Read-only'
-
-    .PARAMETER FilterSalesforceID
-        Filter by Salesforce ID
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'email', 'reputation', 'id', 'created_at', 'updated-at',
-        '-name', '-email', '-reputation', '-id', '-created_at', '-updated-at'
+    .PARAMETER FilterSalesforceId
+        Filter by salesforce id
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a user by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'email', 'reputation', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER CheckAuthorization
+        Comma-separated list of resource types to check authorization for
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueUser
 
-        Returns the first 50 user results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueUser -ID 8765309
-
-        Returns the user with the defined id
+        Returns the result of the /users endpoint
 
     .EXAMPLE
         Get-ITGlueUser -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for users
-        in your ITGlue account
+        Returns the second page of 10 items from the /users endpoint
+
+    .EXAMPLE
+        Get-ITGlueUser -AllResults
+
+        Returns every item from the /users endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueUser -Id 12345
+
+        Returns the result of the /users/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /users
+        Endpoint : GET /users/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html
-
-    .LINK
-        https://api.itglue.com/developer/#accounts-users
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterEmail,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet('Administrator', 'Manager', 'Editor', 'Creator', 'Lite', 'Read-only')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterRoleName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterSalesForceID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterSalesforceId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'email', 'reputation', 'id', 'created_at', 'updated-at',
-                        '-name', '-email', '-reputation', '-id', '-created_at', '-updated-at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'email', 'reputation', 'id', 'created_at', 'updated_at', '-name', '-email', '-reputation', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Alias('check_authorization')]
+        [string]$CheckAuthorization,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -126,32 +233,28 @@ function Get-ITGlueUser {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/users" }
-            'Show'  { $ResourceUri = "/users/$ID" }
+            'ById' {
+                $ResourceUri = "/users/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id' -NameMap @{ 'CheckAuthorization' = 'check_authorization' }
+            }
+            default {
+                $ResourceUri = "/users"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterEmail' = 'filter[email]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterRoleName' = 'filter[role_name]'; 'FilterSalesforceId' = 'filter[salesforce_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)              { $UriParameters['filter[id]']               = $FilterID }
-            if ($FilterName)            { $UriParameters['filter[name]']             = $FilterName }
-            if ($FilterEmail)           { $UriParameters['filter[email]']            = $FilterEmail }
-            if ($FilterRoleName)        { $UriParameters['filter[role_name]']        = $FilterRoleName }
-            if ($FilterSalesForceID)    { $UriParameters['filter[salesforce_id]']    = $FilterSalesForceID }
-            if ($Sort)                  { $UriParameters['sort']                     = $Sort }
-            if ($PageNumber)            { $UriParameters['page[number]']             = $PageNumber }
-            if ($PageSize)              { $UriParameters['page[size]']               = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

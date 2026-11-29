@@ -1,175 +1,212 @@
 function Set-ITGlueOrganization {
 <#
     .SYNOPSIS
-        Updates one or more organizations
+        Update multiple organizations / Update an organization
 
     .DESCRIPTION
-        The Set-ITGlueOrganization cmdlet updates the details of an
-        existing organization or multiple organizations
+        Parameter set [ BulkUpdate ] - The Set-ITGlueOrganization cmdlet invokes the PATCH method of the /organizations endpoint (Update multiple organizations)
 
-        Any attributes you don't specify will remain unchanged
+        Updates a list of organizations, also known as bulk updating. Bulk updates using a nested relationships route are not supported. Returns 422 Bad Request error if trying to update an externally synced record on attributes other than: alert, description, quick_notes, my_glue_account_id
 
-        Returns 422 Bad Request error if trying to update an externally synced record on
-        attributes other than: alert, description, quick_notes
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER ID
-        Update an organization by id
+        The request body must contain a JSON array with one or more objects:
 
-    .PARAMETER FilterID
-        Filter by an organization id
+        {
+          "data": [
+            {
+              "type": "organizations",
+              "attributes": {
+                "id": 28,
+                "organization-status-id": 70
+              }
+            },
+            {
+              "type": "organizations",
+              "attributes": {
+                "id": 29,
+                "organization-status-id": 70
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by an organization name
+        Parameter set [ ById ] - The Set-ITGlueOrganization cmdlet invokes the PATCH method of the /organizations/{id} endpoint (Update an organization)
 
-    .PARAMETER FilterOrganizationTypeID
-        Filter by an organization type id
+        Updates the details of an existing organization. Returns 422 Bad Request error if trying to update an externally synced record on attributes other than: alert, description, quick_notes, my_glue_account_id
 
-    .PARAMETER FilterOrganizationStatusID
-        Filter by an organization status id
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "organizations",
+            "attributes": {
+              "organization-type-id": 86,
+              "organization-status-id": 68,
+              "quick-notes": "Onboarding completed week of September 12",
+              "short-name": "accfit"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
+
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - organizations
+        - attributes (object):
+          - alert (string)
+          - description (string)
+          - id (integer) - Required identifier for bulk updates
+          - name (string)
+          - organization_status_id (integer)
+          - organization_type_id (integer)
+          - parent_id (integer)
+          - quick_notes (string)
+          - short_name (string)
 
     .PARAMETER FilterCreatedAt
-        Filter by when an organization created
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-    .PARAMETER FilterUpdatedAt
-        Filter by when an organization updated
+    .PARAMETER FilterExcludeId
+        Filter by exclude id
 
-    .PARAMETER FilterMyGlueAccountID
-        Filter by a MyGlue id
+    .PARAMETER FilterExcludeName
+        Filter by exclude name
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterExcludeOrganizationStatusId
+        Filter by exclude organization status id
+
+    .PARAMETER FilterExcludeOrganizationTypeId
+        Filter by exclude organization type id
+
+    .PARAMETER FilterGroupId
+        Filter by group id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMyGlueAccountId
+        Filter by my glue account id
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationStatusId
+        Filter by organization status id
+
+    .PARAMETER FilterOrganizationTypeId
+        Filter by organization type id
+
+    .PARAMETER FilterPrimary
+        Filter by primary
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterGroupID
-        Filter by a group id
+    .PARAMETER FilterUpdatedAt
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-    .PARAMETER FilterPrimary
-        Filter for primary organization
+    .PARAMETER Id
+        Defines the ID of the item
 
-        Allowed values:
-        'true', 'false'
-
-    .PARAMETER FilterExcludeID
-        Filter to excluded a certain organization id
-
-    .PARAMETER FilterExcludeName
-        Filter to excluded a certain organization name
-
-    .PARAMETER FilterExcludeOrganizationTypeID
-        Filter to excluded a certain organization type id
-
-    .PARAMETER FilterExcludeOrganizationStatusID
-        Filter to excluded a certain organization status id
-
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
-
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueOrganization -id 8765309 -Data $JsonBody
+        Set-ITGlueOrganization -Data @{} -WhatIf
 
-        Updates an organization with the specified JSON body
+        Shows the PATCH request to the /organizations endpoint without sending it
 
     .EXAMPLE
-        Set-ITGlueOrganization -FilterOrganizationStatusID 12345 -Data $JsonBody
+        Set-ITGlueOrganization -Id 12345 -Data @{} -WhatIf
 
-        Updates all defined organization with the specified JSON body
+        Shows the PATCH request to the /organizations/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /organizations
+        Endpoint : PATCH /organizations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Organizations/Set-ITGlueOrganization.html
-
-    .LINK
-        https://api.itglue.com/developer/#organizations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterOrganizationTypeID,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterOrganizationStatusID,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [string]$FilterCreatedAt,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [string]$FilterUpdatedAt,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterExcludeId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterMyGlueAccountID,
-
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [string]$FilterPsaID,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA', Mandatory = $true)]
-        [ValidateSet( 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
-        [string]$FilterPsaIntegrationType,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterGroupID,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [ValidateSet( 'true', 'false')]
-        [string]$FilterPrimary,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterExcludeID,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [string]$FilterExcludeName,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterExcludeOrganizationTypeID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterExcludeOrganizationStatusId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterExcludeOrganizationStatusID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterExcludeOrganizationTypeId,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterGroupId,
 
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterMyGlueAccountId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterOrganizationStatusId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterOrganizationTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterPrimary,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
+        [string]$FilterPsaIntegrationType,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterUpdatedAt,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -177,43 +214,34 @@ function Set-ITGlueOrganization {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'Bulk*'     { $ResourceUri = "/organizations" }
-            'Update'    { $ResourceUri = "/organizations/$ID" }
+        $HasData = $false
+        $RequestData = @{}
+
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/organizations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterCreatedAt' = 'filter[created_at]'; 'FilterExcludeId' = 'filter[exclude][id]'; 'FilterExcludeName' = 'filter[exclude][name]'; 'FilterExcludeOrganizationStatusId' = 'filter[exclude][organization_status_id]'; 'FilterExcludeOrganizationTypeId' = 'filter[exclude][organization_type_id]'; 'FilterGroupId' = 'filter[group_id]'; 'FilterId' = 'filter[id]'; 'FilterMyGlueAccountId' = 'filter[my_glue_account_id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationStatusId' = 'filter[organization_status_id]'; 'FilterOrganizationTypeId' = 'filter[organization_type_id]'; 'FilterPrimary' = 'filter[primary]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterUpdatedAt' = 'filter[updated_at]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'BulkUpdate*') {
-            if ($FilterID)                          { $UriParameters['filter[id]']                                = $FilterID }
-            if ($FilterName)                         { $UriParameters['filter[name]']                             = $FilterName }
-            if ($FilterOrganizationTypeID)           { $UriParameters['filter[organization_type_id]']             = $FilterOrganizationTypeID }
-            if ($FilterOrganizationStatusID)         { $UriParameters['filter[organization_status_id]']           = $FilterOrganizationStatusID }
-            if ($FilterCreatedAt)                    { $UriParameters['filter[created_at]']                       = $FilterCreatedAt }
-            if ($FilterUpdatedAt)                    { $UriParameters['filter[updated_at]']                       = $FilterUpdatedAt }
-            if ($FilterMyGlueAccountID)              { $UriParameters['filter[my_glue_account_id]']               = $FilterMyGlueAccountID }
-            if ($FilterPsaIntegrationType)           { $UriParameters['filter[psa_integration_type]']             = $FilterPsaIntegrationType }
-            if ($FilterGroupID)                      { $UriParameters['filter[group_id]']                         = $FilterGroupID }
-            if ($FilterPrimary)                      { $UriParameters['filter[primary]']                          = $FilterPrimary }
-            if ($FilterExcludeID)                    { $UriParameters['filter[exclude][id]']                      = $FilterExcludeID }
-            if ($FilterExcludeName)                  { $UriParameters['filter[exclude][name]']                    = $FilterExcludeName }
-            if ($FilterExcludeOrganizationTypeID)    { $UriParameters['filter[exclude][organization_type_id]']    = $FilterExcludeOrganizationTypeID }
-            if ($FilterExcludeOrganizationStatusID)  { $UriParameters['filter[exclude][organization_status_id]']  = $FilterExcludeOrganizationStatusID }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ParameterSetName -eq 'BulkUpdatePSA') {
-            if ($FilterPsaID) { $UriParameters['filter[psa_id]'] = $FilterPsaID }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

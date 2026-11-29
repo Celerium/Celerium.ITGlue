@@ -1,202 +1,570 @@
 function Get-ITGlueContact {
 <#
     .SYNOPSIS
-        List or show all contacts
+        List all contacts in your account / List all contacts for a particular organization / Retrieve a contact / Retrieve a contact for a particular organization
 
     .DESCRIPTION
-        The Get-ITGlueContact cmdlet lists all or a single contact(s)
-        from your account or a defined organization
+        Parameter set [ List ] - The Get-ITGlueContact cmdlet invokes the GET method of the /contacts endpoint (List all contacts in your account)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Returns a list of contacts for all organizations or for a specified organization.
 
-    .PARAMETER FilterID
-        Filter by contact id
+        Example return value:
 
-    .PARAMETER FilterFirstName
-        Filter by contact first name
+        {
+          "data": [
+            {
+              "id": "72",
+              "type": "contacts",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "Robert Storts",
+                "first-name": "Robert",
+                "last-name": "Storts",
+                "title": "Director of IT",
+                "contact-type-id": 24,
+                "contact-type-name": "Approver",
+                "location-id": null,
+                "location-name": null,
+                "important": null,
+                "notes": null,
+                "created-at": "2016-09-12T19:10:26.000Z",
+                "updated-at": "2016-09-12T19:10:26.000Z",
+                "contact-emails": [
+                  {
+                    "value": "robert@happyfrog.itglue.com",
+                    "primary": true,
+                    "label-name": "Work"
+                  }
+                ],
+                "contact-phones": [
+                  {
+                    "value": "4155552156",
+                    "extension": null,
+                    "primary": true,
+                    "label-name": "Work",
+                    "label-type": "phone",
+                    "formatted-value": "(415) 555-2156"
+                  },
+                  {
+                    "value": "8134890123",
+                    "extension": null,
+                    "primary": false,
+                    "label-name": "Cell",
+                    "label-type": "phone",
+                    "formatted-value": "(813) 489-0123"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "73",
+              "type": "contacts",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "John Morgan",
+                "first-name": "John",
+                "last-name": "Morgan",
+                "title": "VP Operations",
+                "contact-type-id": 24,
+                "contact-type-name": "Approver",
+                "location-id": null,
+                "location-name": null,
+                "important": true,
+                "notes": null,
+                "created-at": "2016-09-12T19:10:26.000Z",
+                "updated-at": "2016-09-12T19:10:26.000Z",
+                "contact-emails": [
+                  {
+                    "value": "john.morgan@happyfrog.itglue.com",
+                    "primary": true,
+                    "label-name": "Work"
+                  },
+                  {
+                    "value": "john@home.com",
+                    "primary": false,
+                    "label-name": "Home"
+                  }
+                ],
+                "contact-phones": [
+                  {
+                    "value": "4155557673",
+                    "extension": null,
+                    "primary": true,
+                    "label-name": "Work",
+                    "label-type": "phone",
+                    "formatted-value": "(415) 555-7673"
+                  }
+                ]
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterLastName
-        Filter by contact last name
+        Parameter set [ ByOrganization ] - The Get-ITGlueContact cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/contacts endpoint (List all contacts for a particular organization)
 
-    .PARAMETER FilterTitle
-        Filter by contact title
+        Returns a list of contacts for all organizations or for a specified organization.
 
-    .PARAMETER FilterContactTypeID
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "72",
+              "type": "contacts",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "Robert Storts",
+                "first-name": "Robert",
+                "last-name": "Storts",
+                "title": "Director of IT",
+                "contact-type-id": 24,
+                "contact-type-name": "Approver",
+                "location-id": null,
+                "location-name": null,
+                "important": null,
+                "notes": null,
+                "created-at": "2016-09-12T19:10:26.000Z",
+                "updated-at": "2016-09-12T19:10:26.000Z",
+                "contact-emails": [
+                  {
+                    "value": "robert@happyfrog.itglue.com",
+                    "primary": true,
+                    "label-name": "Work"
+                  }
+                ],
+                "contact-phones": [
+                  {
+                    "value": "4155552156",
+                    "extension": null,
+                    "primary": true,
+                    "label-name": "Work",
+                    "label-type": "phone",
+                    "formatted-value": "(415) 555-2156"
+                  },
+                  {
+                    "value": "8134890123",
+                    "extension": null,
+                    "primary": false,
+                    "label-name": "Cell",
+                    "label-type": "phone",
+                    "formatted-value": "(813) 489-0123"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "73",
+              "type": "contacts",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "name": "John Morgan",
+                "first-name": "John",
+                "last-name": "Morgan",
+                "title": "VP Operations",
+                "contact-type-id": 24,
+                "contact-type-name": "Approver",
+                "location-id": null,
+                "location-name": null,
+                "important": true,
+                "notes": null,
+                "created-at": "2016-09-12T19:10:26.000Z",
+                "updated-at": "2016-09-12T19:10:26.000Z",
+                "contact-emails": [
+                  {
+                    "value": "john.morgan@happyfrog.itglue.com",
+                    "primary": true,
+                    "label-name": "Work"
+                  },
+                  {
+                    "value": "john@home.com",
+                    "primary": false,
+                    "label-name": "Home"
+                  }
+                ],
+                "contact-phones": [
+                  {
+                    "value": "4155557673",
+                    "extension": null,
+                    "primary": true,
+                    "label-name": "Work",
+                    "label-type": "phone",
+                    "formatted-value": "(415) 555-7673"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueContact cmdlet invokes the GET method of the /contacts/{id} endpoint (Retrieve a contact)
+
+        Returns the details of an existing contact.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "72",
+            "type": "contacts",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "name": "Robert Storts",
+              "first-name": "Robert",
+              "last-name": "Storts",
+              "title": "Director of IT",
+              "contact-type-id": 24,
+              "contact-type-name": "Approver",
+              "location-id": null,
+              "location-name": null,
+              "important": null,
+              "notes": null,
+              "created-at": "2016-09-12T19:10:26.000Z",
+              "updated-at": "2016-09-12T19:10:26.000Z",
+              "contact-emails": [
+                {
+                  "value": "robert@happyfrog.itglue.com",
+                  "primary": true,
+                  "label-name": "Work"
+                }
+              ],
+              "contact-phones": [
+                {
+                  "value": "4155552156",
+                  "extension": null,
+                  "primary": true,
+                  "label-name": "Work",
+                  "label-type": "phone",
+                  "formatted-value": "(415) 555-2156"
+                },
+                {
+                  "value": "8134890123",
+                  "extension": null,
+                  "primary": false,
+                  "label-name": "Cell",
+                  "label-type": "phone",
+                  "formatted-value": "(813) 489-0123"
+                }
+              ]
+            },
+            "relationships": {
+              "attachments": {
+                "data": [
+                  {
+                    "id": "1",
+                    "type": "attachments"
+                  }
+                ]
+              }
+            },
+            "included": [
+              {
+                "id": "1",
+                "type": "attachments",
+                "attributes": {
+                  "name": "xxx.txt",
+                  "attachment-file-name": "xxx.txt",
+                  "attachment-content-type": "text/x-ruby-script",
+                  "attachment-file-size": 314368,
+                  "ext": "txt",
+                  "viewable": true,
+                  "download-url": "/download/url",
+                  "created-at": "2018-03-01T23:14:18.000Z",
+                  "updated-at": "2018-03-01T23:14:18.000Z"
+                }
+              }
+            ]
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGlueContact cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/contacts/{id} endpoint (Retrieve a contact for a particular organization)
+
+        Returns the details of an existing contact.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "72",
+            "type": "contacts",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "name": "Robert Storts",
+              "first-name": "Robert",
+              "last-name": "Storts",
+              "title": "Director of IT",
+              "contact-type-id": 24,
+              "contact-type-name": "Approver",
+              "location-id": null,
+              "location-name": null,
+              "important": null,
+              "notes": null,
+              "created-at": "2016-09-12T19:10:26.000Z",
+              "updated-at": "2016-09-12T19:10:26.000Z",
+              "contact-emails": [
+                {
+                  "value": "robert@happyfrog.itglue.com",
+                  "primary": true,
+                  "label-name": "Work"
+                }
+              ],
+              "contact-phones": [
+                {
+                  "value": "4155552156",
+                  "extension": null,
+                  "primary": true,
+                  "label-name": "Work",
+                  "label-type": "phone",
+                  "formatted-value": "(415) 555-2156"
+                },
+                {
+                  "value": "8134890123",
+                  "extension": null,
+                  "primary": false,
+                  "label-name": "Cell",
+                  "label-type": "phone",
+                  "formatted-value": "(813) 489-0123"
+                }
+              ]
+            },
+            "relationships": {
+              "attachments": {
+                "data": [
+                  {
+                    "id": "1",
+                    "type": "attachments"
+                  }
+                ]
+              }
+            },
+            "included": [
+              {
+                "id": "1",
+                "type": "attachments",
+                "attributes": {
+                  "name": "xxx.txt",
+                  "attachment-file-name": "xxx.txt",
+                  "attachment-content-type": "text/x-ruby-script",
+                  "attachment-file-size": 314368,
+                  "ext": "txt",
+                  "viewable": true,
+                  "download-url": "/download/url",
+                  "created-at": "2018-03-01T23:14:18.000Z",
+                  "updated-at": "2018-03-01T23:14:18.000Z"
+                }
+              }
+            ]
+          }
+        }
+
+    .PARAMETER FilterContactTypeId
         Filter by contact type id
 
-    .PARAMETER FilterImportant
-        Filter by if contact is important
+    .PARAMETER FilterFirstName
+        Filter by first name
 
-        A users important field in ITGlue can sometimes
-        be null which will cause this parameter to return
-        incomplete information
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterImportant
+        Filter by important
+
+    .PARAMETER FilterLastName
+        Filter by last name
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
 
     .PARAMETER FilterPrimaryEmail
-        Filter by contact primary email address
+        Filter by primary email
 
-    .PARAMETER FilterOrganizationID
-        Filter by an organization ID
-
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
-
-        This must be accompanied by the filter for FilterPsaIntegrationType
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'first_name', 'last_name', 'id', 'created_at', 'updated_at',
-        '-first_name', '-last_name', '-id', '-created_at', '-updated_at'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
-
-    .PARAMETER ID
-        Define a contact id
+    .PARAMETER FilterTitle
+        Filter by title
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values (Shared):
-        adapters_resources, attachments, distinct_remote_contacts, group_resource_accesses,
-        location, passwords, resource_fields, tickets, user_resource_accesses
+        Allowed values: 'adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses'
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Show-Unique):
-        recent_versions, related_items, authorized_users
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'first_name', 'last_name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueContact
 
-        Returns the first 50 contacts from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueContact -OrganizationID 8765309
-
-        Returns the first 50 contacts from the defined organization
+        Returns the result of the /contacts endpoint
 
     .EXAMPLE
         Get-ITGlueContact -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for contacts
-        in your ITGlue account
+        Returns the second page of 10 items from the /contacts endpoint
+
+    .EXAMPLE
+        Get-ITGlueContact -AllResults
+
+        Returns every item from the /contacts endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueContact -OrganizationId 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/contacts endpoint
+
+    .EXAMPLE
+        Get-ITGlueContact -OrganizationId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/contacts endpoint
+
+    .EXAMPLE
+        Get-ITGlueContact -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/contacts endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueContact -Id 12345
+
+        Returns the result of the /contacts/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueContact -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/contacts/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /contacts
+        Endpoint : GET /organizations/{organization_id}/relationships/contacts
+        Endpoint : GET /contacts/{id}
+        Endpoint : GET /organizations/{organization_id}/relationships/contacts/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Contacts/Get-ITGlueContact.html
-
-    .LINK
-        https://api.itglue.com/developer/#contacts
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterContactTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterFirstName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [bool]$FilterImportant,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterLastName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterTitle,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterContactTypeID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateSet('true', 'false')]
-        [string]$FilterImportant,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterPrimaryEmail,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$FilterOrganizationID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterPsaId,
 
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterPsaID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateSet(   'first_name', 'last_name', 'id', 'created_at', 'updated_at',
-                        '-first_name', '-last_name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterTitle,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [ArgumentCompleter({ @('adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Include,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('first_name', 'last_name', 'id', 'created_at', 'updated_at', '-first_name', '-last_name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet(   'adapters_resources','attachments', 'authorized_users', 'distinct_remote_contacts',
-                        'group_resource_accesses', 'location', 'passwords', 'recent_versions',
-                        'related_items', 'resource_fields', 'tickets','user_resource_accesses')]
-        $Include,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -204,56 +572,38 @@ function Get-ITGlueContact {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        if ($PSCmdlet.ParameterSetName -eq 'Index' -or $PSCmdlet.ParameterSetName -eq 'IndexPSA') {
-
-            switch ([bool]$OrganizationID) {
-                $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/contacts" }
-                $false  { $ResourceUri = "/contacts" }
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/contacts"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterContactTypeId' = 'filter[contact_type_id]'; 'FilterFirstName' = 'filter[first_name]'; 'FilterId' = 'filter[id]'; 'FilterImportant' = 'filter[important]'; 'FilterLastName' = 'filter[last_name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPrimaryEmail' = 'filter[primary_email]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterTitle' = 'filter[title]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-
-        }
-
-        if ($PSCmdlet.ParameterSetName -eq 'Show') {
-
-            switch ([bool]$OrganizationID) {
-                $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/contacts/$ID" }
-                $false  { $ResourceUri = "/contacts/$ID" }
+            'ById' {
+                $ResourceUri = "/contacts/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
             }
-
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/contacts/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/contacts"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterContactTypeId' = 'filter[contact_type_id]'; 'FilterFirstName' = 'filter[first_name]'; 'FilterId' = 'filter[id]'; 'FilterImportant' = 'filter[important]'; 'FilterLastName' = 'filter[last_name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPrimaryEmail' = 'filter[primary_email]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterTitle' = 'filter[title]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if (($PSCmdlet.ParameterSetName -eq 'Index') -or ($PSCmdlet.ParameterSetName -eq 'IndexPSA')) {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterFirstName)           { $UriParameters['filter[first_name]']           = $FilterFirstName }
-            if ($FilterLastName)            { $UriParameters['filter[last_name]']            = $FilterLastName }
-            if ($FilterTitle)               { $UriParameters['filter[title]']                = $FilterTitle }
-            if ($FilterContactTypeID)       { $UriParameters['filter[contact_type_id]']      = $FilterContactTypeID }
-            if ($FilterImportant)           { $UriParameters['filter[important]']            = $FilterImportant }
-            if ($FilterPrimaryEmail)        { $UriParameters['filter[primary_email]']        = $FilterPrimaryEmail }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization_id]']      = $FilterOrganizationID}
-            if ($FilterPsaIntegrationType)  { $UriParameters['filter[psa_integration_type]'] = $FilterPsaIntegrationType }
-            if ($Sort)                      { $UriParameters['sort']                         = $Sort }
-            if ($PageNumber)                { $UriParameters['page[number]']                 = $PageNumber }
-            if ($PageSize)                  { $UriParameters['page[size]']                   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -eq 'IndexPSA') {
-            if($FilterPsaID) { $UriParameters['filter[psa_id]'] = $FilterPsaID }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #Shared Parameters
-        if($Include) { $UriParameters['include'] = $Include }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

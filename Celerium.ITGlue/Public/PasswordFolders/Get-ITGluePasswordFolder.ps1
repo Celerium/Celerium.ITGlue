@@ -1,109 +1,200 @@
 function Get-ITGluePasswordFolder {
 <#
     .SYNOPSIS
-        List or show password folders
+        List all password folders for a particular organization / Retrieve a password folder for a particular organization
 
     .DESCRIPTION
-        The Get-ITGluePasswordFolder cmdlet returns list of password folders
+        Parameter set [ ByOrganization ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders endpoint (List all password folders for a particular organization)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Returns a list of password folders for a specified organization.
 
-    .PARAMETER FilterID
-        Filter by password folder id
+        Filtering by parent_id:
 
-    .PARAMETER Sort
-        Sort results by a defined value
+        Omit filter[parent_id]        - returns all password folders
+        filter[parent_id]=null        - returns all password folders (no filter applied)
+        filter[parent_id]=0           - returns only root-level folders
+        filter[parent_id]=<id>        - returns direct child folders of the given parent folder
 
-        Allowed values:
-        'created_at', 'updated-at',
-        '-created_at', '-updated-at'
+        Note: Only a single value is accepted; comma-separated values are ignored and return empty results
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "1",
+              "type": "password-folders",
+              "attributes": {
+                "organization-id": 1,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://example.com/1/passwords/folder/1",
+                "restricted": false,
+                "my-glue": false,
+                "ancestor-ids": [],
+                "name": "Parent Folder",
+                "parent-id": null,
+                "created-at": "2019-07-29T14:36:37.000Z",
+                "updated-at": "2019-07-29T14:36:37.000Z",
+                "passwords-count": 1
+              }
+            },
+            {
+              "id": "2",
+              "type": "password-folders",
+              "attributes": {
+                "organization-id": 1,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://example.com/1/passwords/folder/2",
+                "restricted": false,
+                "my-glue": false,
+                "ancestor-ids": [1],
+                "name": "Child Folder",
+                "parent-id": 1,
+                "created-at": "2019-07-30T14:36:37.000Z",
+                "updated-at": "2019-07-30T14:36:37.000Z",
+                "passwords-count": 2
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint (Retrieve a password folder for a particular organization)
+
+        Returns the details of an existing password folder.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "2",
+            "type": "password-folders",
+            "attributes": {
+              "organization-id": 1,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://example.com/1/passwords/folder/2",
+              "restricted": false,
+              "my-glue": false,
+              "ancestor-ids": [1],
+              "name": "Child Folder",
+              "parent-id": 1,
+              "created-at": "2019-07-30T14:36:37.000Z",
+              "updated-at": "2019-07-30T14:36:37.000Z",
+              "passwords-count": 2
+            }
+          }
+        }
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterParentId
+        Filter by parent id
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a password folder by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values:
-        'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+        Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
 
-    .EXAMPLE
-        Get-ITGluePasswordFolder -OrganizationID 12345
-
-        Returns the first 50 password folder results from your ITGlue account
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Get-ITGluePasswordFolder -OrganizationID 12345 -ID 8765309
+        Get-ITGluePasswordFolder -OrganizationId 12345
 
-        Returns the password folder with the defined id
+        Returns the result of the /organizations/{organization_id}/relationships/password_folders endpoint
 
     .EXAMPLE
-        Get-ITGluePasswordFolder -OrganizationID 12345 -PageNumber 2 -PageSize 10
+        Get-ITGluePasswordFolder -OrganizationId 12345 -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for password folders
-        for the defined organization in your ITGlue account
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/password_folders endpoint
+
+    .EXAMPLE
+        Get-ITGluePasswordFolder -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/password_folders endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGluePasswordFolder -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /organizations/{organization_id}/relationships/password_folders
+        Endpoint : GET /organizations/{organization_id}/relationships/password_folders/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html
-
-    .LINK
-        https://api.itglue.com/developer/#password-folders
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'Show', Mandatory = $true)]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'ByOrganization')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet('created_at', 'updated-at','-created_at', '-updated-at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterParentId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [ArgumentCompleter({ @('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -111,32 +202,29 @@ function Get-ITGluePasswordFolder {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($PSCmdlet.ParameterSetName){
-            'Index' {$ResourceUri = "/organizations/$OrganizationID/relationships/password_folders" }
-            'Show'  {$ResourceUri = "/organizations/$OrganizationID/relationships/password_folders/$ID"}
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($Sort)                      { $UriParameters['sort']                         = $Sort }
-            if ($PageNumber)                { $UriParameters['page[number]']                 = $PageNumber }
-            if ($PageSize)                  { $UriParameters['page[size]']                   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -eq 'Show') {
-            if($Include) { $UriParameters['include'] = $Include }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

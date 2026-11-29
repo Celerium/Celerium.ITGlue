@@ -1,227 +1,450 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Checklists
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Checklists/Get-ITGlueChecklist.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Checklists/Get-ITGlueChecklist.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueChecklist
 ---
 
 # Get-ITGlueChecklist
 
 ## SYNOPSIS
-List or show all checklists in your account
+
+List all checklists in your account / List all checklists for a particular organization / Retrieve a checklist / Retrieve a checklist for a particular organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueChecklist [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterOrganizationID <Int64>]
- [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-Include <String>] [-AllResults]
- [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueChecklist [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueChecklist [-OrganizationID <Int64>] -ID <Int64> [-Include <String>] [<CommonParameters>]
+### ByOrganizationById
+
 ```
+Get-ITGlueChecklist [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+```
+
+### ByOrganization
+
+```
+Get-ITGlueChecklist [-OrganizationId] <long> [-FilterId <long>] [-FilterOrganizationId <long>]
+ [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueChecklist [-Id] <long> [-Include <string>] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueChecklist cmdlet returns a list and or
-shows all checklists in your account or a specific organization
+
+Parameter set [ List ] - The Get-ITGlueChecklist cmdlet invokes the GET method of the /checklists endpoint (List all checklists in your account)
+
+Returns a list of checklists in your account.
+
+Parameter set [ ByOrganization ] - The Get-ITGlueChecklist cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/checklists endpoint (List all checklists for a particular organization)
+
+Returns a list of checklists in your account.
+
+Parameter set [ ById ] - The Get-ITGlueChecklist cmdlet invokes the GET method of the /checklists/{id} endpoint (Retrieve a checklist)
+
+Returns the details of an existing checklist.
+
+Parameter set [ ByOrganizationById ] - The Get-ITGlueChecklist cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/checklists/{id} endpoint (Retrieve a checklist for a particular organization)
+
+Returns the details of an existing checklist.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueChecklist
 ```
 
-Returns the first 50 checklists results from your ITGlue account
+Returns the result of the /checklists endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueChecklist -ID 8765309
-```
 
-Returns the checklists with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueChecklist -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for checklists
-in your ITGlue account
+Returns the second page of 10 items from the /checklists endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueChecklist -AllResults
+```
+
+Returns every item from the /checklists endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueChecklist -OrganizationId 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/checklists endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueChecklist -OrganizationId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/checklists endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueChecklist -OrganizationId 12345 -AllResults
+```
+
+Returns every item from the /organizations/{organization_id}/relationships/checklists endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-ITGlueChecklist -Id 12345
+```
+
+Returns the result of the /checklists/{id} endpoint
+
+### EXAMPLE 8
+
+```powershell
+Get-ITGlueChecklist -OrganizationId 12345 -Id 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/checklists/{id} endpoint
 
 ## PARAMETERS
 
-### -OrganizationID
-A valid organization Id in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-A valid checklist id
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by checklists id
+### -FilterOrganizationId
+
+Filter by organization id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterOrganizationID
-Filter organization by id
+### -Id
+
+Defines the ID of the item
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Sort
-Sort results by a defined value
-
-Allowed values:
-'completed', 'created_at', 'updated_at',
-'-completed', '-created_at', '-updated_at'
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include additional items from a checklist
 
-Allowed values: Index endpoint
-attachments, checklist_tasks, user_resource_accesses, group_resource_accesses
+Notes: Comma separated values
 
-Allowed values: Show endpoint
-attachments, checklist_tasks, user_resource_accesses, group_resource_accesses,
-recent_versions, related_items, authorized_users
+Allowed values: 'attachments', 'checklist_tasks', 'user_resource_accesses', 'group_resource_accesses'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -OrganizationId
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Only required for nested relationships route
+
+Notes: Must be a valid Organization Id in your Account
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageNumber
+
+Defines the page number to return
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'completed', 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /checklists
+Endpoint : GET /organizations/{organization_id}/relationships/checklists
+Endpoint : GET /checklists/{id}
+Endpoint : GET /organizations/{organization_id}/relationships/checklists/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Checklists/Get-ITGlueChecklist.html](https://celerium.github.io/Celerium.ITGlue/site/Checklists/Get-ITGlueChecklist.html)
-
-[https://api.itglue.com/developer/#checklists](https://api.itglue.com/developer/#checklists)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Checklists/Get-ITGlueChecklist.html)

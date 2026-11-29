@@ -1,52 +1,134 @@
 function New-ITGlueDocumentSection {
 <#
     .SYNOPSIS
-        Creates a new document section
+        Create a new section
 
     .DESCRIPTION
-        The New-ITGlueDocumentSection cmdlet creates a new section in the specified document
+        The New-ITGlueDocumentSection cmdlet invokes the POST method of the /documents/{document_id}/relationships/sections endpoint (Create a new section)
 
-        The resource_type attribute determines which type of section is created and
-        which additional attributes are required
+        Creates a new section in the specified document. The resource_type attribute determines which type of section is created and which additional attributes are required.
+
+        Resource Types and their specific attributes:
+
+        - Document::Text: content
+        - Document::Heading: content, level (1-6)
+        - Document::Gallery: (no additional attributes)
+        - Document::Step: content, duration (optional), reset-count (optional)
+
+        IMPORTANT: The "rendered-content" attribute is READ-ONLY and automatically generated for Text and Step sections. Do not include it in your request - it will be ignored. When creating or updating sections, use only the "content" attribute with your HTML.
+
+        The request body must contain a JSON object with the resource-type attribute.
+
+        Example request (Text section):
+
+        {
+          "data": {
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Text",
+              "content": "
+        This is new text content.
+        "
+            }
+          }
+        }
+
+        Example request (Heading section):
+
+        {
+          "data": {
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Heading",
+              "content": "Chapter 1",
+              "level": 1
+            }
+          }
+        }
+
+        Example request (Step section):
+
+        {
+          "data": {
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Step",
+              "content": "
+        Perform this step.
+        ",
+              "duration": 5,
+              "reset-count": false
+            }
+          }
+        }
+
+        Example request (Gallery section):
+
+        {
+          "data": {
+            "type": "document-sections",
+            "attributes": {
+              "resource-type": "Document::Gallery"
+            }
+          }
+        }
+
+        Note: Step sections automatically create an associated gallery for images.
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER DocumentId
-        The document id to create the section in
+        Required for nested relationships route
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - document-sections
+        - attributes (object):
+          - content (string) - HTML content for Text and Step sections
+          - duration (integer) - Duration in minutes for Step sections
+          - id (integer) - Required identifier for updates
+          - level (integer) - Heading level (1-6)
+          - reset_count (boolean) - Whether to reset count for Step sections
+          - resource_type (string) - Type of section resource (Document::Text, Document::Heading, Document::Gallery, Document::Step)
+          - sort (integer) - Sort order of the section
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueDocumentSection -DocumentId 8675309 -Data $JsonBody
+        New-ITGlueDocumentSection -DocumentId 12345 -Data @{} -WhatIf
 
-        Creates a new section in the defined document with the structured
-        JSON object
+        Shows the POST request to the /documents/{document_id}/relationships/sections endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /documents/{document_id}/relationships/sections
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/New-ITGlueDocumentSection.html
-
-    .LINK
-        https://api.itglue.com/developer/#documentsections
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter(ParameterSetName = 'Create', ValueFromPipeline = $true , Mandatory = $true)]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('document_id')]
+        [ValidateNotNullOrEmpty()]
         [int64]$DocumentId,
 
-        [Parameter(ParameterSetName = 'Create', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true)]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -54,12 +136,25 @@ function New-ITGlueDocumentSection {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/documents/$DocumentId/relationships/sections"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/documents/$([System.Uri]::EscapeDataString($DocumentId))/relationships/sections"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'DocumentId', 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

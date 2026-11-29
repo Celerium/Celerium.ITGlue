@@ -1,382 +1,531 @@
 ---
-parent: Home 
-Module Name: Celerium.ITGlue
-Module Guid: ce707f0f-1969-4192-a08b-80f62be28f2f
-Download Help Link: https://celerium.github.io/Celerium.ITGlue/docs/cab
+document type: module
 Help Version: 1.0.0.0
+HelpInfoUri: 
 Locale: en-US
+Module Guid: c12ef5cf-ecf9-4c9f-b9e1-fa2387fdc586
+Module Name: Celerium.ITGlue
+PlatyPS schema version: 2024-05-01
+title: Celerium.ITGlue Module
+parent: Home
 ---
 
 # Celerium.ITGlue Module
-## Description
-This PowerShell module acts as a wrapper for the ITGlue API.
 
-## Celerium.ITGlue Cmdlets
+## Description
+
+This module provides a PowerShell wrapper for the ITGlue REST API, which documents organizations, configurations, contacts, locations, passwords, flexible assets, documents, & more. Every endpoint of the ITGlue OpenAPI spec has a function: GET = Get-ITGlue*, POST = New-ITGlue*, PATCH = Set-ITGlue*, DELETE = Remove-ITGlue*. Read (GET) requests work as normal. Write (POST, PATCH, DELETE) functions support -WhatIf & ask for confirmation before a request is sent
+
+## Celerium.ITGlue
+
 ### [Add-ITGlueAPIKey](site/Internal/Add-ITGlueAPIKey.md)
-Sets your API key used to authenticate all API calls
+
+Sets the API key used to authenticate all API calls
 
 ### [Add-ITGlueBaseURI](site/Internal/Add-ITGlueBaseURI.md)
+
 Sets the base URI for the ITGlue API connection
 
 ### [ConvertTo-ITGlueQueryString](site/Internal/ConvertTo-ITGlueQueryString.md)
-Converts uri filter parameters
+
+Converts uri filter parameters into a query string
 
 ### [Export-ITGlueModuleSettings](site/Internal/Export-ITGlueModuleSettings.md)
+
 Exports the ITGlue BaseURI, API, & JSON configuration information to file
 
 ### [Get-ITGlueAPIKey](site/Internal/Get-ITGlueAPIKey.md)
+
 Gets the ITGlue API key
 
 ### [Get-ITGlueAttachment](site/Attachments/Get-ITGlueAttachment.md)
-List or show attachments for a resource
+
+List all attachments for a specific resource / Retrieve a specific attachment
 
 ### [Get-ITGlueBaseURI](site/Internal/Get-ITGlueBaseURI.md)
+
 Shows the ITGlue base URI
 
 ### [Get-ITGlueChecklist](site/Checklists/Get-ITGlueChecklist.md)
-List or show all checklists in your account
+
+List all checklists in your account / List all checklists for a particular organization / Retrieve a checklist / Retrieve a checklist for a particular organization
 
 ### [Get-ITGlueConfiguration](site/Configurations/Get-ITGlueConfiguration.md)
-List all configurations in an account or organization
+
+List all configurations in your account / List all configurations for a particular organization / Retrieve a configuration / Retrieve a configuration for a particular organization
 
 ### [Get-ITGlueConfigurationInterface](site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.md)
-Retrieve a configuration(s) interface(s)
+
+List all configuration interfaces for a particular configuration / Retrieve a configuration interface
 
 ### [Get-ITGlueConfigurationStatus](site/ConfigurationStatuses/Get-ITGlueConfigurationStatus.md)
-List or show all configuration(s) statuses
+
+List all configuration statuses / Retrieve a configuration status
 
 ### [Get-ITGlueConfigurationType](site/ConfigurationTypes/Get-ITGlueConfigurationType.md)
-List or show all configuration type(s)
+
+List all configuration types / Retrieve a configuration type
 
 ### [Get-ITGlueContact](site/Contacts/Get-ITGlueContact.md)
-List or show all contacts
+
+List all contacts in your account / List all contacts for a particular organization / Retrieve a contact / Retrieve a contact for a particular organization
 
 ### [Get-ITGlueContactType](site/ContactTypes/Get-ITGlueContactType.md)
-List or show all contact types
+
+List all contact types / Retrieve a contact type
 
 ### [Get-ITGlueCountry](site/Countries/Get-ITGlueCountry.md)
-Returns a list of supported countries
+
+List all countries / Retrieve a country
 
 ### [Get-ITGlueDocument](site/Documents/Get-ITGlueDocument.md)
-Returns a list of documents
+
+List all documents for a particular organization / Retrieve complete information of a document including its sections / Retrieve complete information of a document including its sections in the specified organization
 
 ### [Get-ITGlueDocumentFolder](site/DocumentFolders/Get-ITGlueDocumentFolder.md)
-Returns a list of document folders
+
+List all document folders for a particular organization / Retrieve a document folder for a particular organization
 
 ### [Get-ITGlueDocumentImage](site/DocumentImages/Get-ITGlueDocumentImage.md)
-Returns details of a specific document image including URLs
-for all size variants
+
+Retrieve a specific document image
 
 ### [Get-ITGlueDocumentSection](site/DocumentSections/Get-ITGlueDocumentSection.md)
-Returns a list of sections for the specified document
+
+List all sections for a document / Retrieve a specific section
 
 ### [Get-ITGlueDomain](site/Domains/Get-ITGlueDomain.md)
-List or show all domains
+
+List all domains in your account / List all domains for a particular organization
 
 ### [Get-ITGlueExpiration](site/Expirations/Get-ITGlueExpiration.md)
-List or show all expirations
+
+List all expirations in your account / List all expirations for a particular organization / Retrieve an expiration / Retrieve an expiration for a particular organization
 
 ### [Get-ITGlueExport](site/Exports/Get-ITGlueExport.md)
-List or show all exports
+
+List all exports for current account / Retrieve a export
 
 ### [Get-ITGlueFlexibleAsset](site/FlexibleAssets/Get-ITGlueFlexibleAsset.md)
-List or show all flexible assets
+
+List all flexible assets for a specific flexible asset type ID / Retrieve a flexible asset
 
 ### [Get-ITGlueFlexibleAssetField](site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.md)
-List or show all flexible assets fields
+
+List all flexible asset fields for a particular flexible asset type / Retrieve a flexible asset field
 
 ### [Get-ITGlueFlexibleAssetType](site/FlexibleAssetTypes/Get-ITGlueFlexibleAssetType.md)
-List or show all flexible asset types
+
+List all flexible asset types / Retrieve a flexible asset type
 
 ### [Get-ITGlueGroup](site/Groups/Get-ITGlueGroup.md)
-List or show all groups
+
+List all groups in your account / Retrieve a group
 
 ### [Get-ITGlueLocation](site/Locations/Get-ITGlueLocation.md)
-List or show all location
+
+List all locations in your account / List all locations for a particular organization / Retrieve a location / Retrieve a location for a particular organization
 
 ### [Get-ITGlueLog](site/Logs/Get-ITGlueLog.md)
-Get all activity logs of the account for the most recent 30 days
+
+Get the activity logs for most recent 30 days
 
 ### [Get-ITGlueManufacturer](site/Manufacturers/Get-ITGlueManufacturer.md)
-List or show all manufacturers
+
+List all manufacturers / Retrieve a manufacturer
 
 ### [Get-ITGlueModel](site/Models/Get-ITGlueModel.md)
-List or show all models
+
+List all models in your account / List all models for a particular manufacturer / Retrieve a model / Retrieve a model for a particular manufacturer
 
 ### [Get-ITGlueModuleSettings](site/Internal/Get-ITGlueModuleSettings.md)
+
 Gets the saved ITGlue configuration settings
 
 ### [Get-ITGlueOperatingSystem](site/OperatingSystems/Get-ITGlueOperatingSystem.md)
-List or show all operating systems
+
+List all operating systems / Retrieve an operating system
 
 ### [Get-ITGlueOrganization](site/Organizations/Get-ITGlueOrganization.md)
-List or show all organizations
+
+List all organizations in your account / Retrieve an organization
 
 ### [Get-ITGlueOrganizationStatus](site/OrganizationStatuses/Get-ITGlueOrganizationStatus.md)
-List or show all organization statuses
+
+List all organization statuses / Retrieve an organization status
 
 ### [Get-ITGlueOrganizationType](site/OrganizationTypes/Get-ITGlueOrganizationType.md)
-List or show all organization types
+
+List all organization types / Retrieve an organization type
 
 ### [Get-ITGluePassword](site/Passwords/Get-ITGluePassword.md)
-List or show all passwords
+
+List all passwords in your account / List all passwords for a particular organization / Retrieve a password / Retrieve a password for a particular organization
 
 ### [Get-ITGluePasswordCategory](site/PasswordCategories/Get-ITGluePasswordCategory.md)
-List or show all password categories
+
+List all password categories / Retrieve a password category
 
 ### [Get-ITGluePasswordFolder](site/PasswordFolders/Get-ITGluePasswordFolder.md)
-List or show password folders
+
+List all password folders for a particular organization / Retrieve a password folder for a particular organization
 
 ### [Get-ITGluePlatform](site/Platforms/Get-ITGluePlatform.md)
-List or show all platforms
+
+List all platforms / Retrieve a platform
 
 ### [Get-ITGlueRegion](site/Regions/Get-ITGlueRegion.md)
-List or show all regions
+
+List all regions / List all regions for a particular country / Retrieve a region / Retrieve a region for a paricular country
+
+### [Get-ITGlueUriParameter](site/Internal/Get-ITGlueUriParameter.md)
+
+Gets the query string parameters from a public function
 
 ### [Get-ITGlueUser](site/Users/Get-ITGlueUser.md)
-List or show all users
+
+List all users / Retrieve a user
 
 ### [Get-ITGlueUserMetric](site/UserMetrics/Get-ITGlueUserMetric.md)
-Lists all user metrics
+
+List all user metrics
 
 ### [Import-ITGlueModuleSettings](site/Internal/Import-ITGlueModuleSettings.md)
+
 Imports the ITGlue BaseURI, API, & JSON configuration information to the current session
 
 ### [Invoke-ITGlueRequest](site/Internal/Invoke-ITGlueRequest.md)
-Makes an API request to ITGlue
+
+Makes an API request to the ITGlue API
 
 ### [New-ITGlueAttachment](site/Attachments/New-ITGlueAttachment.md)
-Adds an attachment to one or more assets
+
+Create an attachment for a specific object ID
 
 ### [New-ITGlueConfiguration](site/Configurations/New-ITGlueConfiguration.md)
-Creates one or more configurations
+
+Create a configuration / Create a configuration for a particular organization
 
 ### [New-ITGlueConfigurationInterface](site/ConfigurationInterfaces/New-ITGlueConfigurationInterface.md)
-Creates one or more configuration interfaces for a particular configuration(s)
+
+Create a configuration interface / Create a configuration interface for a particular configuration
 
 ### [New-ITGlueConfigurationStatus](site/ConfigurationStatuses/New-ITGlueConfigurationStatus.md)
-Creates a configuration status
+
+Create a configuration status
 
 ### [New-ITGlueConfigurationType](site/ConfigurationTypes/New-ITGlueConfigurationType.md)
-Creates a configuration type
+
+Create a configuration type
 
 ### [New-ITGlueContact](site/Contacts/New-ITGlueContact.md)
-Creates one or more contacts
+
+Create a contact / Create a contact for a particular organization
 
 ### [New-ITGlueContactType](site/ContactTypes/New-ITGlueContactType.md)
+
 Create a new contact type
 
 ### [New-ITGlueDocument](site/Documents/New-ITGlueDocument.md)
-Creates a new document
+
+Create a document / Create a document for a particular organization
 
 ### [New-ITGlueDocumentFolder](site/DocumentFolders/New-ITGlueDocumentFolder.md)
-Creates a new document folder
+
+Create a document folder for a particular organization
 
 ### [New-ITGlueDocumentImage](site/DocumentImages/New-ITGlueDocumentImage.md)
-Creates a new document image
+
+Create a new document image
 
 ### [New-ITGlueDocumentSection](site/DocumentSections/New-ITGlueDocumentSection.md)
-Creates a new document section
+
+Create a new section
 
 ### [New-ITGlueExport](site/Exports/New-ITGlueExport.md)
-Creates a new export
+
+Create a exports
 
 ### [New-ITGlueFlexibleAsset](site/FlexibleAssets/New-ITGlueFlexibleAsset.md)
-Creates one or more flexible assets
+
+Create a flexible asset / POST /organizations/{organization_id}/relationships/flexible_assets
 
 ### [New-ITGlueFlexibleAssetField](site/FlexibleAssetFields/New-ITGlueFlexibleAssetField.md)
-Creates one or more flexible asset fields
+
+Create a flexible asset field / Create a flexible asset field for a particular flexible asset type
 
 ### [New-ITGlueFlexibleAssetType](site/FlexibleAssetTypes/New-ITGlueFlexibleAssetType.md)
-Creates one or more flexible asset types
+
+Create a flexible asset type
 
 ### [New-ITGlueGroup](site/Groups/New-ITGlueGroup.md)
-Creates a group
+
+Create a group
 
 ### [New-ITGlueLocation](site/Locations/New-ITGlueLocation.md)
-Creates one or more locations
+
+Create a location / Create a location for a particular organization
 
 ### [New-ITGlueManufacturer](site/Manufacturers/New-ITGlueManufacturer.md)
+
 Create a new manufacturer
 
 ### [New-ITGlueModel](site/Models/New-ITGlueModel.md)
-Creates one or more models
+
+Create a model / Create a model for a particular manufacturer
 
 ### [New-ITGlueOrganization](site/Organizations/New-ITGlueOrganization.md)
+
 Create an organization
 
 ### [New-ITGlueOrganizationStatus](site/OrganizationStatuses/New-ITGlueOrganizationStatus.md)
+
 Create an organization status
 
 ### [New-ITGlueOrganizationType](site/OrganizationTypes/New-ITGlueOrganizationType.md)
-Creates an organization type
+
+Create an organization type
 
 ### [New-ITGluePassword](site/Passwords/New-ITGluePassword.md)
-Creates one or more a passwords
+
+Create a password / Create a password for a particular organization
 
 ### [New-ITGluePasswordCategory](site/PasswordCategories/New-ITGluePasswordCategory.md)
-Creates a password category
+
+Create a password category
 
 ### [New-ITGluePasswordFolder](site/PasswordFolders/New-ITGluePasswordFolder.md)
-Creates a new password folder
+
+Create a password folder for a particular organization
 
 ### [New-ITGlueRelatedItem](site/RelatedItems/New-ITGlueRelatedItem.md)
-Creates one or more related items
+
+Create a related item
 
 ### [New-ITGlueResourceAccess](site/ResourceAccesses/New-ITGlueResourceAccess.md)
-Create resource accesses for a defined resource
+
+Create resource accesses for a particular resource
 
 ### [Publish-ITGlueDocument](site/Documents/Publish-ITGlueDocument.md)
-Publishes a document
+
+Publish a document / Publish a document in the specified organization
 
 ### [Remove-ITGlueAPIKey](site/Internal/Remove-ITGlueAPIKey.md)
-Removes the ITGlue API key
+
+Removes the ITGlue API key from the global variable
 
 ### [Remove-ITGlueAttachment](site/Attachments/Remove-ITGlueAttachment.md)
-Deletes one or more specified attachments
+
+Delete multiple attachments
 
 ### [Remove-ITGlueBaseURI](site/Internal/Remove-ITGlueBaseURI.md)
+
 Removes the ITGlue base URI global variable
 
 ### [Remove-ITGlueChecklist](site/Checklists/Remove-ITGlueChecklist.md)
-Deletes one or more checklists
+
+Delete multiple checklists / Delete multiple checklists for a particular organization
 
 ### [Remove-ITGlueConfiguration](site/Configurations/Remove-ITGlueConfiguration.md)
-Deletes one or more configurations
+
+Delete multiple configurations / Delete multiple configurations for a particular organization
+
+### [Remove-ITGlueConfigurationInterface](site/ConfigurationInterfaces/Remove-ITGlueConfigurationInterface.md)
+
+Delete a configuration interface
+
+### [Remove-ITGlueConfigurationType](site/ConfigurationTypes/Remove-ITGlueConfigurationType.md)
+
+Delete the given configuration type
 
 ### [Remove-ITGlueContact](site/Contacts/Remove-ITGlueContact.md)
-Deletes one or more contacts
+
+Delete multiple contacts / Delete multiple contacts for a particular organization
+
+### [Remove-ITGlueContactType](site/ContactTypes/Remove-ITGlueContactType.md)
+
+Delete a contact type
 
 ### [Remove-ITGlueDocument](site/Documents/Remove-ITGlueDocument.md)
-Deletes a new document
+
+Delete multiple documents / Delete multiple documents for a particular organization
 
 ### [Remove-ITGlueDocumentFolder](site/DocumentFolders/Remove-ITGlueDocumentFolder.md)
-Deletes a document folder
+
+Delete multiple document folders for a particular organization
 
 ### [Remove-ITGlueDocumentImage](site/DocumentImages/Remove-ITGlueDocumentImage.md)
-Deletes the specified document image and all its size variants
+
+Delete a document image
 
 ### [Remove-ITGlueDocumentSection](site/DocumentSections/Remove-ITGlueDocumentSection.md)
-Deletes the specified section and its associated polymorphic resource
+
+Delete a section
 
 ### [Remove-ITGlueExport](site/Exports/Remove-ITGlueExport.md)
-Deletes an export
+
+Delete a exports
 
 ### [Remove-ITGlueFlexibleAsset](site/FlexibleAssets/Remove-ITGlueFlexibleAsset.md)
-Deletes one or more a flexible assets
+
+Delete multiple flexible assets / Delete a flexible asset
 
 ### [Remove-ITGlueFlexibleAssetField](site/FlexibleAssetFields/Remove-ITGlueFlexibleAssetField.md)
+
 Delete a flexible asset field
 
+### [Remove-ITGlueFlexibleAssetType](site/FlexibleAssetTypes/Remove-ITGlueFlexibleAssetType.md)
+
+Delete a flexible asset type
+
 ### [Remove-ITGlueGroup](site/Groups/Remove-ITGlueGroup.md)
-Deletes a group
+
+Delete a group
 
 ### [Remove-ITGlueLocation](site/Locations/Remove-ITGlueLocation.md)
-Deletes one or more locations
+
+Delete multiple locations / Delete multiple locations for a particular organization
 
 ### [Remove-ITGlueModuleSettings](site/Internal/Remove-ITGlueModuleSettings.md)
+
 Removes the stored ITGlue configuration folder
 
 ### [Remove-ITGlueOrganization](site/Organizations/Remove-ITGlueOrganization.md)
-Deletes one or more organizations
+
+Delete multiple organizations
 
 ### [Remove-ITGlueOrganizationStatus](site/OrganizationStatuses/Remove-ITGlueOrganizationStatus.md)
-Deletes an organization status
+
+Delete the given organization status
+
+### [Remove-ITGlueOrganizationType](site/OrganizationTypes/Remove-ITGlueOrganizationType.md)
+
+Delete the given organization type
 
 ### [Remove-ITGluePassword](site/Passwords/Remove-ITGluePassword.md)
-Deletes one or more passwords
+
+Delete multiple passwords / Delete a password / Delete multiple passwords for a particular organization
 
 ### [Remove-ITGluePasswordFolder](site/PasswordFolders/Remove-ITGluePasswordFolder.md)
+
 Delete multiple password folders for a particular organization
 
 ### [Remove-ITGlueRelatedItem](site/RelatedItems/Remove-ITGlueRelatedItem.md)
-Deletes one or more related items
+
+Delete multiple related items
 
 ### [Remove-ITGlueResourceAccess](site/ResourceAccesses/Remove-ITGlueResourceAccess.md)
-Deletes a document folder
+
+Delete multiple resource accesses
 
 ### [Set-ITGlueAttachment](site/Attachments/Set-ITGlueAttachment.md)
-Updates the details of an existing attachment
+
+Update an attachment for a particular resource
 
 ### [Set-ITGlueChecklist](site/Checklists/Set-ITGlueChecklist.md)
-Update a single checklist or multiple checklists
+
+Update multiple checklists / Update multiple checklists for a particular organization / Update a checklist / Update a checklist for a particular organization
 
 ### [Set-ITGlueConfiguration](site/Configurations/Set-ITGlueConfiguration.md)
-Updates one or more configurations
+
+Update multiple configurations / Update a configuration / Update a configuration for a particular organization
 
 ### [Set-ITGlueConfigurationInterface](site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.md)
-Update one or more configuration interfaces
+
+Update multiple configuration interfaces / Update a configuration interface
 
 ### [Set-ITGlueConfigurationStatus](site/ConfigurationStatuses/Set-ITGlueConfigurationStatus.md)
-Updates a configuration status
+
+Update a configuration status
 
 ### [Set-ITGlueConfigurationType](site/ConfigurationTypes/Set-ITGlueConfigurationType.md)
-Updates a configuration type
+
+Update a configuration type
 
 ### [Set-ITGlueContact](site/Contacts/Set-ITGlueContact.md)
-Updates one or more contacts
+
+Update multiple contacts / Update a contact / Update a contact for a particular organization
 
 ### [Set-ITGlueContactType](site/ContactTypes/Set-ITGlueContactType.md)
-Updates a contact type
+
+Update a contact type
 
 ### [Set-ITGlueDocument](site/Documents/Set-ITGlueDocument.md)
-Updates one or more documents
+
+Update multiple documents / Update a document / Update a document for a particular organization
 
 ### [Set-ITGlueDocumentFolder](site/DocumentFolders/Set-ITGlueDocumentFolder.md)
-Updates one or more document folders
+
+Update multiple document folders / Update a document folder for a particular organization
 
 ### [Set-ITGlueDocumentSection](site/DocumentSections/Set-ITGlueDocumentSection.md)
-Updates an existing section
+
+Update a section
 
 ### [Set-ITGlueFlexibleAsset](site/FlexibleAssets/Set-ITGlueFlexibleAsset.md)
-Updates one or more flexible assets
+
+Update multiple flexible assets / Update a flexible asset
 
 ### [Set-ITGlueFlexibleAssetField](site/FlexibleAssetFields/Set-ITGlueFlexibleAssetField.md)
-Updates one or more flexible asset fields
+
+Update multiple flexible asset fields / Update a flexible asset field
 
 ### [Set-ITGlueFlexibleAssetType](site/FlexibleAssetTypes/Set-ITGlueFlexibleAssetType.md)
-Updates a flexible asset type
+
+Update a flexible asset type
 
 ### [Set-ITGlueGroup](site/Groups/Set-ITGlueGroup.md)
-Updates a group or a list of groups in bulk
+
+Bulk update groups / Update group
 
 ### [Set-ITGlueLocation](site/Locations/Set-ITGlueLocation.md)
-Updates one or more a locations
+
+Update multiple locations / Update a location / Update a location for a particular organization
 
 ### [Set-ITGlueManufacturer](site/Manufacturers/Set-ITGlueManufacturer.md)
-Updates a manufacturer
+
+Update a manufacturer
 
 ### [Set-ITGlueModel](site/Models/Set-ITGlueModel.md)
-Updates one or more models
+
+Update multiple models / Update a model / Update a model for a particular manufacturer
 
 ### [Set-ITGlueOrganization](site/Organizations/Set-ITGlueOrganization.md)
-Updates one or more organizations
+
+Update multiple organizations / Update an organization
 
 ### [Set-ITGlueOrganizationStatus](site/OrganizationStatuses/Set-ITGlueOrganizationStatus.md)
-Updates an organization status
+
+Update an organization status
 
 ### [Set-ITGlueOrganizationType](site/OrganizationTypes/Set-ITGlueOrganizationType.md)
-Updates an organization type
+
+Update an organization type
 
 ### [Set-ITGluePassword](site/Passwords/Set-ITGluePassword.md)
-Updates one or more passwords
+
+Update multiple passwords / Update a password / Update a password for a particular organization
 
 ### [Set-ITGluePasswordCategory](site/PasswordCategories/Set-ITGluePasswordCategory.md)
-Updates a password category
+
+Update a password category
 
 ### [Set-ITGluePasswordFolder](site/PasswordFolders/Set-ITGluePasswordFolder.md)
-Updates the details of an existing or list of password folders
+
+Update multiple password folders / Update a password folder for a particular organization
 
 ### [Set-ITGlueRelatedItem](site/RelatedItems/Set-ITGlueRelatedItem.md)
-Updates a related item for a particular resource
+
+Update an related item for a particular resource
 
 ### [Set-ITGlueResourceAccess](site/ResourceAccesses/Set-ITGlueResourceAccess.md)
-Updates resource accesses for a defined resource
+
+Update resource accesses for a particular resource
 
 ### [Set-ITGlueUser](site/Users/Set-ITGlueUser.md)
-Updates the name or profile picture of an existing user
+
+Bulk update multiple users / Update a user
 
 ### [Test-ITGlueAPIKey](site/Internal/Test-ITGlueAPIKey.md)
+
 Test the ITGlue API key
-
-

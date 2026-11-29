@@ -1,95 +1,152 @@
 function Get-ITGlueManufacturer {
 <#
     .SYNOPSIS
-        List or show all manufacturers
+        List all manufacturers / Retrieve a manufacturer
 
     .DESCRIPTION
-        The Get-ITGlueManufacturer cmdlet returns a manufacturer name
-        or a list of manufacturers in your account
+        Parameter set [ List ] - The Get-ITGlueManufacturer cmdlet invokes the GET method of the /manufacturers endpoint (List all manufacturers)
+
+        Returns a list of the manufacturer names in your account.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "494",
+              "type": "manufacturers",
+              "attributes": {
+                "name": "Meraki",
+                "created-at": "2016-11-01T17:55:45.000Z",
+                "updated-at": "2016-11-01T17:55:45.000Z"
+              }
+            },
+            {
+              "id": "495",
+              "type": "manufacturers",
+              "attributes": {
+                "name": "Apple",
+                "created-at": "2016-11-01T17:55:45.000Z",
+                "updated-at": "2016-11-01T17:55:45.000Z"
+              }
+            },
+            {
+              "id": "496",
+              "type": "manufacturers",
+              "attributes": {
+                "name": "Cisco",
+                "created-at": "2016-11-01T17:55:45.000Z",
+                "updated-at": "2016-11-01T17:55:45.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueManufacturer cmdlet invokes the GET method of the /manufacturers/{id} endpoint (Retrieve a manufacturer)
+
+        Returns the details of an existing manufacturer name.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "494",
+            "type": "manufacturers",
+            "attributes": {
+              "name": "Meraki",
+              "created-at": "2016-11-01T17:55:45.000Z",
+              "updated-at": "2016-11-01T17:55:45.000Z"
+            }
+          }
+        }
 
     .PARAMETER FilterName
-        Filter by a manufacturers name
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated_at',
-        '-name', '-id', '-created_at', '-updated_at'
+        exact match only
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a manufacturer by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueManufacturer
 
-        Returns the first 50 manufacturer results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueManufacturer -ID 8765309
-
-        Returns the manufacturer with the defined id
+        Returns the result of the /manufacturers endpoint
 
     .EXAMPLE
         Get-ITGlueManufacturer -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for manufacturers
-        in your ITGlue account
+        Returns the second page of 10 items from the /manufacturers endpoint
+
+    .EXAMPLE
+        Get-ITGlueManufacturer -AllResults
+
+        Returns every item from the /manufacturers endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueManufacturer -Id 12345
+
+        Returns the result of the /manufacturers/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /manufacturers
+        Endpoint : GET /manufacturers/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Manufacturers/Get-ITGlueManufacturer.html
-
-    .LINK
-        https://api.itglue.com/developer/#manufacturers
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated_at',
-                        '-name', '-id', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -98,27 +155,28 @@ function Get-ITGlueManufacturer {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/manufacturers" }
-            'Show'  { $ResourceUri = "/manufacturers/$ID" }
+            'ById' {
+                $ResourceUri = "/manufacturers/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/manufacturers"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)    { $UriParameters['filter[name]'] = $FilterName }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]'] = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

@@ -1,115 +1,198 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Attachments
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueAttachment
 ---
 
 # Get-ITGlueAttachment
 
 ## SYNOPSIS
-List or show attachments for a resource
+
+List all attachments for a specific resource / Retrieve a specific attachment
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueAttachment -ResourceType <String> -ResourceId <Int64> [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueAttachment -ResourceType <String> -ResourceId <Int64> -Id <Int64> [<CommonParameters>]
+### ById
+
 ```
+Get-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueAttachment cmdlet returns a list and or
-shows attachments for a resource
+
+Parameter set [ List ] - The Get-ITGlueAttachment cmdlet invokes the GET method of the /{resource_type}/{resource_id}/relationships/attachments endpoint (List all attachments for a specific resource)
+
+Returns a list of attachments for the specified resource.
+The attachments are returned in the order they were created, with the most recent attachments appearing first by default.
+
+Parameter set [ ById ] - The Get-ITGlueAttachment cmdlet invokes the GET method of the /{resource_type}/{resource_id}/relationships/attachments/{id} endpoint (Retrieve a specific attachment)
+
+Returns the details of a specific attachment identified by its ID.
+The attachment must belong to the specified parent resource.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345
 ```
 
-Returns the defined attachments for the parent resource
+Returns the result of the /{resource_type}/{resource_id}/relationships/attachments endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345 -Id 8765309
+Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345 -Id 12345
 ```
 
-Returns the defined attachment for the parent resource
+Returns the result of the /{resource_type}/{resource_id}/relationships/attachments/{id} endpoint
 
 ## PARAMETERS
 
-### -ResourceType
-The resource type of the parent resource
+### -Id
 
-Allowed Values:
-'checklists', 'checklist_templates', 'configurations', 'contacts',
-'documents', 'domains', 'locations', 'passwords', 'ssl_certificates',
-'flexible_assets', 'tickets
+Attachment ID
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 2
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -ResourceId
-The resource id of the parent resource
+
+The resource id of the parent resource.
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+- resource_id
+ParameterSets:
+- Name: ById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Id
-Attachment id
+### -ResourceType
+
+The resource type of the parent resource
+
+Allowed values:
+'checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets'
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- resource_type
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /{resource_type}/{resource_id}/relationships/attachments
+Endpoint : GET /{resource_type}/{resource_id}/relationships/attachments/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html](https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html)
-
-[https://api.itglue.com/developer/#attachments](https://api.itglue.com/developer/#attachments)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html)

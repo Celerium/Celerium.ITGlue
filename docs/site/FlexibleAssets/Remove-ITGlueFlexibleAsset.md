@@ -1,129 +1,339 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: FlexibleAssets
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html
 parent: DELETE
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Remove-ITGlueFlexibleAsset
 ---
 
 # Remove-ITGlueFlexibleAsset
 
 ## SYNOPSIS
-Deletes one or more a flexible assets
+
+Delete multiple flexible assets / Delete a flexible asset
 
 ## SYNTAX
 
-### Destroy (Default)
-```powershell
-Remove-ITGlueFlexibleAsset -ID <Int64> [-WhatIf] [-Confirm] [<CommonParameters>]
+### BulkDestroy (Default)
+
+```
+Remove-ITGlueFlexibleAsset -Data <Object> -FilterFlexibleAssetTypeId <long>
+ -FilterOrganizationId <long> [-FilterArchived <bool>] [-FilterId <long>] [-FilterName <string>]
+ [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### BulkDestroy
-```powershell
-Remove-ITGlueFlexibleAsset -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+### ById
+
 ```
+Remove-ITGlueFlexibleAsset [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Remove-ITGlueFlexibleAsset cmdlet destroys multiple or a single
-flexible asset
+
+Parameter set [ BulkDestroy ] - The Remove-ITGlueFlexibleAsset cmdlet invokes the DELETE method of the /flexible_assets endpoint (Delete multiple flexible assets)
+
+Deletes one or more specified flexible assets.
+Returns the deleted flexible assets and a 200 status code if successful.
+
+Below is a sample request body with a JSON array to delete multiple objects:
+
+{
+  "data": [
+    {
+      "type": "flexible-assets",
+      "attributes": {
+          "id": 2
+      }
+    },
+    {
+      "type": "flexible-assets",
+      "attributes": {
+          "id": 4
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Remove-ITGlueFlexibleAsset cmdlet invokes the DELETE method of the /flexible_assets/{id} endpoint (Delete a flexible asset)
+
+Destroys a single flexible asset with its ID.
+Returns a 204 status code if successful.
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Remove-ITGlueFlexibleAsset -id 8675309
+Remove-ITGlueFlexibleAsset -Data @{} -FilterFlexibleAssetTypeId 12345 -FilterOrganizationId 12345 -WhatIf
 ```
 
-Deletes the defined flexible asset
+Shows the DELETE request to the /flexible_assets endpoint without sending it
 
 ### EXAMPLE 2
+
 ```powershell
-Remove-ITGlueFlexibleAsset -Data $JsonBody
+Remove-ITGlueFlexibleAsset -Id 12345 -WhatIf
 ```
 
-Deletes flexible asset defined in the structured JSON object
+Shows the DELETE request to the /flexible_assets/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -ID
-The flexible asset id to update
-
-```yaml
-Type: Int64
-Parameter Sets: Destroy
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Data
-JSON body depending on bulk changes or not
-
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
-
-```yaml
-Type: Object
-Parameter Sets: BulkDestroy
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
 ### -Confirm
+
 Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - flexible_assets
+- attributes (object):
+  - id (integer)
+
+```yaml
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterArchived
+
+Filter by archived
+
+```yaml
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterFlexibleAssetTypeId
+
+Filter by flexible asset type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+exact match only
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationId
+
+Filter by organization id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WhatIf
+
+Runs the command in a mode that only reports what would happen without performing the actions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : DELETE /flexible_assets
+Endpoint : DELETE /flexible_assets/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html)
-
-[https://api.itglue.com/developer/#flexible-assets](https://api.itglue.com/developer/#flexible-assets)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html)

@@ -1,192 +1,263 @@
 function Set-ITGlueConfiguration {
 <#
     .SYNOPSIS
-        Updates one or more configurations
+        Update multiple configurations / Update a configuration / Update a configuration for a particular organization
 
     .DESCRIPTION
-        The Set-ITGlueConfiguration cmdlet updates the details
-        of one or more existing configurations
+        Parameter set [ BulkUpdate ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /configurations endpoint (Update multiple configurations)
 
-        Any attributes you don't specify will remain unchanged
+        Updates a list of items, also known as bulk updating. Bulk updates using a nested relationships route are not supported. Returns 422 Unprocessable Entity error if any relationships are present in the request. Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
 
-    .PARAMETER ID
-        A valid configuration Id
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        The request body must contain a JSON array with one or more objects, for example:
 
-    .PARAMETER FilterID
-        Filter by configuration id
+        {
+          "data": [
+            {
+              "type": "configurations",
+              "attributes": {
+                "id": "456",
+                "location-id": 126
+              }
+            },
+            {
+              "type": "configurations",
+              "attributes": {
+                "id": "455",
+                "location-id": 126
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by configuration name
+        Parameter set [ ById ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /configurations/{id} endpoint (Update a configuration)
 
-    .PARAMETER FilterOrganizationID
-        Filter by organization name
+        Updates the details of an existing configuration. Returns 422 Unprocessable Entity error if any relationships are present in the request. Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
 
-    .PARAMETER FilterConfigurationTypeID
-        Filter by configuration type id
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER FilterConfigurationStatusID
-        Filter by configuration status id
+        The request body must contain a JSON object, for example:
 
-    .PARAMETER FilterContactID
-        Filter by contact id
+        {
+          "data": {
+            "type": "configurations",
+            "attributes": {
+              "name": "HF-SF-SW01",
+              "hostname": "HFSFSW01",
+              "location-id": 126
+            }
+          }
+        }
 
-    .PARAMETER FilterSerialNumber
-        Filter by a configurations serial number
+        Parameter set [ ByOrganizationById ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /organizations/{organization_id}/relationships/configurations/{id} endpoint (Update a configuration for a particular organization)
 
-    .PARAMETER FilterMacAddress
-        Filter by a configurations mac address
+        Updates the details of an existing configuration. Returns 422 Unprocessable Entity error if any relationships are present in the request. Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "configurations",
+            "attributes": {
+              "name": "HF-SF-SW01",
+              "hostname": "HFSFSW01",
+              "location-id": 126
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
+
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - configurations
+        - attributes (object):
+          - archived (boolean)
+          - asset_tag (string)
+          - configuration_status_id (integer)
+          - configuration_type_id (integer)
+          - contact_id (integer)
+          - default_gateway (string)
+          - hostname (string)
+          - id (integer) - Required identifier for bulk updates
+          - installed_at (string)
+          - installed_by (string)
+          - location_id (integer)
+          - mac_address (string) - 17 Character limit
+          - manufacturer_id (integer)
+          - mitp_device_expiration_date (string)
+          - mitp_end_of_life_date (string)
+          - model_id (integer)
+          - name (string)
+          - notes (string)
+          - operating_system_id (integer)
+          - operating_system_notes (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - position (string)
+          - primary_ip (string) - IP4 and IP6 are supported
+          - purchased_at (string)
+          - purchased_by (string)
+          - restricted (boolean)
+          - serial_number (string)
+          - warranty_expires_at (string)
+
+    .PARAMETER FilterArchived
+        Filter by archived
 
     .PARAMETER FilterAssetTag
-        Filter by a configurations asset tag
+        Filter by asset tag
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterConfigurationStatusId
+        Filter by configuration status id
+
+    .PARAMETER FilterConfigurationTypeId
+        Filter by configuration type id
+
+    .PARAMETER FilterContactId
+        Filter by contact id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMacAddress
+        Filter by mac address
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterRmmID
-        Filter by a RMM id
+    .PARAMETER FilterRmmId
+        Notes: This must be accompanied by the filter for rmm_integration_type
 
     .PARAMETER FilterRmmIntegrationType
-        Filter by a RMM integration type
+        Filter by rmm integration type
 
         Allowed values:
-        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-        'pulseway-rmm', 'syncro', 'watchman-monitoring'
+        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
-    .PARAMETER FilterArchived
-        Filter for archived
+    .PARAMETER FilterSerialNumber
+        Filter by serial number
 
-        Allowed values: (case-sensitive)
-        'true', 'false', '0', '1'
+    .PARAMETER Id
+        Defines the ID of the item
 
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueConfiguration -ID 8765309 -OrganizationID 8765309 -Data $JsonBody
+        Set-ITGlueConfiguration -Data @{} -WhatIf
 
-        Updates a defined configuration in the defined organization with
-        the structured JSON object
+        Shows the PATCH request to the /configurations endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueConfiguration -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /configurations/{id} endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueConfiguration -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /organizations/{organization_id}/relationships/configurations/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /configurations
+        Endpoint : PATCH /configurations/{id}
+        Endpoint : PATCH /organizations/{organization_id}/relationships/configurations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html
-
-    .LINK
-        https://api.itglue.com/developer/#configurations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update')]
-        [int64]$OrganizationID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByOrganizationById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [string]$FilterName,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [bool]$FilterArchived,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [int64]$FilterConfigurationTypeID,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [int64]$FilterConfigurationStatusID,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [int64]$FilterContactID,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [string]$FilterSerialNumber,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [string]$FilterMacAddress,
-
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [string]$FilterAssetTag,
 
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [string]$FilterPsaID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterConfigurationStatusId,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterConfigurationTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterContactId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterMacAddress,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [string]$FilterRmmID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterRmmId,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA', Mandatory = $true)]
-        [ValidateSet(   'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-                        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-                        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-                        'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [ValidateSet('addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x')]
         [string]$FilterRmmIntegrationType,
 
-        [Parameter(ParameterSetName = 'BulkUpdateRMM')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA')]
-        [ValidateSet('true','false','0','1', IgnoreCase = $false)]
-        [string]$FilterArchived,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterSerialNumber,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdatermm', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdatepsa', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdateRMMPSA', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -194,53 +265,39 @@ function Set-ITGlueConfiguration {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
 
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'BulkUpdate*'  { $ResourceUri = "/configurations" }
-            'Update'        {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/configurations/$ID"}
-                    $false  { $ResourceUri = "/configurations/$ID" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/configurations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
-
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/configurations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/configurations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterAssetTag' = 'filter[asset_tag]'; 'FilterConfigurationStatusId' = 'filter[configuration_status_id]'; 'FilterConfigurationTypeId' = 'filter[configuration_type_id]'; 'FilterContactId' = 'filter[contact_id]'; 'FilterId' = 'filter[id]'; 'FilterMacAddress' = 'filter[mac_address]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRmmId' = 'filter[rmm_id]'; 'FilterRmmIntegrationType' = 'filter[rmm_integration_type]'; 'FilterSerialNumber' = 'filter[serial_number]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'BulkUpdate*') {
-            if ($FilterID)                      { $UriParameters['filter[id]']                       = $FilterID }
-            if ($FilterName)                    { $UriParameters['filter[name]']                     = $FilterName }
-            if ($FilterOrganizationID)          { $UriParameters['filter[organization_id]']          = $FilterOrganizationID }
-            if ($FilterConfigurationTypeID)     { $UriParameters['filter[configuration_type_id]']    = $FilterConfigurationTypeID }
-            if ($FilterConfigurationStatusID)   { $UriParameters['filter[configuration_status_id]']  = $FilterConfigurationStatusID }
-            if ($FilterContactID)               { $UriParameters['filter[contact_id]']               = $FilterContactID }
-            if ($FilterSerialNumber)            { $UriParameters['filter[serial_number]']            = $FilterSerialNumber }
-            if ($FilterMacAddress)              { $UriParameters['filter[mac_address]']              = $FilterMacAddress }
-            if ($FilterAssetTag)                { $UriParameters['filter[asset_tag]']                = $FilterAssetTag }
-            if ($FilterPsaIntegrationType)      { $UriParameters['filter[psa_integration_type]']     = $FilterPsaIntegrationType }
-            if ($FilterRmmIntegrationType)      { $UriParameters['filter[rmm_integration_type]']     = $FilterRmmIntegrationType }
-            if ($FilterArchived)                { $UriParameters['filter[archived]']                 = $FilterArchived }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ParameterSetName -like 'BulkUpdateRMM*') {
-            if ($FilterRmmID) {$UriParameters['filter[rmm_id]'] = $FilterRmmID}
-        }
-        if ($PSCmdlet.ParameterSetName -like '*PSA') {
-            if ($FilterPsaID) {$UriParameters['filter[psa_id]'] = $FilterPsaID}
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

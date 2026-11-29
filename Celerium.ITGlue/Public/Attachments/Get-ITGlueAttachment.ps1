@@ -1,67 +1,77 @@
 function Get-ITGlueAttachment {
 <#
     .SYNOPSIS
-        List or show attachments for a resource
+        List all attachments for a specific resource / Retrieve a specific attachment
 
     .DESCRIPTION
-        The Get-ITGlueAttachment cmdlet returns a list and or
-        shows attachments for a resource
+        Parameter set [ List ] - The Get-ITGlueAttachment cmdlet invokes the GET method of the /{resource_type}/{resource_id}/relationships/attachments endpoint (List all attachments for a specific resource)
+
+        Returns a list of attachments for the specified resource. The attachments are returned in the order they were created, with the most recent attachments appearing first by default.
+
+        Parameter set [ ById ] - The Get-ITGlueAttachment cmdlet invokes the GET method of the /{resource_type}/{resource_id}/relationships/attachments/{id} endpoint (Retrieve a specific attachment)
+
+        Returns the details of a specific attachment identified by its ID. The attachment must belong to the specified parent resource.
 
     .PARAMETER ResourceType
         The resource type of the parent resource
 
-        Allowed Values:
-        'checklists', 'checklist_templates', 'configurations', 'contacts',
-        'documents', 'domains', 'locations', 'passwords', 'ssl_certificates',
-        'flexible_assets', 'tickets
+        Allowed values:
+        'checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets'
 
     .PARAMETER ResourceId
-        The resource id of the parent resource
+        The resource id of the parent resource.
 
     .PARAMETER Id
-        Attachment id
+        Attachment ID
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345
 
-        Returns the defined attachments for the parent resource
+        Returns the result of the /{resource_type}/{resource_id}/relationships/attachments endpoint
 
     .EXAMPLE
-        Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345 -Id 8765309
+        Get-ITGlueAttachment -ResourceType 'checklists' -ResourceId 12345 -Id 12345
 
-        Returns the defined attachment for the parent resource
+        Returns the result of the /{resource_type}/{resource_id}/relationships/attachments/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /{resource_type}/{resource_id}/relationships/attachments
+        Endpoint : GET /{resource_type}/{resource_id}/relationships/attachments/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Attachments/Get-ITGlueAttachment.html
-
-    .LINK
-        https://api.itglue.com/developer/#attachments
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'Show', Mandatory = $true)]
-        [ValidateSet(   'checklists', 'checklist_templates', 'configurations', 'contacts',
-                        'documents', 'domains', 'locations', 'passwords', 'ssl_certificates',
-                        'flexible_assets', 'tickets')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
+        [Alias('resource_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets')]
         [string]$ResourceType,
 
-        [Parameter(ParameterSetName = 'Index', ValueFromPipeline = $true , Mandatory = $true)]
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
+        [Alias('resource_id')]
+        [ValidateNotNullOrEmpty()]
         [int64]$ResourceId,
 
-        [Parameter(ParameterSetName = 'Show', Mandatory = $true)]
-        [int64]$Id
+        [Parameter(Mandatory = $true, Position = 2, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -70,13 +80,26 @@ function Get-ITGlueAttachment {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/$ResourceType/$ResourceId/relationships/attachments" }
-            'Show'  { $ResourceUri = "/$ResourceType/$ResourceId/relationships/attachments/$Id" }
+            'ById' {
+                $ResourceUri = "/$([System.Uri]::EscapeDataString($ResourceType))/$([System.Uri]::EscapeDataString($ResourceId))/relationships/attachments/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ResourceType', 'ResourceId', 'Id'
+            }
+            default {
+                $ResourceUri = "/$([System.Uri]::EscapeDataString($ResourceType))/$([System.Uri]::EscapeDataString($ResourceId))/relationships/attachments"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ResourceType', 'ResourceId'
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

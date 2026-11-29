@@ -1,62 +1,83 @@
 function Remove-ITGlueChecklist {
 <#
     .SYNOPSIS
-        Deletes one or more checklists
+        Delete multiple checklists / Delete multiple checklists for a particular organization
 
     .DESCRIPTION
-        The Remove-ITGlueChecklist cmdlet deletes one or
-        more specified checklists
+        Parameter set [ BulkDestroy ] - The Remove-ITGlueChecklist cmdlet invokes the DELETE method of the /checklists endpoint (Delete multiple checklists)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Deletes one or more specified checklists.
 
-    .PARAMETER ID
-        A valid checklist id
+        Parameter set [ ByOrganization ] - The Remove-ITGlueChecklist cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/checklists endpoint (Delete multiple checklists for a particular organization)
+
+        Deletes one or more specified checklists.
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        .EXAMPLE
-        Remove-ITGlueChecklist -OrganizationID 12345 -ID 8765309
+        Body properties:
+        - type (string) - checklists
+        - attributes (object):
+          - id (integer)
 
-        Deletes the defined checklist
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
 
-        .EXAMPLE
-        Remove-ITGlueChecklist -OrganizationID 12345 -Data $JsonBody
+        Notes: Must be a valid Organization Id in your Account
 
-        Deletes the defined checklist with the specified JSON body
+    .PARAMETER Id
+        The IDs of the checklists to delete
+
+        Sets the id attribute of the request body when -Data is not used
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
+
+    .EXAMPLE
+        Remove-ITGlueChecklist -Data @{} -WhatIf
+
+        Shows the DELETE request to the /checklists endpoint without sending it
+
+    .EXAMPLE
+        Remove-ITGlueChecklist -OrganizationId 12345 -Data @{} -WhatIf
+
+        Shows the DELETE request to the /organizations/{organization_id}/relationships/checklists endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /checklists
+        Endpoint : DELETE /organizations/{organization_id}/relationships/checklists
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Checklists/Remove-ITGlueChecklist.html
-
-    .LINK
-        https://api.itglue.com/developer/#checklists
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'Destroy')]
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64[]]$Id,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -64,25 +85,44 @@ function Remove-ITGlueChecklist {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ([bool]$OrganizationID) {
-            $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/checklists" }
-            $false  { $ResourceUri = "/checklists" }
-        }
+        $HasData = $false
+        $RequestData = @{}
 
-        if ($PSCmdlet.ParameterSetName -eq 'Destroy') {
-            $Data = @{
-                type        = 'checklists'
-                attributes  = @{
-                    id = $ID
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/checklists"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data', 'Id'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+                elseif ($PSBoundParameters.ContainsKey('Id')) {
+                    $HasData = $true
+                    $RequestData = @(foreach ($Item in $Id) { @{ type = 'checklists'; attributes = @{ 'id' = $Item } } })
                 }
+                else { throw "[ $FunctionName ] - Define -Data or -Id" }
+            }
+            default {
+                $ResourceUri = "/checklists"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data', 'Id'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+                elseif ($PSBoundParameters.ContainsKey('Id')) {
+                    $HasData = $true
+                    $RequestData = @(foreach ($Item in $Id) { @{ type = 'checklists'; attributes = @{ 'id' = $Item } } })
+                }
+                else { throw "[ $FunctionName ] - Define -Data or -Id" }
             }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }
@@ -90,4 +130,3 @@ function Remove-ITGlueChecklist {
     end {}
 
 }
-

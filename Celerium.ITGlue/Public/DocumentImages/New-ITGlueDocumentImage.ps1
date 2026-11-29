@@ -1,52 +1,149 @@
 function New-ITGlueDocumentImage {
 <#
     .SYNOPSIS
-        Creates a new document image
+        Create a new document image
 
     .DESCRIPTION
-        The New-ITGlueDocumentImage cmdlet creates a new document image
+        The New-ITGlueDocumentImage cmdlet invokes the POST method of the /document_images endpoint (Create a new document image)
 
-        Images are placed using the 'target' attribute which specifies whether the
-        image is for a gallery or inline in a document
+        Creates a new document image. Images are placed using the 'target' attribute which specifies whether the image is for a gallery or inline in a document.
 
         The image must be uploaded as Base64-encoded content with a file name.
 
         Required attributes:
-        target:             { type: 'gallery'|'document', id: integer }
-        image.content:      Base64-encoded image data
-        image.file-name:    Original filename with extension
+
+        - target: { type: 'gallery'|'document', id: integer }
+        - image.content: Base64-encoded image data
+        - image.file-name: Original filename with extension
+
+        Example request (Gallery image):
+
+        {
+          "data": {
+            "type": "document-images",
+            "attributes": {
+              "target": {
+                "type": "gallery",
+                "id": 12
+              },
+              "image": {
+                "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "file-name": "test-image.png"
+              }
+            }
+          }
+        }
+
+        Example request (Inline image):
+
+        {
+          "data": {
+            "type": "document-images",
+            "attributes": {
+              "target": {
+                "type": "document",
+                "id": 42
+              },
+              "image": {
+                "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "file-name": "inline-diagram.png"
+              }
+            }
+          }
+        }
+
+        The response includes URLs for all generated image variants and the target attribute:
+
+        {
+          "data": {
+            "id": "17",
+            "type": "document-images",
+            "attributes": {
+              "name": "test-image.png",
+              "size": 12345,
+              "document-id": 42,
+              "document-gallery-id": 12,
+              "target": {
+                "type": "gallery",
+                "id": 12
+              },
+              "original-src": "https://storage.example.com/developer/images/17/original/test-image.png",
+              "slim-src": "https://storage.example.com/developer/images/17/slim/test-image.png",
+              "thumbnail-src": "https://storage.example.com/developer/images/17/thumbnail/test-image.png",
+              "inline-resource-url": null,
+              "created-at": "2024-01-10T16:00:00.000Z",
+              "updated-at": "2024-01-10T16:00:00.000Z"
+            }
+          }
+        }
+
+        Example response (Inline image for use in section content):
+
+        {
+          "data": {
+            "id": "18",
+            "type": "document-images",
+            "attributes": {
+              "name": "inline-test.png",
+              "size": 54321,
+              "document-id": 42,
+              "document-gallery-id": null,
+              "target": {
+                "type": "document",
+                "id": 42
+              },
+              "original-src": "https://storage.example.com/developer/images/18/original/inline-test.png",
+              "slim-src": "https://storage.example.com/developer/images/18/slim/inline-test.png",
+              "thumbnail-src": "https://storage.example.com/developer/images/18/thumbnail/inline-test.png",
+              "inline-resource-url": "/1065811/docs/2288222/developer/images/18",
+              "created-at": "2024-01-10T17:00:00.000Z",
+              "updated-at": "2024-01-10T17:00:00.000Z"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - document-images
+        - attributes (object):
+          - id (integer) - Required identifier for updates
+          - image (object) - Image data with content and file_name
+          - target (object) - Polymorphic target specifying image placement - { type: 'gallery'|'document', id: integer }
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueDocumentImage -Data $JsonBody
+        New-ITGlueDocumentImage -Data @{} -WhatIf
 
-        Creates a new image with the structured JSON object
+        Shows the POST request to the /document_images endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /document_images
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentImages/New-ITGlueDocumentImage.html
-
-    .LINK
-        https://api.itglue.com/developer/#documentimages
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter(ParameterSetName = 'Create', ValueFromPipeline = $true , Mandatory = $true)]
-        $Data
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true)]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -54,11 +151,26 @@ function New-ITGlueDocumentImage {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         $ResourceUri = "/document_images"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
+        }
 
     }
 

@@ -1,49 +1,94 @@
 function New-ITGlueDocumentFolder {
 <#
     .SYNOPSIS
-        Creates a new document folder
+        Create a document folder for a particular organization
 
     .DESCRIPTION
-        The New-ITGlueDocumentFolder cmdlet creates a new document
+        The New-ITGlueDocumentFolder cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/document_folders endpoint (Create a document folder for a particular organization)
 
-    .PARAMETER OrganizationID
-        The organization id to create the flexible asset in
+        Creates a new document folder under the organization specified in the ID parameter. Returns the created object if successful.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "document-folders",
+            "attributes": {
+              "name": "Child Folder",
+              "parent-id": 1,
+              "restricted": false
+            }
+          }
+        }
+
+        To create multiple document folders, the JSON object will look something like:
+
+        {
+          "data": [
+            {
+              "type": "document-folders",
+              "attributes": {...}
+            },
+            {
+              "type": "document-folders",
+              "attributes": {...}
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - document_folders
+        - attributes (object):
+          - id (integer) - Required identifier for bulk updates
+          - my_glue (boolean)
+          - name (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - parent_id (integer)
+          - restricted (boolean)
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueDocument -OrganizationID 8675309 -Data $JsonBody
+        New-ITGlueDocumentFolder -OrganizationId 12345 -Data @{} -WhatIf
 
-        Creates a new flexible asset in the defined organization with the structured
-        JSON object
+        Shows the POST request to the /organizations/{organization_id}/relationships/document_folders endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /organizations/{organization_id}/relationships/document_folders
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentFolders/New-ITGlueDocumentFolder.html
-
-    .LINK
-        https://api.itglue.com/developer/#document-folders
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter(ParameterSetName = 'Create')]
-        [int64]$OrganizationID,
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Create', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true)]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -51,12 +96,25 @@ function New-ITGlueDocumentFolder {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/organizations/$OrganizationID/relationships/document_folders"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/document_folders"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

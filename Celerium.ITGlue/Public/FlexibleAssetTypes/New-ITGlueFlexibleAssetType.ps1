@@ -1,43 +1,144 @@
 function New-ITGlueFlexibleAssetType {
 <#
     .SYNOPSIS
-        Creates one or more flexible asset types
+        Create a flexible asset type
 
     .DESCRIPTION
-        The New-ITGlueFlexibleAssetType cmdlet creates one or
-        more flexible asset types
+        The New-ITGlueFlexibleAssetType cmdlet invokes the POST method of the /flexible_asset_types endpoint (Create a flexible asset type)
+
+        Creates a new flexible asset type in your account. Returns the created object if successful. Use the nested relationships route to add multiple flexible asset fields to a flexible asset type in bulk.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "flexible_asset_types",
+            "attributes": {
+              "name": "Email",
+              "description": "Email Platform Information",
+              "icon": "envelope",
+              "show-in-menu": true
+            },
+            "relationships": {
+              "flexible-asset-fields": {
+                "data": [
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 1,
+                      "name": "Domains",
+                      "kind": "Tag",
+                      "hint": "Tag accepted domains for this email system",
+                      "tag-type": "Domains",
+                      "required": true,
+                      "show-in-list": true
+                    }
+                  },
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 2,
+                      "name": "Type",
+                      "kind": "Select",
+                      "hint": "Select the email platform",
+                      "default-value": "Office 365\nExchange 2016\nExchange 2013\nGoogle Apps\nPOP/IMAP",
+                      "required": true,
+                      "use-for-title": true,
+                      "show-in-list": true
+                    }
+                  },
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 3,
+                      "name": "Email Servers",
+                      "kind": "Tag",
+                      "hint": "Tag server(s) participating in email delivery",
+                      "tag-type": "Configurations",
+                      "show-in-list": true
+                    }
+                  },
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 4,
+                      "name": "Location",
+                      "kind": "Select",
+                      "hint": "Where is the email hosted",
+                      "default-value": "Cloud\nOn-Premises"
+                    }
+                  },
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 5,
+                      "name": "Inbound Delivery",
+                      "kind": "Select",
+                      "hint": "How is inbound email delivered",
+                      "default-value": "Office 365\nGoogle\nProofpoint\nMimecast\nReflexion",
+                      "show-in-list": true
+                    }
+                  },
+                  {
+                    "type": "flexible_asset_fields",
+                    "attributes": {
+                      "order": 6,
+                      "name": "Webmail URL",
+                      "kind": "Text",
+                      "show-in-list": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - flexible_asset_types
+        - attributes (object):
+          - description (string)
+          - enabled (boolean)
+          - fields (object) - List of fields for this flexible asset type; each flexible asset type must have at least one field and at least one field with show_in_list set to true
+          - icon (string) - icon image name
+          - id (integer) - Required identifier for bulk updates
+          - name (string)
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueFlexibleAssetType -Data $JsonBody
+        New-ITGlueFlexibleAssetType -Data @{} -WhatIf
 
-        Creates a new flexible asset type with the specified JSON body
+        Shows the POST request to the /flexible_asset_types endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /flexible_asset_types
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetTypes/New-ITGlueFlexibleAssetType.html
-
-    .LINK
-        https://api.itglue.com/developer/#flexible-asset-types
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
         [Parameter(Mandatory = $true)]
-        $Data
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -45,12 +146,25 @@ function New-ITGlueFlexibleAssetType {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = '/flexible_asset_types'
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/flexible_asset_types"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }
