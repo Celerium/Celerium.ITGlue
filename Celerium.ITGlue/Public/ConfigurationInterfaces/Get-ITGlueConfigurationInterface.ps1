@@ -1,111 +1,201 @@
 function Get-ITGlueConfigurationInterface {
 <#
     .SYNOPSIS
-        Retrieve a configuration(s) interface(s)
+        List all configuration interfaces for a particular configuration / Retrieve a configuration interface
 
     .DESCRIPTION
-        The Get-ITGlueConfigurationInterface cmdlet retrieves a
-        configuration(s) interface(s)
+        Parameter set [ ByConfiguration ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint (List all configuration interfaces for a particular configuration)
 
-    .PARAMETER ConfigurationID
-        A valid configuration ID in your account
+        Returns the configuration interfaces for a specified configuration.
 
-    .PARAMETER FilterID
-        Configuration id to filter by
+        Example return value:
 
-    .PARAMETER FilterIPAddress
-        IP address to filter by
+        {
+          "data": [
+            {
+              "type": "configuration-interfaces",
+              "attributes": {
+                "primary": true,
+                "name": "Ethernet Card",
+                "ip-address": "10.10.1.111",
+                "mac-address":"C4:7A:92:14:3D:78",
+                "notes": null,
+                "id": 63,
+                "created-at": "2017-05-14T18:15:28.000Z",
+                "updated-at": "2017-05-29T20:55:16.000Z"
+              }
+            },
+            {
+              "type": "configuration-interfaces",
+              "attributes": {
+                "primary": false,
+                "name": "WLAN Card",
+                "ip-address": "10.0.1.23",
+                "mac-address":"D4:6A:91:13:2D:77",
+                "notes": "Fujitsu 802.11b Wireless LAN Adapter(A)",
+                "id": 64,
+                "created-at": "2017-05-14T18:15:28.000Z",
+                "updated-at": "2017-05-29T20:55:16.000Z"
+              }
+            }
+          ]
+        }
 
-    .PARAMETER Sort
-        Sort results by a defined value
+        Parameter set [ ById ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configuration_interfaces/{id} endpoint (Retrieve a configuration interface)
 
-        Allowed values:
-        'created_at', 'updated_at', '-created_at', '-updated_at'
+        Returns the details of an existing configuration interface.
+
+        Example return value:
+
+        {
+          "data": {
+            "type": "configuration-interfaces",
+            "attributes": {
+              "primary": true,
+              "name": null,
+              "ip-address": "10.10.2.231",
+              "mac-address":"D4:6A:91:13:2D:77",
+              "notes": null,
+              "id": 68,
+              "created-at": "2017-05-14T18:15:28.000Z",
+              "updated-at": "2017-05-29T20:55:16.000Z"
+            }
+          }
+        }
+
+        Parameter set [ ByConfigurationById ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint (Retrieve a configuration interface)
+
+        Returns the details of an existing configuration interface.
+
+        Example return value:
+
+        {
+          "data": {
+            "type": "configuration-interfaces",
+            "attributes": {
+              "primary": true,
+              "name": null,
+              "ip-address": "10.10.2.231",
+              "mac-address":"D4:6A:91:13:2D:77",
+              "notes": null,
+              "id": 68,
+              "created-at": "2017-05-14T18:15:28.000Z",
+              "updated-at": "2017-05-29T20:55:16.000Z"
+            }
+          }
+        }
+
+    .PARAMETER ConfigurationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid configuration ID in your account.
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterIpAddress
+        Filter by ip address
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        A valid configuration interface ID in your account
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
 
-    .EXAMPLE
-        Get-ITGlueConfigurationInterface -ConfigurationID 8765309
-
-        Gets an index of all the defined configurations interfaces
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Get-ITGlueConfigurationInterface -ConfigurationID 8765309 -ID 8765309
+        Get-ITGlueConfigurationInterface -ConfigurationId 12345
 
-        Gets an a defined interface from a defined configuration
-
-    .EXAMPLE
-        Get-ITGlueConfigurationInterface -ConfigurationID 8765309 -ID 8765309
-
-        Gets a defined interface from a defined configuration
+        Returns the result of the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint
 
     .EXAMPLE
-        Get-ITGlueConfigurationInterface -ID 8765309
+        Get-ITGlueConfigurationInterface -ConfigurationId 12345 -PageNumber 2 -PageSize 10
 
-        Gets a defined interface
+        Returns the second page of 10 items from the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfigurationInterface -ConfigurationId 12345 -AllResults
+
+        Returns every item from the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueConfigurationInterface -Id 12345
+
+        Returns the result of the /configuration_interfaces/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfigurationInterface -ConfigurationId 12345 -Id 12345
+
+        Returns the result of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /configurations/{configuration_id}/relationships/configuration_interfaces
+        Endpoint : GET /configuration_interfaces/{id}
+        Endpoint : GET /configurations/{configuration_id}/relationships/configuration_interfaces/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html
-
-    .LINK
-        https://api.itglue.com/developer/#configuration-interfaces
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$ConfigurationID,
+    [CmdletBinding(DefaultParameterSetName = 'ByConfiguration')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByConfiguration')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByConfigurationById')]
+        [Alias('configuration_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ConfigurationId,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByConfigurationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterIPAddress,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [string]$FilterIpAddress,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'created_at', 'updated_at',
-                        '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [ArgumentCompleter({ @('created_at', 'updated_at', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -113,43 +203,33 @@ function Get-ITGlueConfigurationInterface {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($PsCmdlet.ParameterSetName) {
-            'Index' {
-
-                switch ([bool]$ConfigurationID) {
-                    $true   { $ResourceUri = "/configurations/$ConfigurationID/relationships/configuration_interfaces" }
-                    $false  { $ResourceUri = "/configuration_interfaces" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/configuration_interfaces/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
             }
-            'Show'  {
-
-                switch ([bool]$ConfigurationID) {
-                    $true   { $ResourceUri = "/configurations/$ConfigurationID/relationships/configuration_interfaces/$ID" }
-                    $false  { $ResourceUri = "/configuration_interfaces/$ID" }
-                }
-
+            'ByConfigurationById' {
+                $ResourceUri = "/configurations/$([System.Uri]::EscapeDataString($ConfigurationId))/relationships/configuration_interfaces/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ConfigurationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/configurations/$([System.Uri]::EscapeDataString($ConfigurationId))/relationships/configuration_interfaces"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ConfigurationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterIpAddress' = 'filter[ip_address]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)          { $UriParameters['filter[id]']           = $FilterID }
-            if ($FilterIPAddress)   { $UriParameters['filter[ip_address]']   = $FilterIPAddress }
-            if ($Sort)              { $UriParameters['sort']                 = $Sort }
-            if ($PageNumber)        { $UriParameters['page[number]']         = $PageNumber}
-            if ($PageSize)          { $UriParameters['page[size]']           = $PageSize}
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

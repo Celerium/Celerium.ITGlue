@@ -1,90 +1,116 @@
 function Remove-ITGlueResourceAccess {
 <#
     .SYNOPSIS
-        Deletes a document folder
+        Delete multiple resource accesses
 
     .DESCRIPTION
-        The Remove-ITGlueResourceAccess cmdlet
-        deletes a resource access
+        The Remove-ITGlueResourceAccess cmdlet invokes the DELETE method of the /{resource_type}/{resource_id}/relationships/resource_accesses endpoint (Delete multiple resource accesses)
+
+        Deletes one or more specified resource accesses. Returns the deleted resource accesses and a 200 status code if successful.
+
+        Below is a sample request body with a JSON array to delete multiple objects:
+
+        {
+          "data": [
+            {
+              "type": "resource-accesses",
+              "attributes": {
+                "accessor-type": "User",
+                "accessor-id": 1
+              }
+            },
+            {
+              "type": "resource-accesses",
+              "attributes": {
+                "accessor-type": "Group",
+                "accessor-id": 2
+              }
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER ResourceType
         The resource type of the parent resource
 
         Allowed values:
-        'checklists', 'configurations', 'contacts', 'documents', 'document_folders', 'domains',
-        'locations', 'password_folders', 'passwords', 'ssl_certificates', 'flexible_assets'
+        'checklists', 'configurations', 'contacts', 'documents', 'document_folders', 'domains', 'locations', 'password_folders', 'passwords', 'ssl_certificates', 'flexible_assets'
 
-    .PARAMETER ResourceID
-        The resource id of the parent resource
+    .PARAMETER ResourceId
+        The resource id of the parent resource.
 
-    .PARAMETER Type
-        The resource type of the parent resource
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Allowed values:
-        'resource-accesses'
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - resource-accesses
+        - attributes (object):
+          - accessor_id (integer)
+          - accessor_type (string)
 
     .PARAMETER AccessorType
-        The resource type of the accessor
+        The type of the accessor whose access is removed
+
+        Sets the accessor-type attribute of the request body when -Data is not used
 
         Allowed values:
         'User', 'Group'
 
-    .PARAMETER AccessorID
-        The ID of the accessor
+    .PARAMETER AccessorId
+        The ID of the user or group whose access is removed
 
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Sets the accessor-id attribute of the request body when -Data is not used
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueResourceAccess -ResourceType 'documents' -ResourceID 8675309 -AccessorType 'User' -AccessorID 1234567
+        Remove-ITGlueResourceAccess -ResourceType 'checklists' -ResourceId 12345 -Data @{} -WhatIf
 
-        Deletes the resource access for the specified document with the specified user
+        Shows the DELETE request to the /{resource_type}/{resource_id}/relationships/resource_accesses endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /{resource_type}/{resource_id}/relationships/resource_accesses
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/ResourceAccesses/Remove-ITGlueResourceAccess.html
-
-    .LINK
-        https://api.itglue.com/developer#resource-accesses
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Bulk_Destroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(Mandatory = $true)]
-        [ValidateSet (  'checklists', 'configurations', 'contacts', 'documents', 'document_folders', 'domains',
-                        'locations', 'password_folders', 'passwords', 'ssl_certificates', 'flexible_assets'
-        )]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('checklists', 'configurations', 'contacts', 'documents', 'document_folders', 'domains', 'locations', 'password_folders', 'passwords', 'ssl_certificates', 'flexible_assets')]
         [string]$ResourceType,
 
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_id')]
         [ValidateNotNullOrEmpty()]
-        [int64]$ResourceID,
+        [int64]$ResourceId,
 
-        [Parameter(ParameterSetName = 'Destroy')]
-        [ValidateSet('resource-accesses')]
-        [string]$Type = 'resource-accesses',
+        [Parameter(Mandatory = $false)]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [ValidateSet('User', 'Group')]
         [string]$AccessorType,
 
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
-        [ValidateNotNullOrEmpty()]
-        [int64]$AccessorID,
+        [Parameter(Mandatory = $false)]
+        [int64]$AccessorId,
 
-        [Parameter(ParameterSetName = 'Bulk_Destroy', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -92,24 +118,33 @@ function Remove-ITGlueResourceAccess {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/$ResourceType/$ResourceID/relationships/resource_accesses"
+        $HasData = $false
+        $RequestData = @{}
 
-        if ($PSCmdlet.ParameterSetName -eq 'Destroy') {
-            $Data = @(
-                @{
-                    type        = $Type
-                    attributes  = @{
-                        'accessor-type' = $AccessorType
-                        'accessor-id'   = $AccessorID
-                    }
-                }
-            )
+        $ResourceUri = "/$([System.Uri]::EscapeDataString($ResourceType))/$([System.Uri]::EscapeDataString($ResourceId))/relationships/resource_accesses"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ResourceType', 'ResourceId', 'Data', 'AccessorType', 'AccessorId'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+        else {
+            $Attributes = @{}
+            if ($PSBoundParameters.ContainsKey('AccessorType')) { $Attributes['accessor-type'] = $AccessorType }
+            if ($PSBoundParameters.ContainsKey('AccessorId')) { $Attributes['accessor-id'] = $AccessorId }
+            if ($Attributes.Count -eq 0) { throw "[ $FunctionName ] - Define -Data or at least one of -AccessorType, -AccessorId" }
+            $HasData = $true
+            $RequestData = @{ type = 'resource-accesses'; attributes = $Attributes }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

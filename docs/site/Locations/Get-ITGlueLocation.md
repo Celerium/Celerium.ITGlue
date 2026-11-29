@@ -1,345 +1,793 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Locations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueLocation
 ---
 
 # Get-ITGlueLocation
 
 ## SYNOPSIS
-List or show all location
+
+List all locations in your account / List all locations for a particular organization / Retrieve a location / Retrieve a location for a particular organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueLocation [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>] [-FilterCity <String>]
- [-FilterRegionID <Int64>] [-FilterCountryID <Int64>] [-FilterOrganizationID <Int64>]
- [-FilterPsaIntegrationType <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int64>]
- [-Include <String>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueLocation [-FilterCity <string>] [-FilterCountryId <long>] [-FilterId <long>]
+ [-FilterName <string>] [-FilterOrganizationId <long>] [-FilterPsaId <string>]
+ [-FilterPsaIntegrationType <string>] [-FilterRegionId <long>] [-Include <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueLocation [-OrganizationID <Int64>] [-FilterOrganizationID <Int64>] -ID <Int64> [-Include <String>]
- [<CommonParameters>]
+### ByOrganizationById
+
+```
+Get-ITGlueLocation [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
 ```
 
-### IndexPSA
-```powershell
-Get-ITGlueLocation [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterName <String>] [-FilterCity <String>]
- [-FilterRegionID <Int64>] [-FilterCountryID <Int64>] [-FilterOrganizationID <Int64>] [-FilterPsaID <String>]
- -FilterPsaIntegrationType <String> [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int64>]
- [-Include <String>] [-AllResults] [<CommonParameters>]
+### ByOrganization
+
 ```
+Get-ITGlueLocation [-OrganizationId] <long> [-FilterCity <string>] [-FilterCountryId <long>]
+ [-FilterId <long>] [-FilterName <string>] [-FilterOrganizationId <long>] [-FilterPsaId <string>]
+ [-FilterPsaIntegrationType <string>] [-FilterRegionId <long>] [-Include <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueLocation [-Id] <long> [-Include <string>] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueLocation cmdlet returns a list of locations for
-all organizations or for a specified organization
+
+Parameter set [ List ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /locations endpoint (List all locations in your account)
+
+Returns a list of locations for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "795",
+      "type": "locations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "name": "San Francisco - HQ",
+        "primary": true,
+        "address-1": "120 Kearny Street",
+        "address-2": "Unit 508",
+        "city": "San Francisco",
+        "postal-code": "94108",
+        "region-id": 26,
+        "region-name": "California",
+        "country-id": 84,
+        "country-name": "United States",
+        "phone": "4152132000",
+        "fax": "4152132004",
+        "notes": null,
+        "created-at": "2016-11-08T23:02:06.000Z",
+        "updated-at": "2016-11-08T23:02:06.000Z",
+        "formatted-phone": "(415) 213-2000",
+        "formatted-fax": "(415) 213-2004"
+      }
+    },
+    {
+      "id": "796",
+      "type": "locations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "name": "Detroit - Finance",
+        "primary": false,
+        "address-1": "2014 E Madison Street",
+        "address-2": "Ste 400",
+        "city": "Detroit",
+        "postal-code": "98122",
+        "region-id": 102,
+        "region-name": "Michigan",
+        "country-id": 84,
+        "country-name": "United States",
+        "phone": "3137182000",
+        "fax": "3137182002",
+        "notes": null,
+        "created-at": "2016-11-08T23:02:06.000Z",
+        "updated-at": "2016-11-08T23:02:06.000Z",
+        "formatted-phone": "(313) 718-2000",
+        "formatted-fax": "(313) 718-2002"
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganization ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/locations endpoint (List all locations for a particular organization)
+
+Returns a list of locations for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "795",
+      "type": "locations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "name": "San Francisco - HQ",
+        "primary": true,
+        "address-1": "120 Kearny Street",
+        "address-2": "Unit 508",
+        "city": "San Francisco",
+        "postal-code": "94108",
+        "region-id": 26,
+        "region-name": "California",
+        "country-id": 84,
+        "country-name": "United States",
+        "phone": "4152132000",
+        "fax": "4152132004",
+        "notes": null,
+        "created-at": "2016-11-08T23:02:06.000Z",
+        "updated-at": "2016-11-08T23:02:06.000Z",
+        "formatted-phone": "(415) 213-2000",
+        "formatted-fax": "(415) 213-2004"
+      }
+    },
+    {
+      "id": "796",
+      "type": "locations",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "name": "Detroit - Finance",
+        "primary": false,
+        "address-1": "2014 E Madison Street",
+        "address-2": "Ste 400",
+        "city": "Detroit",
+        "postal-code": "98122",
+        "region-id": 102,
+        "region-name": "Michigan",
+        "country-id": 84,
+        "country-name": "United States",
+        "phone": "3137182000",
+        "fax": "3137182002",
+        "notes": null,
+        "created-at": "2016-11-08T23:02:06.000Z",
+        "updated-at": "2016-11-08T23:02:06.000Z",
+        "formatted-phone": "(313) 718-2000",
+        "formatted-fax": "(313) 718-2002"
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /locations/{id} endpoint (Retrieve a location)
+
+Returns the details of an existing location.
+
+Example return value:
+
+{
+  "data": {
+    "id": "795",
+    "type": "locations",
+    "attributes": {
+      "organization-id": 2,
+      "organization-name": "Happy Frog",
+      "name": "San Francisco - HQ",
+      "primary": true,
+      "address-1": "120 Kearny Street",
+      "address-2": "Unit 508",
+      "city": "San Francisco",
+      "postal-code": "94108",
+      "region-id": 26,
+      "region-name": "California",
+      "country-id": 84,
+      "country-name": "United States",
+      "phone": "4152132000",
+      "fax": "4152132004",
+      "notes": null,
+      "created-at": "2016-11-08T23:02:06.000Z",
+      "updated-at": "2016-11-08T23:02:06.000Z",
+      "formatted-phone": "(415) 213-2000",
+      "formatted-fax": "(415) 213-2004"
+    }
+  }
+}
+
+Parameter set [ ByOrganizationById ] - The Get-ITGlueLocation cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/locations/{id} endpoint (Retrieve a location for a particular organization)
+
+Returns the details of an existing location.
+
+Example return value:
+
+{
+  "data": {
+    "id": "795",
+    "type": "locations",
+    "attributes": {
+      "organization-id": 2,
+      "organization-name": "Happy Frog",
+      "name": "San Francisco - HQ",
+      "primary": true,
+      "address-1": "120 Kearny Street",
+      "address-2": "Unit 508",
+      "city": "San Francisco",
+      "postal-code": "94108",
+      "region-id": 26,
+      "region-name": "California",
+      "country-id": 84,
+      "country-name": "United States",
+      "phone": "4152132000",
+      "fax": "4152132004",
+      "notes": null,
+      "created-at": "2016-11-08T23:02:06.000Z",
+      "updated-at": "2016-11-08T23:02:06.000Z",
+      "formatted-phone": "(415) 213-2000",
+      "formatted-fax": "(415) 213-2004"
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueLocation
 ```
 
-Returns the first 50 location results from your ITGlue account
+Returns the result of the /locations endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueLocation -ID 8765309
-```
 
-Returns the location with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueLocation -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for locations
-in your ITGlue account
+Returns the second page of 10 items from the /locations endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueLocation -AllResults
+```
+
+Returns every item from the /locations endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueLocation -OrganizationId 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/locations endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueLocation -OrganizationId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/locations endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueLocation -OrganizationId 12345 -AllResults
+```
+
+Returns every item from the /organizations/{organization_id}/relationships/locations endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-ITGlueLocation -Id 12345
+```
+
+Returns the result of the /locations/{id} endpoint
+
+### EXAMPLE 8
+
+```powershell
+Get-ITGlueLocation -OrganizationId 12345 -Id 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/locations/{id} endpoint
 
 ## PARAMETERS
 
-### -OrganizationID
-The valid organization id in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterID
-Filter by a location id
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by a location name
-
-```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterCity
-Filter by a location city
+
+Filter by city
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterRegionID
-Filter by a location region id
+### -FilterCountryId
+
+Filter by country id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterCountryID
-Filter by a location country id
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterOrganizationID
-Filter by an organization ID
+### -FilterName
+
+Filter by name
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a psa integration id
+### -FilterOrganizationId
+
+Filter by organization id
 
 ```yaml
-Type: String
-Parameter Sets: IndexPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a psa integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: IndexPSA
-Aliases:
+### -FilterRegionId
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by region id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -Id
 
-Allowed values:
-'name', 'id', 'created_at', 'updated_at',
-'-name', '-id', '-created_at', '-updated_at'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int64
-Parameter Sets: Index, IndexPSA
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ID
-Get a location by id
-
-```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values (Shared):
-adapters_resources, attachments, group_resource_accesses,
-passwords ,user_resource_accesses
+Notes: Comma separated values
 
-Allowed values (Index-Unique):
-N/A
-
-Allowed values (Show-Unique):
-recent_versions ,related_items ,authorized_users
+Allowed values: 'adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -OrganizationId
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Only required for nested relationships route.
+
+Notes: Must be a valid organization ID in your account.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index, IndexPSA
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageNumber
+
+Defines the page number to return
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'id', 'primary', 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /locations
+Endpoint : GET /organizations/{organization_id}/relationships/locations
+Endpoint : GET /locations/{id}
+Endpoint : GET /organizations/{organization_id}/relationships/locations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html](https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html)
-
-[https://api.itglue.com/developer/#locations](https://api.itglue.com/developer/#locations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Locations/Get-ITGlueLocation.html)

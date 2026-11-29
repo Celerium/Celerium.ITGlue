@@ -1,118 +1,207 @@
 function Set-ITGlueLocation {
 <#
     .SYNOPSIS
-        Updates one or more a locations
+        Update multiple locations / Update a location / Update a location for a particular organization
 
     .DESCRIPTION
-        The Set-ITGlueLocation cmdlet updates the details of
-        an existing location or locations
+        Parameter set [ BulkUpdate ] - The Set-ITGlueLocation cmdlet invokes the PATCH method of the /locations endpoint (Update multiple locations)
 
-        Any attributes you don't specify will remain unchanged
+        Updates a list of locations, also known as bulk updating. Bulk updates using a nested relationships route are not supported. Returns 422 Bad Request error if trying to update an externally synced record.
 
-    .PARAMETER ID
-        Get a location by id
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER OrganizationID
-        The valid organization id in your account
+        The request body must contain a JSON array with one or more objects:
 
-    .PARAMETER FilterID
-        Filter by a location id
+        {
+          "data": [
+            {
+              "type": "locations",
+              "attributes": {
+                "id": 795,
+                "name": "San Francisco - Main"
+              }
+            },
+            {
+              "type": "locations",
+              "attributes": {
+                "id": 796,
+                "name": "North Detroit - Finance"
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by a location name
+        Parameter set [ ById ] - The Set-ITGlueLocation cmdlet invokes the PATCH method of the /locations/{id} endpoint (Update a location)
+
+        Updates the details of an existing location. Returns 422 Bad Request error if trying to update an externally synced record.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "locations",
+            "attributes": {
+              "name": "Downtown San Francisco"
+            }
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Set-ITGlueLocation cmdlet invokes the PATCH method of the /organizations/{organization_id}/relationships/locations/{id} endpoint (Update a location for a particular organization)
+
+        Updates the details of an existing location. Returns 422 Bad Request error if trying to update an externally synced record.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "locations",
+            "attributes": {
+              "name": "Downtown San Francisco"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
+
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - locations
+        - attributes (object):
+          - address_1 (string)
+          - address_2 (string)
+          - city (string)
+          - country_id (integer)
+          - fax (string)
+          - id (integer) - Required identifier for bulk updates
+          - name (string)
+          - notes (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - phone (string)
+          - postal_code (string)
+          - primary (boolean)
+          - region_id (integer)
+          - restricted (boolean)
 
     .PARAMETER FilterCity
-        Filter by a location city
+        Filter by city
 
-    .PARAMETER FilterRegionID
-        Filter by a location region id
+    .PARAMETER FilterCountryId
+        Filter by country id
 
-    .PARAMETER FilterCountryID
-        Filter by a location country id
+    .PARAMETER FilterId
+        Filter by id
 
-    .PARAMETER FilterOrganizationID
-        Filter by an organization ID
+    .PARAMETER FilterName
+        Filter by name
 
-    .PARAMETER FilterPsaID
-        Filter by a psa integration id
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a psa integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
+    .PARAMETER FilterRegionId
+        Filter by region id
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid organization ID in your account.
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueLocation -id 8765309 -Data $JsonBody
+        Set-ITGlueLocation -Data @{} -WhatIf
 
-        Updates the defined location with the specified JSON body
+        Shows the PATCH request to the /locations endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueLocation -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /locations/{id} endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueLocation -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /organizations/{organization_id}/relationships/locations/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /locations
+        Endpoint : PATCH /locations/{id}
+        Endpoint : PATCH /organizations/{organization_id}/relationships/locations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Locations/Set-ITGlueLocation.html
-
-    .LINK
-        https://api.itglue.com/developer/#locations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update')]
-        [int64]$OrganizationID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByOrganizationById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [string]$FilterCity,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterRegionID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterCountryId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterCountryID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [int64]$FilterOrganizationID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'BulkUpdatePSA')]
-        [string]$FilterPsaID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [Parameter(ParameterSetName = 'BulkUpdatePSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterRegionId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -120,44 +209,39 @@ function Set-ITGlueLocation {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'BulkUpdate*'  { $ResourceUri = "/locations" }
-            'Update'        {
+        $HasData = $false
+        $RequestData = @{}
 
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/locations/$ID" }
-                    $false  { $ResourceUri = "/locations/$ID" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/locations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
-
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/locations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/locations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterCity' = 'filter[city]'; 'FilterCountryId' = 'filter[country_id]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRegionId' = 'filter[region_id]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'BulkUpdate') {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterName)                { $UriParameters['filter[name]']                 = $FilterName }
-            if ($FilterCity)                { $UriParameters['filter[city]']                 = $FilterCity }
-            if ($FilterRegionID)            { $UriParameters['filter[region_id]']            = $FilterRegionID }
-            if ($FilterCountryID)           { $UriParameters['filter[country_id]']            = $FilterCountryID }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization_id]']      = $FilterOrganizationID }
-            if ($FilterPsaIntegrationType)  { $UriParameters['filter[psa_integration_type]'] = $FilterPsaIntegrationType }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ParameterSetName -eq 'BulkUpdatePSA') {
-            $UriParameters['filter[psa_id]'] = $FilterPsaID
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

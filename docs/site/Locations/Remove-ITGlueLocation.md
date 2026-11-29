@@ -1,284 +1,503 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Locations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Locations/Remove-ITGlueLocation.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Locations/Remove-ITGlueLocation.html
 parent: DELETE
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Remove-ITGlueLocation
 ---
 
 # Remove-ITGlueLocation
 
 ## SYNOPSIS
-Deletes one or more locations
+
+Delete multiple locations / Delete multiple locations for a particular organization
 
 ## SYNTAX
 
 ### BulkDestroy (Default)
-```powershell
-Remove-ITGlueLocation [-OrganizationID <Int64>] [-ID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterCity <String>] [-FilterRegionID <Int64>] [-FilterCountryID <Int64>] [-FilterOrganizationID <Int64>]
- [-FilterPsaIntegrationType <String>] -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+
+```
+Remove-ITGlueLocation -Data <Object> [-FilterCity <string>] [-FilterCountryId <long>]
+ [-FilterId <long>] [-FilterName <string>] [-FilterOrganizationId <long>] [-FilterPsaId <string>]
+ [-FilterPsaIntegrationType <string>] [-FilterRegionId <long>] [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### BulkDestroyPSA
-```powershell
-Remove-ITGlueLocation [-OrganizationID <Int64>] [-ID <Int64>] [-FilterID <Int64>] [-FilterName <String>]
- [-FilterCity <String>] [-FilterRegionID <Int64>] [-FilterCountryID <Int64>] [-FilterOrganizationID <Int64>]
- [-FilterPsaID <String>] -FilterPsaIntegrationType <String> -Data <Object> [-WhatIf] [-Confirm]
- [<CommonParameters>]
+### ByOrganizationById
+
 ```
+Remove-ITGlueLocation [-OrganizationId] <long> [-Id] <long> -Data <Object> [-FilterCity <string>]
+ [-FilterCountryId <long>] [-FilterId <long>] [-FilterName <string>] [-FilterOrganizationId <long>]
+ [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>] [-FilterRegionId <long>] [-Raw]
+ [-WhatIf] [-Confirm]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Set-ITGlueLocation cmdlet deletes one or more
-specified locations
+
+Parameter set [ BulkDestroy ] - The Remove-ITGlueLocation cmdlet invokes the DELETE method of the /locations endpoint (Delete multiple locations)
+
+Deletes one or more specified locations.
+Returns the deleted locations and a 200 status code if successful.
+
+Below is a sample request body with a JSON array to delete multiple objects:
+
+{
+  "data": [
+    {
+      "type": "locations",
+      "attributes": {
+         "id": 2
+      }
+    },
+    {
+      "type": "locations",
+      "attributes": {
+         "id": 4
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganizationById ] - The Remove-ITGlueLocation cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/locations/{id} endpoint (Delete multiple locations for a particular organization)
+
+Deletes one or more specified locations.
+Returns the deleted locations and a 200 status code if successful.
+
+Below is a sample request body with a JSON array to delete multiple objects:
+
+{
+  "data": [
+    {
+      "type": "locations",
+      "attributes": {
+         "id": 2
+      }
+    },
+    {
+      "type": "locations",
+      "attributes": {
+         "id": 4
+      }
+    }
+  ]
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Remove-ITGlueLocation -OrganizationID 123456 -ID 8765309 -Data $JsonBody
+Remove-ITGlueLocation -Data @{} -WhatIf
 ```
 
-Removes the defined location from the defined organization with the specified JSON body
+Shows the DELETE request to the /locations endpoint without sending it
 
 ### EXAMPLE 2
+
 ```powershell
-Remove-ITGlueLocation -Data $JsonBody
+Remove-ITGlueLocation -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
 ```
 
-Removes location(s) with the specified JSON body
+Shows the DELETE request to the /organizations/{organization_id}/relationships/locations/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -OrganizationID
-The valid organization id in your account
+### -Confirm
+
+Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-Location id
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - locations
+- attributes (object):
+  - id (integer)
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterID
-Filter by a location id
-
-```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by a location name
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterCity
-Filter by a location city
+
+Filter by city
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterRegionID
-Filter by a location region id
+### -FilterCountryId
+
+Filter by country id
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterCountryID
-Filter by a location country id
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterOrganizationID
-Filter by an organization ID
+### -FilterName
+
+Filter by name
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a psa integration id
+### -FilterOrganizationId
+
+Filter by organization id
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a psa integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroy
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkDestroyPSA
-Aliases:
+### -FilterRegionId
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by region id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Data
-JSON body depending on bulk changes or not
+### -Id
 
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
+Defines the ID of the item
 
 ```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -OrganizationId
+
+Defines the ID of the organization
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
+
+Runs the command in a mode that only reports what would happen without performing the actions.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Confirm
-Prompts you for confirmation before running the cmdlet.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : DELETE /locations
+Endpoint : DELETE /organizations/{organization_id}/relationships/locations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Locations/Remove-ITGlueLocation.html](https://celerium.github.io/Celerium.ITGlue/site/Locations/Remove-ITGlueLocation.html)
-
-[https://api.itglue.com/developer/#locations](https://api.itglue.com/developer/#locations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Locations/Remove-ITGlueLocation.html)

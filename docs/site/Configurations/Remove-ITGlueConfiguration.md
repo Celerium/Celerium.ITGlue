@@ -1,395 +1,682 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Configurations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html
 parent: DELETE
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Remove-ITGlueConfiguration
 ---
 
 # Remove-ITGlueConfiguration
 
 ## SYNOPSIS
-Deletes one or more configurations
+
+Delete multiple configurations / Delete multiple configurations for a particular organization
 
 ## SYNTAX
 
 ### BulkDestroy (Default)
-```powershell
-Remove-ITGlueConfiguration -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+
+```
+Remove-ITGlueConfiguration [-Data <Object>] [-FilterArchived <bool>] [-FilterAssetTag <string>]
+ [-FilterConfigurationStatusId <long>] [-FilterConfigurationTypeId <long>] [-FilterContactId <long>]
+ [-FilterId <long>] [-FilterMacAddress <string>] [-FilterName <string>]
+ [-FilterOrganizationId <long>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
+ [-FilterRmmId <string>] [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>]
+ [-Id <long[]>] [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### Destroy
-```powershell
-Remove-ITGlueConfiguration -ID <Int64> [-WhatIf] [-Confirm] [<CommonParameters>]
+### ByOrganization
+
+```
+Remove-ITGlueConfiguration [-OrganizationId] <long> [-Data <Object>] [-FilterArchived <bool>]
+ [-FilterAssetTag <string>] [-FilterConfigurationStatusId <long>]
+ [-FilterConfigurationTypeId <long>] [-FilterContactId <long>] [-FilterId <long>]
+ [-FilterMacAddress <string>] [-FilterName <string>] [-FilterOrganizationId <long>]
+ [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>] [-FilterRmmId <string>]
+ [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>] [-Id <long[]>] [-Raw] [-WhatIf]
+ [-Confirm]
 ```
 
-### BulkDestroyRMMPSA
-```powershell
-Remove-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>] [-FilterPsaID <String>]
- -FilterPsaIntegrationType <String> [-FilterRmmID <String>] -FilterRmmIntegrationType <String>
- [-FilterArchived <String>] -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
-```
+## ALIASES
 
-### BulkDestroyPSA
-```powershell
-Remove-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>] [-FilterPsaID <String>]
- -FilterPsaIntegrationType <String> [-FilterRmmIntegrationType <String>] [-FilterArchived <String>]
- -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
-```
-
-### BulkDestroyRMM
-```powershell
-Remove-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>]
- [-FilterPsaIntegrationType <String>] [-FilterRmmID <String>] -FilterRmmIntegrationType <String>
- [-FilterArchived <String>] -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
-```
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Remove-ITGlueConfiguration cmdlet deletes one or
-more specified configurations
+
+Parameter set [ BulkDestroy ] - The Remove-ITGlueConfiguration cmdlet invokes the DELETE method of the /configurations endpoint (Delete multiple configurations)
+
+Deletes one or more specified configurations.
+Returns the deleted configurations and a 200 status code if successful.
+
+Below is a sample request body with a JSON array to delete multiple objects:
+
+{
+  "data": [
+    {
+      "type": "configurations",
+      "attributes": {
+          "id": 2
+      }
+    },
+    {
+      "type": "configurations",
+      "attributes": {
+          "id": 4
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganization ] - The Remove-ITGlueConfiguration cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/configurations endpoint (Delete multiple configurations for a particular organization)
+
+Deletes one or more specified configurations.
+Returns the deleted configurations and a 200 status code if successful.
+
+Below is a sample request body with a JSON array to delete multiple objects:
+
+{
+  "data": [
+    {
+      "type": "configurations",
+      "attributes": {
+          "id": 2
+      }
+    },
+    {
+      "type": "configurations",
+      "attributes": {
+          "id": 4
+      }
+    }
+  ]
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Remove-ITGlueConfiguration -ID 8765309 -Data $JsonBody
+Remove-ITGlueConfiguration -Data @{} -WhatIf
 ```
 
-Deletes a defined configuration with the specified JSON body
+Shows the DELETE request to the /configurations endpoint without sending it
+
+### EXAMPLE 2
+
+```powershell
+Remove-ITGlueConfiguration -OrganizationId 12345 -Data @{} -WhatIf
+```
+
+Shows the DELETE request to the /organizations/{organization_id}/relationships/configurations endpoint without sending it
 
 ## PARAMETERS
 
-### -ID
-A valid configuration Id
+### -Confirm
+
+Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: Int64
-Parameter Sets: Destroy
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by configuration id
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - configurations
+- attributes (object):
+  - id (integer)
 
 ```yaml
-Type: Int64
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterName
-Filter by configuration name
+### -FilterArchived
+
+Filter by archived
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationID
-Filter by organization name
-
-```yaml
-Type: Int64
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationTypeID
-Filter by configuration type id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationStatusID
-Filter by configuration status id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterContactID
-Filter by contact id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterSerialNumber
-Filter by a configurations serial number
-
-```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterMacAddress
-Filter by a configurations mac address
-
-```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterAssetTag
-Filter by a configurations asset tag
+
+Filter by asset tag
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a PSA id
+### -FilterConfigurationStatusId
+
+Filter by configuration status id
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterConfigurationTypeId
+
+Filter by configuration type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterContactId
+
+Filter by contact id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterMacAddress
+
+Filter by mac address
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+Filter by name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationId
+
+Filter by organization id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a PSA integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkDestroyRMM
-Aliases:
+### -FilterRmmId
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterRmmID
-Filter by a RMM id
+Notes: This must be accompanied by the filter for rmm_integration_type
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterRmmIntegrationType
-Filter by a RMM integration type
+
+Filter by rmm integration type
 
 Allowed values:
-'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
+'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyRMM
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkDestroyPSA
-Aliases:
+### -FilterSerialNumber
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterArchived
-Filter for archived
+### -Id
 
-Allowed values: (case-sensitive)
-'true', 'false', '0', '1'
+The IDs of the configurations to delete
+
+Sets the id attribute of the request body when -Data is not used
 
 ```yaml
-Type: String
-Parameter Sets: BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkDestroy
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Data
-JSON body depending on bulk changes or not
+### -OrganizationId
 
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
+Defines the ID of the organization
 
 ```yaml
-Type: Object
-Parameter Sets: BulkDestroy, BulkDestroyRMMPSA, BulkDestroyPSA, BulkDestroyRMM
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
+
+Runs the command in a mode that only reports what would happen without performing the actions.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Confirm
-Prompts you for confirmation before running the cmdlet.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : DELETE /configurations
+Endpoint : DELETE /organizations/{organization_id}/relationships/configurations
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html)
-
-[https://api.itglue.com/developer/#configurations](https://api.itglue.com/developer/#configurations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html)

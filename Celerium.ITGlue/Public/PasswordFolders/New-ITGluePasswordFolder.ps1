@@ -1,69 +1,110 @@
 function New-ITGluePasswordFolder {
 <#
     .SYNOPSIS
-        Creates a new password folder
+        Create a password folder for a particular organization
 
     .DESCRIPTION
-        The New-ITGluePasswordFolder cmdlet creates a new password folder
-        under the organization specified in the ID parameter.
+        The New-ITGluePasswordFolder cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/password_folders endpoint (Create a password folder for a particular organization)
 
-        Returns the created object if successful.
+        Creates a new password folder under the organization specified in the ID parameter. Returns the created object if successful.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        The request body must contain a JSON object, for example:
 
-    .PARAMETER Name
-        The name of the new password folder
+        {
+          "data": {
+            "type": "password-folders",
+            "attributes": {
+              "name": "Child Folder",
+              "parent-id": 1,
+              "restricted": false
+            }
+          }
+        }
 
-    .PARAMETER Restricted
-        Restrict access to the password folder
+        To create multiple password folders, the JSON object will look something like:
+
+        {
+          "data": [
+            {
+              "type": "password-folders",
+              "attributes": {...}
+            },
+            {
+              "type": "password-folders",
+              "attributes": {...}
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - password_folders
+        - attributes (object):
+          - id (integer) - Required identifier for bulk updates
+          - name (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - parent_id (integer)
+          - restricted (boolean)
+
+    .PARAMETER Name
+        The name of the password folder
+
+        Sets the name attribute of the request body when -Data is not used
+
+    .PARAMETER Restricted
+        Restricts the access to the password folder
+
+        Sets the restricted attribute of the request body when -Data is not used
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGluePasswordFolder -OrganizationID 12345 -Name "New Folder" -Restricted
+        New-ITGluePasswordFolder -OrganizationId 12345 -Data @{} -WhatIf
 
-        Creates a new password folder with the defined name with restricted access
-
-    .EXAMPLE
-        New-ITGluePasswordFolder -OrganizationID 12345 -Data $JsonBody
-
-        Creates a new password folder with the defined JSON object
+        Shows the POST request to the /organizations/{organization_id}/relationships/password_folders endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /organizations/{organization_id}/relationships/password_folders
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/New-ITGluePasswordFolder.html
-
-    .LINK
-        https://api.itglue.com/developer/#password-folders
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Create', ValueFromPipeline = $true, Mandatory = $true)]
-        [Parameter(ParameterSetName = 'CreateSimple', ValueFromPipeline = $true, Mandatory = $true)]
-        [int64]$OrganizationID,
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'CreateSimple', Mandatory = $true)]
+        [Parameter(Mandatory = $false)]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [string]$Name,
 
-        [Parameter(ParameterSetName = 'CreateSimple')]
+        [Parameter(Mandatory = $false)]
         [switch]$Restricted,
 
-        [Parameter(ParameterSetName = 'Create', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -71,21 +112,34 @@ function New-ITGluePasswordFolder {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/organizations/$OrganizationID/relationships/password_folders"
+        $HasData = $false
+        $RequestData = @{}
 
-        if ($PSCmdlet.ParameterSetName -eq 'CreateSimple') {
-            $Data = @{
-                type        = 'password_folders'
-                attributes  = @{
-                    name        = $Name
-                    restricted  = if($Restricted) { 'true' } else { 'false' }
-                }
-            }
+        $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data', 'Name', 'Restricted'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+        else {
+            $Attributes = @{}
+            if ($PSBoundParameters.ContainsKey('Name')) { $Attributes['name'] = $Name }
+            if ($PSBoundParameters.ContainsKey('Restricted')) { $Attributes['restricted'] = $Restricted.IsPresent }
+            if ($Attributes.Count -eq 0) { throw "[ $FunctionName ] - Define -Data or at least one of -Name, -Restricted" }
+            $HasData = $true
+            $RequestData = @{ type = 'password-folders'; attributes = $Attributes }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
+        }
 
     }
 

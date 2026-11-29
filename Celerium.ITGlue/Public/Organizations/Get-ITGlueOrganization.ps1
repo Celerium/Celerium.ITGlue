@@ -1,239 +1,306 @@
 function Get-ITGlueOrganization {
 <#
     .SYNOPSIS
-        List or show all organizations
+        List all organizations in your account / Retrieve an organization
 
     .DESCRIPTION
-        The Get-ITGlueOrganization cmdlet returns a list of organizations
-        or details for a single organization in your account
+        Parameter set [ List ] - The Get-ITGlueOrganization cmdlet invokes the GET method of the /organizations endpoint (List all organizations in your account)
 
-    .PARAMETER FilterID
-        Filter by an organization id
+        Returns a list of organizations in your account.
 
-    .PARAMETER FilterName
-        Filter by an organization name
+        Any quick notes on an organization will be truncated to the first 250 characters. The full quick notes are available via the Show request.
 
-    .PARAMETER FilterOrganizationTypeID
-        Filter by an organization type id
+        Example return value:
 
-    .PARAMETER FilterOrganizationStatusID
-        Filter by an organization status id
+        {
+          "data": [
+            {
+              "id": "2",
+              "type": "organizations",
+              "attributes": {
+                "name": "Happy Frog",
+                "alert": null,
+                "description": null,
+                "organization-type-id": 86,
+                "organization-type-name": "Customer",
+                "organization-status-id": 68,
+                "organization-status-name": "Active",
+                "primary": false,
+                "logo": "",
+                "quick-notes": null,
+                "short-name": "happy",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z",
+                "parent-id": "1",
+                "ancestor-ids": "[1,6]"
+              }
+            },
+            {
+              "id": "6",
+              "type": "organizations",
+              "attributes": {
+                "name": "Kraken Techs",
+                "alert": null,
+                "description": null,
+                "organization-type-id": 15,
+                "organization-type-name": "Owner",
+                "organization-status-id": 68,
+                "organization-status-name": "Active",
+                "primary": true,
+                "logo": "",
+                "quick-notes": null,
+                "short-name": "kraken",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z",
+                "parent-id": "1",
+                "ancestor-ids": "[1,6]"
+              }
+            },
+            {
+              "id": "9",
+              "type": "organizations",
+              "attributes": {
+                "name": "Dell Support",
+                "alert": null,
+                "description": null,
+                "organization-type-id": 87,
+                "organization-type-name": "Vendor",
+                "organization-status-id": 68,
+                "organization-status-name": "Active",
+                "primary": false,
+                "logo": "",
+                "quick-notes": null,
+                "short-name": "dell",
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z",
+                "parent-id": "1",
+                "ancestor-ids": "[1,6]"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueOrganization cmdlet invokes the GET method of the /organizations/{id} endpoint (Retrieve an organization)
+
+        Returns the details of an existing organization.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "2",
+            "type": "organizations",
+            "attributes": {
+              "name": "Happy Frog",
+              "alert": null,
+              "description": null,
+              "organization-type-id": 86,
+              "organization-type-name": "Customer",
+              "organization-status-id": 68,
+              "organization-status-name": "Active",
+              "primary": false,
+              "logo": "",
+              "quick-notes": null,
+              "short-name": "happy",
+              "created-at": "2016-09-14T17:02:44.000Z",
+              "updated-at": "2016-09-14T17:02:44.000Z",
+              "parent-id": "1",
+              "ancestor-ids": "[1,6]"
+            }
+          }
+        }
 
     .PARAMETER FilterCreatedAt
-        Filter by when an organization created
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-    .PARAMETER FilterUpdatedAt
-        Filter by when an organization updated
+    .PARAMETER FilterExcludeId
+        Filter by exclude id
 
-    .PARAMETER FilterMyGlueAccountID
-        Filter by a MyGlue id
+    .PARAMETER FilterExcludeName
+        Filter by exclude name
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterExcludeOrganizationStatusId
+        Filter by exclude organization status id
+
+    .PARAMETER FilterExcludeOrganizationTypeId
+        Filter by exclude organization type id
+
+    .PARAMETER FilterGroupId
+        Filter by group id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMyGlueAccountId
+        Filter by my glue account id
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationStatusId
+        Filter by organization status id
+
+    .PARAMETER FilterOrganizationTypeId
+        Filter by organization type id
+
+    .PARAMETER FilterPrimary
+        Filter by primary
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterGroupID
-        Filter by a group id
+    .PARAMETER FilterRangeMyGlueAccountId
+        Filter by range my glue account id
 
-    .PARAMETER FilterPrimary
-        Filter for primary organization
-
-        Allowed values:
-        'true', 'false'
-
-    .PARAMETER FilterExcludeID
-        Filter to excluded a certain organization id
-
-    .PARAMETER FilterExcludeName
-        Filter to excluded a certain organization name
-
-    .PARAMETER FilterExcludeOrganizationTypeID
-        Filter to excluded a certain organization type id
-
-    .PARAMETER FilterExcludeOrganizationStatusID
-        Filter to excluded a certain organization status id
-
-    .PARAMETER FilterRange
-        Filter organizations by range
-
-    .PARAMETER FilterRangeMyGlueAccountID
-        Filter MyGLue organization id range
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name',
-        'created_at', 'short_name', 'my_glue_account_id', '-name', '-id', '-updated_at',
-        '-organization_status_name', '-organization_type_name', '-created_at',
-        '-short_name', '-my_glue_account_id'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
-
-    .PARAMETER ID
-        Get an organization by id
+    .PARAMETER FilterUpdatedAt
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values (Shared):
-        adapters_resources, attachments, rmm_companies
+        Allowed values: 'adapters_resources', 'attachments', 'rmm_companies'
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Show-Unique):
-        N/A
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueOrganization
 
-        Returns the first 50 organizations results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueOrganization -ID 8765309
-
-        Returns the organization with the defined id
+        Returns the result of the /organizations endpoint
 
     .EXAMPLE
         Get-ITGlueOrganization -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for organizations
-        in your ITGlue account
+        Returns the second page of 10 items from the /organizations endpoint
+
+    .EXAMPLE
+        Get-ITGlueOrganization -AllResults
+
+        Returns every item from the /organizations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueOrganization -Id 12345
+
+        Returns the result of the /organizations/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /organizations
+        Endpoint : GET /organizations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Organizations/Get-ITGlueOrganization.html
-
-    .LINK
-        https://api.itglue.com/developer/#organizations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterOrganizationTypeID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterOrganizationStatusID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterCreatedAt,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterUpdatedAt,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterExcludeId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterMyGlueAccountID,
-
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterPsaID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA', Mandatory = $true)]
-        [ValidateSet( 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
-        [string]$FilterPsaIntegrationType,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterGroupID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateSet( 'true', 'false')]
-        [string]$FilterPrimary,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterExcludeID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterExcludeName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterExcludeOrganizationTypeID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterExcludeOrganizationStatusId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterExcludeOrganizationStatusID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterExcludeOrganizationTypeId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [string]$FilterRange,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterGroupId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$FilterRangeMyGlueAccountID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateSet( 'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id',
-                '-name', '-id', '-updated_at', '-organization_status_name', '-organization_type_name', '-created_at', '-short_name', '-my_glue_account_id')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterMyGlueAccountId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [int64]$PageNumber,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterOrganizationStatusId,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterOrganizationTypeId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet( 'adapters_resources', 'attachments', 'rmm_companies' )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterPrimary,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
+        [string]$FilterPsaIntegrationType,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$FilterRangeMyGlueAccountId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [string]$FilterUpdatedAt,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [ArgumentCompleter({ @('adapters_resources', 'attachments', 'rmm_companies') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id', '-name', '-id', '-updated_at', '-organization_status_name', '-organization_type_name', '-created_at', '-short_name', '-my_glue_account_id') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -241,50 +308,29 @@ function Get-ITGlueOrganization {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'Index*'    { $ResourceUri = "/organizations" }
-            'Show'      { $ResourceUri = "/organizations/$ID" }
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/organizations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterCreatedAt' = 'filter[created_at]'; 'FilterExcludeId' = 'filter[exclude][id]'; 'FilterExcludeName' = 'filter[exclude][name]'; 'FilterExcludeOrganizationStatusId' = 'filter[exclude][organization_status_id]'; 'FilterExcludeOrganizationTypeId' = 'filter[exclude][organization_type_id]'; 'FilterGroupId' = 'filter[group_id]'; 'FilterId' = 'filter[id]'; 'FilterMyGlueAccountId' = 'filter[my_glue_account_id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationStatusId' = 'filter[organization_status_id]'; 'FilterOrganizationTypeId' = 'filter[organization_type_id]'; 'FilterPrimary' = 'filter[primary]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRangeMyGlueAccountId' = 'filter[range][my_glue_account_id]'; 'FilterUpdatedAt' = 'filter[updated_at]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Index*') {
-            if ($FilterID)                          { $UriParameters['filter[id]']                               = $FilterID }
-            if ($FilterName)                        { $UriParameters['filter[name]']                             = $FilterName }
-            if ($FilterOrganizationTypeID)          { $UriParameters['filter[organization_type_id]']             = $FilterOrganizationTypeID }
-            if ($FilterOrganizationStatusID)        { $UriParameters['filter[organization_status_id]']           = $FilterOrganizationStatusID }
-            if ($FilterCreatedAt)                   { $UriParameters['filter[created_at]']                       = $FilterCreatedAt }
-            if ($FilterUpdatedAt)                   { $UriParameters['filter[updated_at]']                       = $FilterUpdatedAt }
-            if ($FilterMyGlueAccountID)             { $UriParameters['filter[my_glue_account_id]']               = $FilterMyGlueAccountID }
-            if ($FilterPsaIntegrationType)          { $UriParameters['filter[psa_integration_type]']             = $FilterPsaIntegrationType }
-            if ($FilterGroupID)                     { $UriParameters['filter[group_id]']                         = $FilterGroupID }
-            if ($FilterPrimary)                     { $UriParameters['filter[primary]']                          = $FilterPrimary }
-            if ($FilterExcludeID)                   { $UriParameters['filter[exclude][id]']                      = $FilterExcludeID }
-            if ($FilterExcludeName)                 { $UriParameters['filter[exclude][name]']                    = $FilterExcludeName }
-            if ($FilterExcludeOrganizationTypeID)   { $UriParameters['filter[exclude][organization_type_id]']    = $FilterExcludeOrganizationTypeID }
-            if ($FilterExcludeOrganizationStatusID) { $UriParameters['filter[exclude][organization_status_id]']  = $FilterExcludeOrganizationStatusID }
-            if ($FilterRange)                       { $UriParameters['filter[range]']                            = $FilterRange }
-            if ($FilterRangeMyGlueAccountID)        { $UriParameters['filter[range][my_glue_account_id]']        = $FilterRangeMyGlueAccountID }
-            if ($Sort)                              { $UriParameters['sort']                                     = $Sort }
-            if ($PageNumber)                        { $UriParameters['page[number]']                             = $PageNumber }
-            if ($PageSize)                          { $UriParameters['page[size]']                               = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -eq 'IndexPSA') {
-            if ($FilterPsaID) { $UriParameters['filter[psa_id]'] = $FilterPsaID }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #Shared Parameters
-        if($Include) { $UriParameters['include'] = $Include }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

@@ -1,16 +1,16 @@
 function Remove-ITGlueAPIKey {
 <#
     .SYNOPSIS
-        Removes the ITGlue API key
+        Removes the ITGlue API key from the global variable
 
     .DESCRIPTION
-        The Remove-ITGlueAPIKey cmdlet removes the ITGlue API key from
-        global variable
+        The Remove-ITGlueAPIKey cmdlet removes the ITGlue API key
+        from the global variable
 
     .EXAMPLE
         Remove-ITGlueAPIKey
 
-        Removes the ITGlue API key global variable
+        Removes the ITGlue API key from the global variable
 
     .NOTES
         N/A
@@ -26,17 +26,12 @@ function Remove-ITGlueAPIKey {
 
     process {
 
-        switch ([bool]$ITGlueModuleApiKey) {
-
-            $true   {
-                if ($PSCmdlet.ShouldProcess('ITGlueModuleApiKey')) {
-                    Remove-Variable -Name "ITGlueModuleApiKey" -Scope Global -Force
-                }
+        if ([bool]$ITGlueModuleApiKey) {
+            if ($PSCmdlet.ShouldProcess('ITGlueModuleApiKey')) {
+                Remove-Variable -Name 'ITGlueModuleApiKey' -Scope Global -Force -ErrorAction SilentlyContinue
             }
-
-            $false  { Write-Warning "The ITGlue API [ secret ] key is not set. Nothing to remove" }
-
         }
+        else { Write-Warning "The ITGlue API key is not set. Nothing to remove" }
 
     }
 

@@ -1,159 +1,332 @@
 function Get-ITGlueExpiration {
 <#
     .SYNOPSIS
-        List or show all expirations
+        List all expirations in your account / List all expirations for a particular organization / Retrieve an expiration / Retrieve an expiration for a particular organization
 
     .DESCRIPTION
-        The Get-ITGlueExpiration cmdlet returns a list of expirations
-        for all organizations or for a specified organization
+        Parameter set [ List ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /expirations endpoint (List all expirations in your account)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Returns a list of expirations for all organizations or for a specified organization.
 
-    .PARAMETER FilterID
-        Filter by expiration id
+        Example return value:
 
-    .PARAMETER FilterResourceID
-        Filter by a resource id
+        {
+          "data": [
+              {
+                  "id": "1",
+                  "type": "expirations",
+                  "attributes": {
+                      "organization-id": 1,
+                      "organization-name": "Happy Frog",
+                      "resource-url": "https://example.com/1/expirations/1",
+                      "description": "Domain expiration",
+                      "expiration-date": "2019-02-07T00:00:00.000Z",
+                      "created-at": "2019-01-10T12:24:27.000Z",
+                      "updated-at": "2019-01-10T12:24:27.000Z",
+                      "resource-id": 1,
+                      "resource-type": "Domain",
+                      "resource-type-name": "Domain",
+                      "resource-name": "example.com"
+                  },
+                  "relationships": {}
+              },
+              {
+                  "id": "2",
+                  "type": "expirations",
+                  "attributes": {
+                      "organization-id": 1,
+                      "organization-name": "Happy Frog",
+                      "resource-url": "https://example.com/1/expirations/1",
+                      "description": "Domain expiration",
+                      "expiration-date": "2019-02-07T00:00:00.000Z",
+                      "created-at": "2019-01-10T12:24:43.000Z",
+                      "updated-at": "2019-01-10T12:24:43.000Z",
+                      "resource-id": 2,
+                      "resource-type": "Domain",
+                      "resource-type-name": "Domain",
+                      "resource-name": "example.com"
+                  },
+                  "relationships": {}
+              }
+          ]
+        }
 
-    .PARAMETER FilterResourceName
-        Filter by a resource name
+        Parameter set [ ByOrganization ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/expirations endpoint (List all expirations for a particular organization)
 
-    .PARAMETER FilterResourceTypeName
-        Filter by a resource type name
+        Returns a list of expirations for all organizations or for a specified organization.
+
+        Example return value:
+
+        {
+          "data": [
+              {
+                  "id": "1",
+                  "type": "expirations",
+                  "attributes": {
+                      "organization-id": 1,
+                      "organization-name": "Happy Frog",
+                      "resource-url": "https://example.com/1/expirations/1",
+                      "description": "Domain expiration",
+                      "expiration-date": "2019-02-07T00:00:00.000Z",
+                      "created-at": "2019-01-10T12:24:27.000Z",
+                      "updated-at": "2019-01-10T12:24:27.000Z",
+                      "resource-id": 1,
+                      "resource-type": "Domain",
+                      "resource-type-name": "Domain",
+                      "resource-name": "example.com"
+                  },
+                  "relationships": {}
+              },
+              {
+                  "id": "2",
+                  "type": "expirations",
+                  "attributes": {
+                      "organization-id": 1,
+                      "organization-name": "Happy Frog",
+                      "resource-url": "https://example.com/1/expirations/1",
+                      "description": "Domain expiration",
+                      "expiration-date": "2019-02-07T00:00:00.000Z",
+                      "created-at": "2019-01-10T12:24:43.000Z",
+                      "updated-at": "2019-01-10T12:24:43.000Z",
+                      "resource-id": 2,
+                      "resource-type": "Domain",
+                      "resource-type-name": "Domain",
+                      "resource-name": "example.com"
+                  },
+                  "relationships": {}
+              }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /expirations/{id} endpoint (Retrieve an expiration)
+
+        Returns a single expiration with the given ID or a single expiration for a specified organization.
+
+        Example return value:
+
+        {
+          "data": {
+                "id": "1",
+                "type": "expirations",
+                "attributes": {
+                    "organization-id": 1,
+                    "organization-name": "Happy Frog",
+                    "resource-url": "https://example.com/1/expirations/1",
+                    "description": "Domain expiration",
+                    "expiration-date": "2019-02-07T00:00:00.000Z",
+                    "created-at": "2019-01-10T12:24:27.000Z",
+                    "updated-at": "2019-01-10T12:24:27.000Z",
+                    "resource-id": 1,
+                    "resource-type": "Domain",
+                    "resource-type-name": "Domain",
+                    "resource-name": "example.com"
+                },
+                "relationships": {}
+            }
+          }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/expirations/{id} endpoint (Retrieve an expiration for a particular organization)
+
+        Returns a single expiration with the given ID or a single expiration for a specified organization.
+
+        Example return value:
+
+        {
+          "data": {
+                "id": "1",
+                "type": "expirations",
+                "attributes": {
+                    "organization-id": 1,
+                    "organization-name": "Happy Frog",
+                    "resource-url": "https://example.com/1/expirations/1",
+                    "description": "Domain expiration",
+                    "expiration-date": "2019-02-07T00:00:00.000Z",
+                    "created-at": "2019-01-10T12:24:27.000Z",
+                    "updated-at": "2019-01-10T12:24:27.000Z",
+                    "resource-id": 1,
+                    "resource-type": "Domain",
+                    "resource-type-name": "Domain",
+                    "resource-name": "example.com"
+                },
+                "relationships": {}
+            }
+          }
 
     .PARAMETER FilterDescription
-        Filter expiration description
+        Filter by description
 
     .PARAMETER FilterExpirationDate
-        Filter expiration date
+        Filter by expiration date
 
-    .PARAMETER FilterOrganizationID
-        Filter by organization name
+    .PARAMETER FilterId
+        Filter by id
 
-    .PARAMETER FilterRange
-        Filter by expiration range
-
-        To filter on a specific range, supply two comma-separated values
-        Example:
-            "2, 10" is filtering for all that are greater than or equal to 2
-            and less than or equal to 10
-
-        Or, an asterisk ( * ) can filter on values either greater than or equal to
-            Example:
-                "2, *", or less than or equal to ("*, 10")
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
 
     .PARAMETER FilterRangeExpirationDate
-        Filter by expiration date range
+        Filter by range expiration date
 
-    .PARAMETER Sort
-        Sort results by a defined value
+    .PARAMETER FilterResourceId
+        Filter by resource id
 
-        Allowed values:
-        'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at',
-        '-id', '-organization_id', '-expiration_date', '-created_at', '-updated_at'
+    .PARAMETER FilterResourceName
+        Filter by resource name
+
+    .PARAMETER FilterResourceTypeName
+        Filter by resource type name
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        A valid expiration ID
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at'
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid organization ID in your account.
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueExpiration
 
-        Returns the first 50 results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueExpiration -ID 8765309
-
-        Returns the expiration with the defined id
+        Returns the result of the /expirations endpoint
 
     .EXAMPLE
         Get-ITGlueExpiration -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for expirations
-        in your ITGlue account
+        Returns the second page of 10 items from the /expirations endpoint
+
+    .EXAMPLE
+        Get-ITGlueExpiration -AllResults
+
+        Returns every item from the /expirations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueExpiration -OrganizationId 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/expirations endpoint
+
+    .EXAMPLE
+        Get-ITGlueExpiration -OrganizationId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/expirations endpoint
+
+    .EXAMPLE
+        Get-ITGlueExpiration -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/expirations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueExpiration -Id 12345
+
+        Returns the result of the /expirations/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueExpiration -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/expirations/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /expirations
+        Endpoint : GET /organizations/{organization_id}/relationships/expirations
+        Endpoint : GET /expirations/{id}
+        Endpoint : GET /organizations/{organization_id}/relationships/expirations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html
-
-    .LINK
-        https://api.itglue.com/developer/#expirations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterResourceID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterResourceName,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterResourceTypeName,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterDescription,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterExpirationDate,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterOrganizationID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterRange,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterRangeExpirationDate,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at',
-                        '-id', '-organization_id', '-expiration_date', '-created_at', '-updated_at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterResourceId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterResourceName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterResourceTypeName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('id', 'organization_id', 'expiration_date', 'created_at', 'updated_at', '-id', '-organization_id', '-expiration_date', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -162,48 +335,37 @@ function Get-ITGlueExpiration {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' {
-
-                if ($OrganizationID) {
-                    $ResourceUri = "/organizations/$OrganizationID/relationships/expirations"
-                }
-                else{$ResourceUri = "/expirations"}
-
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/expirations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterDescription' = 'filter[description]'; 'FilterExpirationDate' = 'filter[expiration_date]'; 'FilterId' = 'filter[id]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterRangeExpirationDate' = 'filter[range][expiration_date]'; 'FilterResourceId' = 'filter[resource_id]'; 'FilterResourceName' = 'filter[resource_name]'; 'FilterResourceTypeName' = 'filter[resource_type_name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show'  {
-
-                if ($OrganizationID) {
-                    $ResourceUri = "/organizations/$OrganizationID/relationships/expirations/$ID"
-                }
-                else{$ResourceUri = "/expirations/$ID"}
-
+            'ById' {
+                $ResourceUri = "/expirations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/expirations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/expirations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterDescription' = 'filter[description]'; 'FilterExpirationDate' = 'filter[expiration_date]'; 'FilterId' = 'filter[id]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterRangeExpirationDate' = 'filter[range][expiration_date]'; 'FilterResourceId' = 'filter[resource_id]'; 'FilterResourceName' = 'filter[resource_name]'; 'FilterResourceTypeName' = 'filter[resource_type_name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)              { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterResourceID)      { $UriParameters['filter[resource_id]']          = $FilterResourceID }
-            if ($FilterResourceName)    { $UriParameters['filter[resource_name]']        = $FilterResourceName }
-            if ($FilterResourceTypeName) { $UriParameters['filter[resource_type_name]']   = $FilterResourceTypeName }
-            if ($FilterDescription)     { $UriParameters['filter[description]']          = $FilterDescription }
-            if ($FilterExpirationDate)  { $UriParameters['filter[expiration_date]']      = $FilterExpirationDate }
-            if ($FilterOrganizationID)  { $UriParameters['filter[organization_id]']      = $FilterOrganizationID }
-            if ($FilterRange)           { $UriParameters['filter[range]']                = $FilterRange }
-            if ($Sort)                  { $UriParameters['sort']                         = $Sort }
-            if ($PageNumber)            { $UriParameters['page[number]']                 = $PageNumber }
-            if ($PageSize)              { $UriParameters['page[size]']                   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

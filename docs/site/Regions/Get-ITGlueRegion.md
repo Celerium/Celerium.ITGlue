@@ -1,220 +1,531 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Regions
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueRegion
 ---
 
 # Get-ITGlueRegion
 
 ## SYNOPSIS
-List or show all regions
+
+List all regions / List all regions for a particular country / Retrieve a region / Retrieve a region for a paricular country
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueRegion [-CountryID <Int64>] [-FilterName <String>] [-FilterISO <String>] [-FilterCountryID <Int32>]
- [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueRegion [-FilterCountryId <long>] [-FilterIso <string>] [-FilterName <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueRegion [-CountryID <Int64>] -ID <Int64> [<CommonParameters>]
+### ByCountryById
+
 ```
+Get-ITGlueRegion [-CountryId] <long> [-Id] <long> [-Raw]
+```
+
+### ByCountry
+
+```
+Get-ITGlueRegion [-CountryId] <long> [-FilterCountryId <long>] [-FilterIso <string>]
+ [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults]
+ [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueRegion [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueRegion cmdlet returns a list of supported regions
-or the details of a single support region
+
+Parameter set [ List ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /regions endpoint (List all regions)
+
+Returns a list of supported regions.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "regions",
+      "attributes": {
+        "name": "Alberta",
+        "iso": "AB",
+        "country-id": 1
+      }
+    },
+    {
+      "id": "2",
+      "type": "regions",
+      "attributes": {
+        "name": "British Columbia",
+        "iso": "BC",
+        "country-id": 1
+      }
+    },
+    {
+      "id": "3",
+      "type": "regions",
+      "attributes": {
+        "name": "Manitoba",
+        "iso": "MB",
+        "country-id": 1
+      }
+    }
+  ]
+}
+
+Parameter set [ ByCountry ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /countries/{country_id}/relationships/regions endpoint (List all regions for a particular country)
+
+Returns a list of supported regions.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "regions",
+      "attributes": {
+        "name": "Alberta",
+        "iso": "AB",
+        "country-id": 1
+      }
+    },
+    {
+      "id": "2",
+      "type": "regions",
+      "attributes": {
+        "name": "British Columbia",
+        "iso": "BC",
+        "country-id": 1
+      }
+    },
+    {
+      "id": "3",
+      "type": "regions",
+      "attributes": {
+        "name": "Manitoba",
+        "iso": "MB",
+        "country-id": 1
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /regions/{id} endpoint (Retrieve a region)
+
+Returns the details of one of the supported regions.
+
+Example return value:
+
+{
+  "data": {
+    "id": "1",
+    "type": "regions",
+    "attributes": {
+      "name": "Alberta",
+      "iso": "AB",
+      "country-id": 1
+    }
+  }
+}
+
+Parameter set [ ByCountryById ] - The Get-ITGlueRegion cmdlet invokes the GET method of the /countries/{country_id}/relationships/regions/{id} endpoint (Retrieve a region for a paricular country)
+
+Returns the details of one of the supported regions.
+
+Example return value:
+
+{
+  "data": {
+    "id": "1",
+    "type": "regions",
+    "attributes": {
+      "name": "Alberta",
+      "iso": "AB",
+      "country-id": 1
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueRegion
 ```
 
-Returns the first 50 region results from your ITGlue account
+Returns the result of the /regions endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueRegion -ID 8765309
-```
 
-Returns the region with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueRegion -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for regions
-in your ITGlue account
+Returns the second page of 10 items from the /regions endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueRegion -AllResults
+```
+
+Returns every item from the /regions endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueRegion -CountryId 12345
+```
+
+Returns the result of the /countries/{country_id}/relationships/regions endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueRegion -CountryId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /countries/{country_id}/relationships/regions endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueRegion -CountryId 12345 -AllResults
+```
+
+Returns every item from the /countries/{country_id}/relationships/regions endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-ITGlueRegion -Id 12345
+```
+
+Returns the result of the /regions/{id} endpoint
+
+### EXAMPLE 8
+
+```powershell
+Get-ITGlueRegion -CountryId 12345 -Id 12345
+```
+
+Returns the result of the /countries/{country_id}/relationships/regions/{id} endpoint
 
 ## PARAMETERS
 
-### -CountryID
-Get regions by country id
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterName
-Filter by region name
+### -CountryId
+
+Only required for nested relationships route.
 
 ```yaml
-Type: String
-Parameter Sets: Index
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- country_id
+ParameterSets:
+- Name: ByCountryById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByCountry
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterISO
-Filter by region iso abbreviation
+### -FilterCountryId
 
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterCountryID
 Filter by country id
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterIso
 
-Allowed values:
-'name', 'id', 'created_at', 'updated_at',
-'-name', '-id', '-created_at', '-updated_at'
+Filter by iso
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterName
+
+exact match only
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountryById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-Get a region by id
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Sort
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'id', 'created_at', 'updated_at'
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByCountry
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-2024-09-26 - Using the "country_id" parameter does not appear to
-function at this time for either parameter set
+
+Endpoint : GET /regions
+Endpoint : GET /countries/{country_id}/relationships/regions
+Endpoint : GET /regions/{id}
+Endpoint : GET /countries/{country_id}/relationships/regions/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html](https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html)
-
-[https://api.itglue.com/developer/#regions](https://api.itglue.com/developer/#regions)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Regions/Get-ITGlueRegion.html)

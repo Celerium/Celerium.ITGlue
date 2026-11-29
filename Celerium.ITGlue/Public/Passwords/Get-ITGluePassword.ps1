@@ -1,182 +1,522 @@
 function Get-ITGluePassword {
 <#
     .SYNOPSIS
-        List or show all passwords
+        List all passwords in your account / List all passwords for a particular organization / Retrieve a password / Retrieve a password for a particular organization
 
     .DESCRIPTION
-        The Get-ITGluePassword cmdlet returns a list of passwords for all organizations,
-        a specified organization, or the details of a single password
+        Parameter set [ List ] - The Get-ITGluePassword cmdlet invokes the GET method of the /passwords endpoint (List all passwords in your account)
 
-        To show passwords, your API key needs to have "Password Access" permission
+        Returns a list of passwords for all organizations or for a specified organization.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Use 'filter[password_folder_id]' to scope passwords by folder. Passing 'null' or an empty value returns all passwords, '0' returns root folder passwords, and a positive folder id returns passwords in that folder.
 
-    .PARAMETER FilterID
-        Filter by password id
+        Example return value:
 
-    .PARAMETER FilterName
-        Filter by password name
+        {
+          "data": [
+            {
+              "id": "54",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/541",
+                "restricted": false,
+                "my-glue": false,
+                "name": "Office 365 Admin",
+                "autofill-selectors": null,
+                "username": "tech@happyfrog.itglue.com",
+                "url": "https://login.itglue.com/",
+                "notes": "Admin account for all Office 365 users at Happy Frog.",
+                "password-updated-at": "2017-08-24T00:34:40.000Z",
+                "updated-by": 4444,
+                "resource-id": null,
+                "resource-type": null,
+                "cached-resource-type-name": null,
+                "cached-resource-name": null,
+                "password-category-id": 15,
+                "password-category-name": "Cloud",
+                "created-at": "2014-07-02T21:36:45.000Z",
+                "updated-at": "2018-01-30T22:32:34.000Z"
+              }
+            },
+            {
+              "id": "69",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/6970",
+                "restricted": true,
+                "my-glue": false,
+                "name": "Pre-Shared Key",
+                "autofill-selectors": null,
+                "username": null,
+                "url": null,
+                "notes": null,
+                "password-updated-at": "2016-07-25T21:06:00.000Z",
+                "updated-by": null,
+                "resource-id": 28631,
+                "resource-type": "flexible-asset-trait",
+                "cached-resource-type-name": "Wireless",
+                "cached-resource-name": "Detroit Office Wireless",
+                "password-category-id": null,
+                "password-category-name": null,
+                "created-at": "2014-12-15T18:09:34.000Z",
+                "updated-at": "2018-01-30T22:34:16.000Z"
+              }
+            },
+            {
+              "id": "177",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/17702",
+                "restricted": false,
+                "my-glue": false,
+                "name": "GoDaddy SSL Account",
+                "autofill-selectors": null,
+                "username": "admin",
+                "url": "https://example.com",
+                "notes": null,
+                "password-updated-at": "2017-08-01T19:08:24.000Z",
+                "updated-by": 4444,
+                "resource-id": null,
+                "resource-type": null,
+                "cached-resource-type-name": null,
+                "cached-resource-name": null,
+                "password-category-id": 15,
+                "password-category-name": "Cloud",
+                "created-at": "2015-03-05T16:25:40.000Z",
+                "updated-at": "2018-01-30T22:32:40.000Z"
+              }
+            },
+            {
+              "id": "222",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/222232",
+                "restricted": false,
+                "my-glue": false,
+                "name": "UPS Web Interface",
+                "autofill-selectors": null,
+                "username": "administrator",
+                "password": "p4ssw0rd",
+                "url": "http://10.10.10.5:5020",
+                "notes": null,
+                "password-updated-at": "2015-12-16T00:56:49.000Z",
+                "updated-by": 44234,
+                "resource-id": 2282563,
+                "resource-type": "Configuration",
+                "cached-resource-type-name": "Configuration",
+                "cached-resource-name": "HF-SF-UPS01",
+                "password-category-id": null,
+                "password-category-name": null,
+                "created-at": "2015-12-16T00:56:49.000Z",
+                "updated-at": "2017-12-22T12:31:40.000Z"
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterOrganizationID
-        Filter for passwords by organization id
+        Parameter set [ ByOrganization ] - The Get-ITGluePassword cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/passwords endpoint (List all passwords for a particular organization)
 
-    .PARAMETER FilterPasswordCategoryID
-        Filter by passwords category id
+        Returns a list of passwords for all organizations or for a specified organization.
 
-    .PARAMETER FilterUrl
-        Filter by password url
+        Use 'filter[password_folder_id]' to scope passwords by folder. Passing 'null' or an empty value returns all passwords, '0' returns root folder passwords, and a positive folder id returns passwords in that folder.
 
-    .PARAMETER FilterCachedResourceName
-        Filter by a passwords cached resource name
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "54",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/541",
+                "restricted": false,
+                "my-glue": false,
+                "name": "Office 365 Admin",
+                "autofill-selectors": null,
+                "username": "tech@happyfrog.itglue.com",
+                "url": "https://login.itglue.com/",
+                "notes": "Admin account for all Office 365 users at Happy Frog.",
+                "password-updated-at": "2017-08-24T00:34:40.000Z",
+                "updated-by": 4444,
+                "resource-id": null,
+                "resource-type": null,
+                "cached-resource-type-name": null,
+                "cached-resource-name": null,
+                "password-category-id": 15,
+                "password-category-name": "Cloud",
+                "created-at": "2014-07-02T21:36:45.000Z",
+                "updated-at": "2018-01-30T22:32:34.000Z"
+              }
+            },
+            {
+              "id": "69",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/6970",
+                "restricted": true,
+                "my-glue": false,
+                "name": "Pre-Shared Key",
+                "autofill-selectors": null,
+                "username": null,
+                "url": null,
+                "notes": null,
+                "password-updated-at": "2016-07-25T21:06:00.000Z",
+                "updated-by": null,
+                "resource-id": 28631,
+                "resource-type": "flexible-asset-trait",
+                "cached-resource-type-name": "Wireless",
+                "cached-resource-name": "Detroit Office Wireless",
+                "password-category-id": null,
+                "password-category-name": null,
+                "created-at": "2014-12-15T18:09:34.000Z",
+                "updated-at": "2018-01-30T22:34:16.000Z"
+              }
+            },
+            {
+              "id": "177",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/17702",
+                "restricted": false,
+                "my-glue": false,
+                "name": "GoDaddy SSL Account",
+                "autofill-selectors": null,
+                "username": "admin",
+                "url": "https://example.com",
+                "notes": null,
+                "password-updated-at": "2017-08-01T19:08:24.000Z",
+                "updated-by": 4444,
+                "resource-id": null,
+                "resource-type": null,
+                "cached-resource-type-name": null,
+                "cached-resource-name": null,
+                "password-category-id": 15,
+                "password-category-name": "Cloud",
+                "created-at": "2015-03-05T16:25:40.000Z",
+                "updated-at": "2018-01-30T22:32:40.000Z"
+              }
+            },
+            {
+              "id": "222",
+              "type": "passwords",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "http://example.com/1013/passwords/222232",
+                "restricted": false,
+                "my-glue": false,
+                "name": "UPS Web Interface",
+                "autofill-selectors": null,
+                "username": "administrator",
+                "password": "p4ssw0rd",
+                "url": "http://10.10.10.5:5020",
+                "notes": null,
+                "password-updated-at": "2015-12-16T00:56:49.000Z",
+                "updated-by": 44234,
+                "resource-id": 2282563,
+                "resource-type": "Configuration",
+                "cached-resource-type-name": "Configuration",
+                "cached-resource-name": "HF-SF-UPS01",
+                "password-category-id": null,
+                "password-category-name": null,
+                "created-at": "2015-12-16T00:56:49.000Z",
+                "updated-at": "2017-12-22T12:31:40.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGluePassword cmdlet invokes the GET method of the /passwords/{id} endpoint (Retrieve a password)
+
+        Returns the details of an existing password.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "54",
+            "type": "passwords",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "http://example.com/1013/passwords/541",
+              "restricted": false,
+              "my-glue": false,
+              "name": "Office 365 Admin",
+              "autofill-selectors": null,
+              "username": "tech@happyfrog.itglue.com",
+              "password": "p4ssw0rd",
+              "url": "https://login.itglue.com/",
+              "notes": "Admin account for all Office 365 users at Happy Frog.",
+              "password-updated-at": "2017-08-24T00:34:40.000Z",
+              "updated-by": 4444,
+              "resource-id": null,
+              "resource-type": null,
+              "cached-resource-type-name": null,
+              "cached-resource-name": null,
+              "password-category-id": 15,
+              "password-category-name": "Cloud",
+              "created-at": "2014-07-02T21:36:45.000Z",
+              "updated-at": "2018-01-30T22:32:34.000Z",
+              "is-live": true
+            }
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGluePassword cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/passwords/{id} endpoint (Retrieve a password for a particular organization)
+
+        Returns the details of an existing password.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "54",
+            "type": "passwords",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "http://example.com/1013/passwords/541",
+              "restricted": false,
+              "my-glue": false,
+              "name": "Office 365 Admin",
+              "autofill-selectors": null,
+              "username": "tech@happyfrog.itglue.com",
+              "password": "p4ssw0rd",
+              "url": "https://login.itglue.com/",
+              "notes": "Admin account for all Office 365 users at Happy Frog.",
+              "password-updated-at": "2017-08-24T00:34:40.000Z",
+              "updated-by": 4444,
+              "resource-id": null,
+              "resource-type": null,
+              "cached-resource-type-name": null,
+              "cached-resource-name": null,
+              "password-category-id": 15,
+              "password-category-name": "Cloud",
+              "created-at": "2014-07-02T21:36:45.000Z",
+              "updated-at": "2018-01-30T22:32:34.000Z",
+              "is-live": true
+            }
+          }
+        }
 
     .PARAMETER FilterArchived
-        Filter for archived
+        Filter by archived
 
-        Allowed values: (case-sensitive)
-        'true', 'false', '0', '1'
+    .PARAMETER FilterCachedResourceName
+        Filter by cached resource name
 
-    .PARAMETER Sort
-        Sort results by a defined value
+    .PARAMETER FilterId
+        Filter by id
 
-        Allowed values:
-        'name', 'username', 'id', 'created_at', 'updated-at',
-        '-name', '-username', '-id', '-created_at', '-updated-at'
+    .PARAMETER FilterName
+        Filter by name
 
-    .PARAMETER PageNumber
-        Return results starting from the defined number
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
 
-    .PARAMETER PageSize
-        Number of results to return per page
+    .PARAMETER FilterPasswordCategoryId
+        Filter by password category id
 
-        The maximum number of page results that can be
-        requested is 1000
+    .PARAMETER FilterPasswordFolderId
+        Filter by password folder id
 
-    .PARAMETER ID
-        Get a password by id
-
-    .PARAMETER ShowPassword
-        Define if the password should be shown or not
-
-        By default ITGlue hides the passwords from the returned data
-
-        Allowed values: (case-sensitive)
-        'true', 'false'
-
-    .PARAMETER VersionID
-        Set the password's version ID to return it's revision
+    .PARAMETER FilterUrl
+        Filter by url
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Allowed values (Shared):
-        attachments, group_resource_accesses, network_glue_networks,
-        rotatable_password,updater,user_resource_accesses
+        Allowed values: 'network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses'
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Show-Unique):
-        recent_versions, related_items, authorized_users
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'username', 'url', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+        Notes: Must be a valid Organization Id in your Account
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER ShowPassword
+        defaults to 'true', Can be set to 'false' to not return the password
+
+    .PARAMETER VersionId
+        Set the password's version ID to return it's revision
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGluePassword
 
-        Returns the first 50 password results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGluePassword -ID 8765309
-
-        Returns the password with the defined id
+        Returns the result of the /passwords endpoint
 
     .EXAMPLE
         Get-ITGluePassword -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for passwords
-        in your ITGlue account
+        Returns the second page of 10 items from the /passwords endpoint
+
+    .EXAMPLE
+        Get-ITGluePassword -AllResults
+
+        Returns every item from the /passwords endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGluePassword -OrganizationId 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/passwords endpoint
+
+    .EXAMPLE
+        Get-ITGluePassword -OrganizationId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/passwords endpoint
+
+    .EXAMPLE
+        Get-ITGluePassword -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/passwords endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGluePassword -Id 12345
+
+        Returns the result of the /passwords/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGluePassword -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/passwords/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /passwords
+        Endpoint : GET /organizations/{organization_id}/relationships/passwords
+        Endpoint : GET /passwords/{id}
+        Endpoint : GET /organizations/{organization_id}/relationships/passwords/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Passwords/Get-ITGluePassword.html
-
-    .LINK
-        https://api.itglue.com/developer/#passwords
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterName,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [bool]$FilterArchived,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterPasswordCategoryID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterUrl,
-
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterCachedResourceName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet('true','false','0','1', IgnoreCase = $false)]
-        [string]$FilterArchived,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'username', 'url', 'id', 'created_at', 'updated-at',
-                        '-name', '-username', '-url', '-id', '-created_at', '-updated-at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterPasswordCategoryId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterPasswordFolderId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterUrl,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [ArgumentCompleter({ @('network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Include,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet(   'attachments', 'authorized_users', 'group_resource_accesses',
-                        'network_glue_networks', 'recent_versions', 'related_items',
-                        'rotatable_password', 'updater', 'user_resource_accesses'
-        )]
-        $Include,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('name', 'username', 'url', 'id', 'created_at', 'updated_at', '-name', '-username', '-url', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [Alias('show_password')]
+        [bool]$ShowPassword,
 
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet('true', 'false', IgnoreCase = $false)]
-        [string]$ShowPassword,
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [Alias('version_id')]
+        [int64]$VersionId,
 
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$VersionID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -184,56 +524,38 @@ function Get-ITGluePassword {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ($PSCmdlet.ParameterSetName){
-            'Index' {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/passwords" }
-                    $false  { $ResourceUri = "/passwords" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/passwords"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterCachedResourceName' = 'filter[cached_resource_name]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPasswordCategoryId' = 'filter[password_category_id]'; 'FilterPasswordFolderId' = 'filter[password_folder_id]'; 'FilterUrl' = 'filter[url]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show'  {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/passwords/$ID" }
-                    $false  { $ResourceUri = "/passwords/$ID" }
-                }
-
+            'ById' {
+                $ResourceUri = "/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id' -NameMap @{ 'ShowPassword' = 'show_password'; 'VersionId' = 'version_id' }
+            }
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id' -NameMap @{ 'ShowPassword' = 'show_password'; 'VersionId' = 'version_id' }
+            }
+            default {
+                $ResourceUri = "/passwords"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterCachedResourceName' = 'filter[cached_resource_name]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPasswordCategoryId' = 'filter[password_category_id]'; 'FilterPasswordFolderId' = 'filter[password_folder_id]'; 'FilterUrl' = 'filter[url]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)                  { $UriParameters['filter[id]']                   = $FilterID }
-            if ($FilterName)                { $UriParameters['filter[name]']                 = $FilterName }
-            if ($FilterOrganizationID)      { $UriParameters['filter[organization_id]']      = $FilterOrganizationID }
-            if ($FilterPasswordCategoryID)  { $UriParameters['filter[password_category_id]'] = $FilterPasswordCategoryID }
-            if ($FilterUrl)                 { $UriParameters['filter[url]']                  = $FilterUrl }
-            if ($FilterCachedResourceName)  { $UriParameters['filter[cached_resource_name]'] = $FilterCachedResourceName }
-            if ($FilterArchived)            { $UriParameters['filter[archived]']             = $FilterArchived }
-            if ($Sort)                      { $UriParameters['sort']                         = $Sort }
-            if ($PageNumber)                { $UriParameters['page[number]']                 = $PageNumber }
-            if ($PageSize)                  { $UriParameters['page[size]']                   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -eq 'show') {
-            if ($ShowPassword)  { $UriParameters['show_password']    = $ShowPassword }
-            if ($VersionID)     { $UriParameters['version_id']       = $VersionID }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #Shared Parameters
-        if($Include) { $UriParameters['include'] = $Include }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

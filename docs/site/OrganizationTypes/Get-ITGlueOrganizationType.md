@@ -1,174 +1,309 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: OrganizationTypes
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueOrganizationType
 ---
 
 # Get-ITGlueOrganizationType
 
 ## SYNOPSIS
-List or show all organization types
+
+List all organization types / Retrieve an organization type
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueOrganizationType [-FilterName <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>]
- [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueOrganizationType [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueOrganizationType -ID <Int64> [<CommonParameters>]
+### ById
+
 ```
+Get-ITGlueOrganizationType [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueOrganizationType cmdlet returns a list of organization types
-or the details of a single organization type in your account
+
+Parameter set [ List ] - The Get-ITGlueOrganizationType cmdlet invokes the GET method of the /organization_types endpoint (List all organization types)
+
+Returns a list of organization types in your account.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "86",
+      "type": "organization-types",
+      "attributes": {
+        "name": "Customer",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z"
+      }
+    },
+    {
+      "id": "87",
+      "type": "organization-types",
+      "attributes": {
+        "name": "Vendor",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z"
+      }
+    },
+    {
+      "id": "88",
+      "type": "organization-types",
+      "attributes": {
+        "name": "Testing Only",
+        "created-at": "2016-09-14T17:02:44.000Z",
+        "updated-at": "2016-09-14T17:02:44.000Z"
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueOrganizationType cmdlet invokes the GET method of the /organization_types/{id} endpoint (Retrieve an organization type)
+
+Returns the details of an existing organization type.
+
+Example return value:
+
+{
+  "data": {
+    "id": "86",
+    "type": "organization-types",
+    "attributes": {
+      "name": "Customer",
+      "created-at": "2016-09-14T17:02:44.000Z",
+      "updated-at": "2016-09-14T17:02:44.000Z"
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueOrganizationType
 ```
 
-Returns the first 50 organization types from your ITGlue account
+Returns the result of the /organization_types endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueOrganizationType -ID 8765309
-```
 
-Returns the organization type with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueOrganizationType -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for organization types
-in your ITGlue account
+Returns the second page of 10 items from the /organization_types endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueOrganizationType -AllResults
+```
+
+Returns every item from the /organization_types endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueOrganizationType -Id 12345
+```
+
+Returns the result of the /organization_types/{id} endpoint
 
 ## PARAMETERS
 
-### -FilterName
-Filter by organization type name
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterName
 
-Allowed values:
-'name', 'id', 'created_at', 'updated_at',
-'-name', '-id', '-created_at', '-updated_at'
+exact match only
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-Get a organization type by id
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Sort
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'id', 'created_at', 'updated_at'
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /organization_types
+Endpoint : GET /organization_types/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html](https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html)
-
-[https://api.itglue.com/developer/#organization-types](https://api.itglue.com/developer/#organization-types)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/OrganizationTypes/Get-ITGlueOrganizationType.html)

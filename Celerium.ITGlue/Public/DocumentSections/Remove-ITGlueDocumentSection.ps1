@@ -1,48 +1,59 @@
 function Remove-ITGlueDocumentSection {
 <#
     .SYNOPSIS
-        Deletes the specified section and its associated polymorphic resource
+        Delete a section
 
     .DESCRIPTION
-        The Remove-ITGlueDocumentSection cmdlet deletes the specified section
-        and its associated polymorphic resource
+        The Remove-ITGlueDocumentSection cmdlet invokes the DELETE method of the /documents/{document_id}/relationships/sections/{id} endpoint (Delete a section)
 
-        Deleting a Gallery or Step section will also delete all associated images
+        Deletes the specified section and its associated polymorphic resource.
+
+        Note: Deleting a Gallery or Step section will also delete all associated images.
+
+        Returns 204 No Content on successful deletion.
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER DocumentId
-        The document id
+        Required for nested relationships route
 
     .PARAMETER Id
-        The id of the section
+        Defines the ID of the item
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueDocumentSection -DocumentId 8675309 -Id 12345 -Data $JsonBody
+        Remove-ITGlueDocumentSection -DocumentId 12345 -Id 12345 -WhatIf
 
-        Deletes the specified section in the defined document
+        Shows the DELETE request to the /documents/{document_id}/relationships/sections/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /documents/{document_id}/relationships/sections/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Remove-ITGlueDocumentSection.html
-
-    .LINK
-        https://api.itglue.com/developer/#documentsections
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'Destroy', ValueFromPipeline = $true , Mandatory = $true)]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('document_id')]
+        [ValidateNotNullOrEmpty()]
         [int64]$DocumentId,
 
-        [Parameter(ParameterSetName = 'Destroy', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$Id
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true)]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -50,12 +61,20 @@ function Remove-ITGlueDocumentSection {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/documents/$DocumentId/relationships/sections/$Id"
+        $ResourceUri = "/documents/$([System.Uri]::EscapeDataString($DocumentId))/relationships/sections/$([System.Uri]::EscapeDataString($Id))"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'DocumentId', 'Id'
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

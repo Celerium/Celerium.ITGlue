@@ -1,54 +1,119 @@
 function Remove-ITGlueFlexibleAsset {
 <#
     .SYNOPSIS
-        Deletes one or more a flexible assets
+        Delete multiple flexible assets / Delete a flexible asset
 
     .DESCRIPTION
-        The Remove-ITGlueFlexibleAsset cmdlet destroys multiple or a single
-        flexible asset
+        Parameter set [ BulkDestroy ] - The Remove-ITGlueFlexibleAsset cmdlet invokes the DELETE method of the /flexible_assets endpoint (Delete multiple flexible assets)
 
-    .PARAMETER ID
-        The flexible asset id to update
+        Deletes one or more specified flexible assets. Returns the deleted flexible assets and a 200 status code if successful.
+
+        Below is a sample request body with a JSON array to delete multiple objects:
+
+        {
+          "data": [
+            {
+              "type": "flexible-assets",
+              "attributes": {
+                  "id": 2
+              }
+            },
+            {
+              "type": "flexible-assets",
+              "attributes": {
+                  "id": 4
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Remove-ITGlueFlexibleAsset cmdlet invokes the DELETE method of the /flexible_assets/{id} endpoint (Delete a flexible asset)
+
+        Destroys a single flexible asset with its ID. Returns a 204 status code if successful.
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - flexible_assets
+        - attributes (object):
+          - id (integer)
+
+    .PARAMETER FilterFlexibleAssetTypeId
+        Filter by flexible asset type id
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterArchived
+        Filter by archived
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterName
+        exact match only
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueFlexibleAsset -id 8675309
+        Remove-ITGlueFlexibleAsset -Data @{} -FilterFlexibleAssetTypeId 12345 -FilterOrganizationId 12345 -WhatIf
 
-        Deletes the defined flexible asset
+        Shows the DELETE request to the /flexible_assets endpoint without sending it
 
     .EXAMPLE
-        Remove-ITGlueFlexibleAsset -Data $JsonBody
+        Remove-ITGlueFlexibleAsset -Id 12345 -WhatIf
 
-        Deletes flexible asset defined in the structured JSON object
+        Shows the DELETE request to the /flexible_assets/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /flexible_assets
+        Endpoint : DELETE /flexible_assets/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Remove-ITGlueFlexibleAsset.html
-
-    .LINK
-        https://api.itglue.com/developer/#flexible-assets
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkDestroy')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkDestroy')]
+        [int64]$FilterFlexibleAssetTypeId,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkDestroy')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [bool]$FilterArchived,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -56,15 +121,33 @@ function Remove-ITGlueFlexibleAsset {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'BulkDestroy'  { $ResourceUri = "/flexible_assets" }
-            'Destroy'       { $ResourceUri = "/flexible_assets/$ID" }
+            'ById' {
+                $ResourceUri = "/flexible_assets/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/flexible_assets"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterFlexibleAssetTypeId' = 'filter[flexible_asset_type_id]'; 'FilterId' = 'filter[id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

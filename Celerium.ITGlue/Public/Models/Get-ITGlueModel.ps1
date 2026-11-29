@@ -1,102 +1,245 @@
 function Get-ITGlueModel {
 <#
     .SYNOPSIS
-        List or show all models
+        List all models in your account / List all models for a particular manufacturer / Retrieve a model / Retrieve a model for a particular manufacturer
 
     .DESCRIPTION
-        The Get-ITGlueModel cmdlet returns a list of model names for all
-        manufacturers or for a specified manufacturer
+        Parameter set [ List ] - The Get-ITGlueModel cmdlet invokes the GET method of the /models endpoint (List all models in your account)
 
-    .PARAMETER ManufacturerID
-        Get models under the defined manufacturer id
+        Returns a list of model names for all manufacturers or for a specified manufacturer.
 
-    .PARAMETER FilterID
-        Filter models by id
+        Example return value:
 
-    .PARAMETER Sort
-        Sort results by a defined value
+         {
+           "data": [
+            {
+               "id": "1",
+               "type": "models",
+               "attributes": {
+                 "name": "MX64",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+               "id": "2",
+               "type": "models",
+               "attributes": {
+                 "name": "MX80",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+               "id": "3",
+               "type": "models",
+               "attributes": {
+                 "name": "MX42",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            }
+          ]
+        }
 
-        Allowed values:
-        'id', 'name', 'manufacturer_id', 'created_at', 'updated_at',
-        '-id', '-name', '-manufacturer_id', '-created_at', '-updated_at'
+        Parameter set [ ByManufacturer ] - The Get-ITGlueModel cmdlet invokes the GET method of the /manufacturers/{manufacturer_id}/relationships/models endpoint (List all models for a particular manufacturer)
+
+        Returns a list of model names for all manufacturers or for a specified manufacturer.
+
+        Example return value:
+
+         {
+           "data": [
+            {
+               "id": "1",
+               "type": "models",
+               "attributes": {
+                 "name": "MX64",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+               "id": "2",
+               "type": "models",
+               "attributes": {
+                 "name": "MX80",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+               "id": "3",
+               "type": "models",
+               "attributes": {
+                 "name": "MX42",
+                 "created-at": "2016-09-14T17:02:44.000Z",
+                 "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueModel cmdlet invokes the GET method of the /models/{id} endpoint (Retrieve a model)
+
+        Returns the details of an existing model name.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "2",
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "created-at": "2016-09-14T17:02:44.000Z",
+              "updated-at": "2016-09-14T17:02:44.000Z"
+            }
+          }
+        }
+
+        Parameter set [ ByManufacturerById ] - The Get-ITGlueModel cmdlet invokes the GET method of the /manufacturers/{manufacturer_id}/relationships/models/{id} endpoint (Retrieve a model for a particular manufacturer)
+
+        Returns the details of an existing model name.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "2",
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "created-at": "2016-09-14T17:02:44.000Z",
+              "updated-at": "2016-09-14T17:02:44.000Z"
+            }
+          }
+        }
+
+    .PARAMETER FilterId
+        Filter by id
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
 
-    .PARAMETER ID
-        Get a model by id
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'id', 'name', 'manufacturer_id', 'created_at', 'updated_at'
+
+    .PARAMETER ManufacturerId
+        Only required for nested relationships route
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueModel
 
-        Returns the first 50 model results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueModel -ID 8765309
-
-        Returns the model with the defined id
+        Returns the result of the /models endpoint
 
     .EXAMPLE
         Get-ITGlueModel -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for models
-        in your ITGlue account
+        Returns the second page of 10 items from the /models endpoint
+
+    .EXAMPLE
+        Get-ITGlueModel -AllResults
+
+        Returns every item from the /models endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueModel -ManufacturerId 12345
+
+        Returns the result of the /manufacturers/{manufacturer_id}/relationships/models endpoint
+
+    .EXAMPLE
+        Get-ITGlueModel -ManufacturerId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /manufacturers/{manufacturer_id}/relationships/models endpoint
+
+    .EXAMPLE
+        Get-ITGlueModel -ManufacturerId 12345 -AllResults
+
+        Returns every item from the /manufacturers/{manufacturer_id}/relationships/models endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueModel -Id 12345
+
+        Returns the result of the /models/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueModel -ManufacturerId 12345 -Id 12345
+
+        Returns the result of the /manufacturers/{manufacturer_id}/relationships/models/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /models
+        Endpoint : GET /manufacturers/{manufacturer_id}/relationships/models
+        Endpoint : GET /models/{id}
+        Endpoint : GET /manufacturers/{manufacturer_id}/relationships/models/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Models/Get-ITGlueModel.html
-
-    .LINK
-        https://api.itglue.com/developer/#models
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$ManufacturerID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByManufacturer')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByManufacturerById')]
+        [Alias('manufacturer_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ManufacturerId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByManufacturerById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'id', 'name', 'manufacturer_id', 'created_at', 'updated_at',
-                        '-id', '-name', '-manufacturer_id', '-created_at', '-updated_at')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
+        [int64]$FilterId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
+        [ArgumentCompleter({ @('id', 'name', 'manufacturer_id', 'created_at', 'updated_at', '-id', '-name', '-manufacturer_id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -105,41 +248,37 @@ function Get-ITGlueModel {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' {
-
-                if ($ManufacturerID) {
-                    $ResourceUri = "/manufacturers/$ManufacturerID/relationships/models"
-                }
-                else{$ResourceUri = "/models"}
-
+            'ByManufacturer' {
+                $ResourceUri = "/manufacturers/$([System.Uri]::EscapeDataString($ManufacturerId))/relationships/models"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ManufacturerId' -NameMap @{ 'FilterId' = 'filter[id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show' {
-
-                if ($ManufacturerID) {
-                    $ResourceUri = "/manufacturers/$ManufacturerID/relationships/models/$ID"
-                }
-                else{$ResourceUri = "/models/$ID"}
-
+            'ById' {
+                $ResourceUri = "/models/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            'ByManufacturerById' {
+                $ResourceUri = "/manufacturers/$([System.Uri]::EscapeDataString($ManufacturerId))/relationships/models/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ManufacturerId', 'Id'
+            }
+            default {
+                $ResourceUri = "/models"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterId' = 'filter[id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterID)      { $UriParameters['filter[id]']   = $FilterID }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]'] = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

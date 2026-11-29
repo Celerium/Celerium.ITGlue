@@ -1,76 +1,111 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Internal/ConvertTo-ITGlueQueryString.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Internal/ConvertTo-ITGlueQueryString.html
-parent: PUT
-schema: 2.0.0
+parent: GET
+PlatyPS schema version: 2024-05-01
 title: ConvertTo-ITGlueQueryString
 ---
 
 # ConvertTo-ITGlueQueryString
 
 ## SYNOPSIS
-Converts uri filter parameters
+
+Converts uri filter parameters into a query string
 
 ## SYNTAX
 
-```powershell
-ConvertTo-ITGlueQueryString [-UriFilter] <Hashtable> [<CommonParameters>]
+### __AllParameterSets
+
+```
+ConvertTo-ITGlueQueryString [[-UriFilter] <hashtable>]
 ```
 
-## DESCRIPTION
-The ConvertTo-ITGlueQueryString cmdlet converts & formats uri query parameters
-from a function which are later used to make the full resource uri for
-an API call
+## ALIASES
 
-This is an internal helper function the ties in directly with the
-ConvertTo-ITGlueQueryString & any public functions that define parameters
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+The ConvertTo-ITGlueQueryString cmdlet converts & formats a hashtable
+of parameters into a url encoded query string that is later appended to
+the resource uri of an API call
+
+This is an internal helper function that is used by Invoke-ITGlueRequest
+
+Conversion rules:
+    - $null values are skipped
+    - Arrays are sent as comma separated lists
+    - Dates are converted to UTC and formatted as yyyy-MM-ddTHH:mm:ss.fffZ
+    - Booleans are sent as lowercase true\false
+    - Hashtables & objects are sent as compressed JSON
+    - The square brackets of JSON:API keys such as filter[name] & page[size] are not encoded
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-ConvertTo-ITGlueQueryString -UriFilter $HashTable
+ConvertTo-ITGlueQueryString -UriFilter @{ 'filter[id]' = 1,2,3; 'page[size]' = 10 }
 ```
 
-Example HashTable:
-    $UriParameters = @{
-        'filter\[id\]'\]               = 123456789
-        'filter\[organization_id\]'\]  = 12345
-    }
+Returns 'filter[id]=1,2,3&page[size]=10'
+
+### EXAMPLE 2
+
+```powershell
+ConvertTo-ITGlueQueryString -UriFilter @{ 'filter[archived]' = $false }
+```
+
+Returns 'filter[archived]=false'
 
 ## PARAMETERS
 
 ### -UriFilter
-Hashtable of values to combine a functions parameters with
-the ResourceUri parameter
 
-This allows for the full uri query to occur
+Hashtable of query string parameters
 
 ```yaml
-Type: Hashtable
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: 1
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Collections.Hashtable
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Collections.Hashtable
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Internal/ConvertTo-ITGlueQueryString.html](https://celerium.github.io/Celerium.ITGlue/site/Internal/ConvertTo-ITGlueQueryString.html)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Internal/ConvertTo-ITGlueQueryString.html)

@@ -10,6 +10,11 @@ function Import-ITGlueModuleSettings {
         By default the configuration file is stored in the following location:
             $env:USERPROFILE\Celerium.ITGlue
 
+        The ITGLUE_BASE_URI & ITGLUE_API_KEY environment variables are also supported and take
+        precedence over the values stored in the configuration file
+
+        When no base URI is found the default base URI (https://api.itglue.com) is used
+
     .PARAMETER ITGlueConfigPath
         Define the location to store the ITGlue configuration file
 
@@ -50,51 +55,77 @@ function Import-ITGlueModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Set')]
     Param (
         [Parameter()]
+        [Alias('ITGlueConfPath')]
         [string]$ITGlueConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.ITGlue"}else{".Celerium.ITGlue"}) ),
 
         [Parameter()]
+        [Alias('ITGlueConfFile')]
         [string]$ITGlueConfigFile = 'config.psd1'
     )
 
     begin {
+
         $ITGlueConfig = Join-Path -Path $ITGlueConfigPath -ChildPath $ITGlueConfigFile
 
+        $ModuleVersion = if ($MyInvocation.MyCommand.Version) { $MyInvocation.MyCommand.Version.ToString() } else { '2.0.0' }
+
         switch ($PSVersionTable.PSEdition){
-            'Core'      { $UserAgent = "Celerium.ITGlue/1.2.0 - PowerShell/$($PSVersionTable.PSVersion) ($($PSVersionTable.Platform) $($PSVersionTable.OS))" }
-            'Desktop'   { $UserAgent = "Celerium.ITGlue/1.2.0 - WindowsPowerShell/$($PSVersionTable.PSVersion) ($($PSVersionTable.BuildVersion))" }
-            default     { $UserAgent = "Celerium.ITGlue/1.2.0 - $([Microsoft.PowerShell.Commands.PSUserAgent].GetMembers('Static, NonPublic').Where{$_.Name -eq 'UserAgent'}.GetValue($null,$null))" }
+            'Core'      { $UserAgent = "Celerium.ITGlue/$ModuleVersion - PowerShell/$($PSVersionTable.PSVersion) ($($PSVersionTable.Platform) $($PSVersionTable.OS))" }
+            'Desktop'   { $UserAgent = "Celerium.ITGlue/$ModuleVersion - WindowsPowerShell/$($PSVersionTable.PSVersion) ($($PSVersionTable.BuildVersion))" }
+            default     { $UserAgent = "Celerium.ITGlue/$ModuleVersion - PowerShell/$($PSVersionTable.PSVersion)" }
         }
 
     }
 
     process {
 
-        if (Test-Path $ITGlueConfig) {
-            $TempConfig = Import-LocalizedData -BaseDirectory $ITGlueConfigPath -FileName $ITGlueConfigFile
+        Set-Variable -Name "ITGlueModuleUserAgent"            -Value $UserAgent -Scope Global -Force
+        Set-Variable -Name "ITGlueModuleJSONConversionDepth"  -Value 100 -Scope Global -Force
 
-            # Send to function to strip potentially superfluous slash (/)
-            Add-ITGlueBaseURI $TempConfig.ITGlueModuleBaseURI
+        if (Test-Path -Path $ITGlueConfig) {
 
-            $TempConfig.ITGlueModuleApiKey = ConvertTo-SecureString $TempConfig.ITGlueModuleApiKey
+            try {
+                $TempConfig = Import-PowerShellDataFile -Path $ITGlueConfig -ErrorAction Stop
 
-            Set-Variable -Name "ITGlueModuleApiKey" -Value $TempConfig.ITGlueModuleApiKey -Option ReadOnly -Scope Global -Force
-            Set-Variable -Name "ITGlueModuleUserAgent" -Value $TempConfig.ITGlueModuleUserAgent -Option ReadOnly -Scope Global -Force
-            Set-Variable -Name "ITGlueModuleJSONConversionDepth" -Value $TempConfig.ITGlueModuleJSONConversionDepth  -Option ReadOnly -Scope Global -Force
+                if ($TempConfig.ITGlueModuleBaseURI) {
+                    Add-ITGlueBaseURI -BaseURI $TempConfig.ITGlueModuleBaseURI
+                }
 
-            Write-Verbose "Celerium.ITGlue Module configuration loaded successfully from [ $ITGlueConfig ]"
+                if ($TempConfig.ITGlueModuleJSONConversionDepth) {
+                    Set-Variable -Name "ITGlueModuleJSONConversionDepth" -Value ([int]$TempConfig.ITGlueModuleJSONConversionDepth) -Scope Global -Force
+                }
 
-            # Clean things up
-            Remove-Variable "TempConfig"
+                if ($TempConfig.ITGlueModuleApiKey) {
+                    $ApiKey = ConvertTo-SecureString $TempConfig.ITGlueModuleApiKey
+                    Set-Variable -Name "ITGlueModuleApiKey" -Value $ApiKey -Option ReadOnly -Scope Global -Force
+                }
+
+                Write-Verbose "Celerium.ITGlue Module configuration loaded successfully from [ $ITGlueConfig ]"
+            }
+            catch {
+                Write-Warning "The Celerium.ITGlue Module configuration at [ $ITGlueConfig ] could not be loaded - $($_.Exception.Message)"
+            }
+            finally {
+                Remove-Variable -Name "TempConfig" -ErrorAction SilentlyContinue
+            }
+
         }
         else {
-            Write-Verbose "No configuration file found at [ $ITGlueConfig ] run Add-ITGlueAPIKey to get started."
-
-            Add-ITGlueBaseURI
-
-            Set-Variable -Name "ITGlueModuleBaseURI" -Value $(Get-ITGlueBaseURI) -Option ReadOnly -Scope Global -Force
-            Set-Variable -Name "ITGlueModuleUserAgent" -Value $UserAgent -Option ReadOnly -Scope Global -Force
-            Set-Variable -Name "ITGlueModuleJSONConversionDepth" -Value 100 -Option ReadOnly -Scope Global -Force
+            Write-Verbose "No configuration file found at [ $ITGlueConfig ] run Add-ITGlueAPIKey to get started"
         }
+
+        # Environment variables take precedence & are the recommended method for CI\CD, Linux, & macOS
+        if ($env:ITGLUE_BASE_URI) {
+            try { Add-ITGlueBaseURI -BaseURI $env:ITGLUE_BASE_URI }
+            catch { Write-Warning "The ITGLUE_BASE_URI environment variable is not valid - $($_.Exception.Message)" }
+        }
+
+        if ($env:ITGLUE_API_KEY) {
+            Add-ITGlueAPIKey -ApiKey $env:ITGLUE_API_KEY
+        }
+
+        # The default (US) base URI is used when no base URI was defined
+        if (-not $ITGlueModuleBaseURI) { Add-ITGlueBaseURI }
 
     }
 

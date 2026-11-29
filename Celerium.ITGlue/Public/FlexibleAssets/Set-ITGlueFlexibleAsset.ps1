@@ -1,52 +1,126 @@
 function Set-ITGlueFlexibleAsset {
 <#
     .SYNOPSIS
-        Updates one or more flexible assets
+        Update multiple flexible assets / Update a flexible asset
 
     .DESCRIPTION
-        The Set-ITGlueFlexibleAsset cmdlet updates one or more flexible assets
+        Parameter set [ BulkUpdate ] - The Set-ITGlueFlexibleAsset cmdlet invokes the PATCH method of the /flexible_assets endpoint (Update multiple flexible assets)
 
-        Any traits you don't specify will be deleted
-        Passing a null value will also delete a trait's value
+        Updates a list of flexible assets, also known as bulk updating. Bulk updates using a nested relationships route are not supported.
 
-    .PARAMETER ID
-        The flexible asset id to update
+        Any traits you don't specify will be deleted. Passing a null value will also delete a trait's value.
+
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON array with one or more objects:
+
+        {
+          "data": [
+            {
+              "type": "flexible-assets",
+              "attributes": {
+                "id": 72,
+                "traits": {
+                  "name-field": "updated value"
+                }
+              }
+            },
+            {
+              "type": "flexible-assets",
+              "attributes": {
+                "id": 73,
+                "archived": true,
+                "traits": {
+                  "name-field": "updated value"
+                }
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Set-ITGlueFlexibleAsset cmdlet invokes the PATCH method of the /flexible_assets/{id} endpoint (Update a flexible asset)
+
+        Updates a flexible asset in your account.
+
+        Any traits you don't specify will be deleted. Passing a null value will also delete a trait's value.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "flexible-assets",
+            "attributes": {
+              "archived": true,
+              "traits": {
+                "domains": 569,
+                "type": "Exchange 2016",
+                "email-servers": [457, 676],
+                "location": "On-Premises",
+                "inbound-delivery": "Office 365",
+                "webmail-url": "https://email.example.com"
+              }
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - flexible_assets
+        - attributes (object):
+          - archived (boolean)
+          - id (integer) - Required identifier for bulk updates
+          - organization_id (integer)
+          - restricted (boolean)
+          - traits (object) - A hash of key value pairs for the traits of this asset. Values can be arrays. The key has to be an available field key from the specified flexible asset type.
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueFlexibleAsset -id 8675309 -Data $JsonBody
+        Set-ITGlueFlexibleAsset -Data @{} -WhatIf
 
-        Updates a defined flexible asset with the specified JSON body
+        Shows the PATCH request to the /flexible_assets endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueFlexibleAsset -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /flexible_assets/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /flexible_assets
+        Endpoint : PATCH /flexible_assets/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssets/Set-ITGlueFlexibleAsset.html
-
-    .LINK
-        https://api.itglue.com/developer/#flexible-assets
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -54,15 +128,34 @@ function Set-ITGlueFlexibleAsset {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'BulkUpdate'   { $ResourceUri = "/flexible_assets" }
-            'Update'        { $ResourceUri = "/flexible_assets/$ID" }
+            'ById' {
+                $ResourceUri = "/flexible_assets/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/flexible_assets"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

@@ -1,282 +1,776 @@
 function Get-ITGlueConfiguration {
 <#
     .SYNOPSIS
-        List all configurations in an account or organization
+        List all configurations in your account / List all configurations for a particular organization / Retrieve a configuration / Retrieve a configuration for a particular organization
 
     .DESCRIPTION
-        The Get-ITGlueConfiguration cmdlet lists all configurations
-        in an account or organization
+        Parameter set [ List ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /configurations endpoint (List all configurations in your account)
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        Returns a list of configurations for all organizations or for a specified organization.
 
-    .PARAMETER ID
-        A valid configuration Id
+        Example return value with the 'configuration_interfaces' parameter included:
 
-    .PARAMETER FilterID
-        Filter by configuration id
+        {
+          "data": [
+            {
+              "id": "455",
+              "type": "configurations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+                "name": "HF-SF-CJ452JK",
+                "hostname": "HFSFCJ452JK",
+                "primary-ip": "10.10.2.231",
+                "mac-address": "18-5E-0F-ED-99-9J",
+                "serial-number": "C03R3LT7THV8",
+                "asset-tag": "BP6549",
+                "position": null,
+                "installed-by": null,
+                "purchased-by": null,
+                "notes": null,
+                "operating-system-notes": null,
+                "warranty-expires-at": "2018-05-05",
+                "mitp-device-expiration-date": "2025-06-30",
+                "mitp-end-of-life-date": "2026-12-31",
+                "installed-at": "2010-05-20",
+                "purchased-at": "2010-05-05",
+                "created-at": "2016-09-14T18:15:28.000Z",
+                "updated-at": "2016-09-29T20:55:16.000Z",
+                "organization-short-name": "happy",
+                "configuration-type-id": 65,
+                "configuration-type-name": "Managed Server",
+                "configuration-type-kind": "server",
+                "configuration-status-id": 29,
+                "configuration-status-name": "Active",
+                "manufacturer-id": 60,
+                "manufacturer-name": "Dell",
+                "model-id": 3,
+                "model-name": "Latitude E7470",
+                "operating-system-id": 4,
+                "operating-system-name": "Windows 10",
+                "location-id": null,
+                "location-name": null,
+                "archived": false
+              },
+              "relationships": {
+                "configuration-interfaces": {
+                  "data": [
+                    {
+                      "id": "68",
+                      "type": "configuration-interfaces"
+                    },
+                    {
+                      "id": "78",
+                      "type": "configuration-interfaces"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "456",
+              "type": "configurations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://mycompany.itglue.com/2/configurations/456",
+                "name": "HF-DET-SW01",
+                "hostname": null,
+                "primary-ip": "10.10.2.254",
+                "mac-address": null,
+                "serial-number": "FR554H",
+                "asset-tag": "3e23e",
+                "position": null,
+                "installed-by": null,
+                "purchased-by": null,
+                "notes": null,
+                "operating-system-notes": null,
+                "warranty-expires-at": "2018-02-27",
+                "mitp-device-expiration-date": null,
+                "mitp-end-of-life-date": null,
+                "installed-at": null,
+                "purchased-at": null,
+                "created-at": "2017-02-14T12:13:24.000Z",
+                "updated-at": "2016-04-19T10:31:16.000Z",
+                "organization-short-name": "happy",
+                "configuration-type-id": 42,
+                "configuration-type-name": "Switch",
+                "configuration-type-kind": "switch",
+                "configuration-status-id": 29,
+                "configuration-status-name": "Active",
+                "manufacturer-id": null,
+                "manufacturer-name": null,
+                "model-id": null,
+                "model-name": null,
+                "operating-system-id": null,
+                "operating-system-name": null,
+                "location-id": null,
+                "location-name": null,
+                "archived": true
+              },
+              "relationships": {
+                "configuration-interfaces": {
+                  "data": [
+                    {
+                      "id": "115",
+                      "type": "configuration-interfaces"
+                    },
+                    {
+                      "id": "116",
+                      "type": "configuration-interfaces"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by configuration name
+        Parameter set [ ByOrganization ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/configurations endpoint (List all configurations for a particular organization)
 
-    .PARAMETER FilterOrganizationID
-        Filter by organization name
+        Returns a list of configurations for all organizations or for a specified organization.
 
-    .PARAMETER FilterConfigurationTypeID
-        Filter by configuration type id
+        Example return value with the 'configuration_interfaces' parameter included:
 
-    .PARAMETER FilterConfigurationStatusID
-        Filter by configuration status id
+        {
+          "data": [
+            {
+              "id": "455",
+              "type": "configurations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+                "name": "HF-SF-CJ452JK",
+                "hostname": "HFSFCJ452JK",
+                "primary-ip": "10.10.2.231",
+                "mac-address": "18-5E-0F-ED-99-9J",
+                "serial-number": "C03R3LT7THV8",
+                "asset-tag": "BP6549",
+                "position": null,
+                "installed-by": null,
+                "purchased-by": null,
+                "notes": null,
+                "operating-system-notes": null,
+                "warranty-expires-at": "2018-05-05",
+                "mitp-device-expiration-date": "2025-06-30",
+                "mitp-end-of-life-date": "2026-12-31",
+                "installed-at": "2010-05-20",
+                "purchased-at": "2010-05-05",
+                "created-at": "2016-09-14T18:15:28.000Z",
+                "updated-at": "2016-09-29T20:55:16.000Z",
+                "organization-short-name": "happy",
+                "configuration-type-id": 65,
+                "configuration-type-name": "Managed Server",
+                "configuration-type-kind": "server",
+                "configuration-status-id": 29,
+                "configuration-status-name": "Active",
+                "manufacturer-id": 60,
+                "manufacturer-name": "Dell",
+                "model-id": 3,
+                "model-name": "Latitude E7470",
+                "operating-system-id": 4,
+                "operating-system-name": "Windows 10",
+                "location-id": null,
+                "location-name": null,
+                "archived": false
+              },
+              "relationships": {
+                "configuration-interfaces": {
+                  "data": [
+                    {
+                      "id": "68",
+                      "type": "configuration-interfaces"
+                    },
+                    {
+                      "id": "78",
+                      "type": "configuration-interfaces"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "456",
+              "type": "configurations",
+              "attributes": {
+                "organization-id": 2,
+                "organization-name": "Happy Frog",
+                "resource-url": "https://mycompany.itglue.com/2/configurations/456",
+                "name": "HF-DET-SW01",
+                "hostname": null,
+                "primary-ip": "10.10.2.254",
+                "mac-address": null,
+                "serial-number": "FR554H",
+                "asset-tag": "3e23e",
+                "position": null,
+                "installed-by": null,
+                "purchased-by": null,
+                "notes": null,
+                "operating-system-notes": null,
+                "warranty-expires-at": "2018-02-27",
+                "mitp-device-expiration-date": null,
+                "mitp-end-of-life-date": null,
+                "installed-at": null,
+                "purchased-at": null,
+                "created-at": "2017-02-14T12:13:24.000Z",
+                "updated-at": "2016-04-19T10:31:16.000Z",
+                "organization-short-name": "happy",
+                "configuration-type-id": 42,
+                "configuration-type-name": "Switch",
+                "configuration-type-kind": "switch",
+                "configuration-status-id": 29,
+                "configuration-status-name": "Active",
+                "manufacturer-id": null,
+                "manufacturer-name": null,
+                "model-id": null,
+                "model-name": null,
+                "operating-system-id": null,
+                "operating-system-name": null,
+                "location-id": null,
+                "location-name": null,
+                "archived": true
+              },
+              "relationships": {
+                "configuration-interfaces": {
+                  "data": [
+                    {
+                      "id": "115",
+                      "type": "configuration-interfaces"
+                    },
+                    {
+                      "id": "116",
+                      "type": "configuration-interfaces"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterContactID
-        Filter by contact id
+        Parameter set [ ById ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /configurations/{id} endpoint (Retrieve a configuration)
 
-    .PARAMETER FilterSerialNumber
-        Filter by a configurations serial number
+        Returns the details of an existing configuration.
 
-    .PARAMETER FilterMacAddress
-        Filter by a configurations mac address
+        The following example demonstrates a return value for a request with the 'rmm_records', 'configuration_interfaces', and 'attachments' parameters included:
+
+        {
+          "data": {
+            "id": "455",
+            "type": "configurations",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+              "name": "HF-SF-CJ452JK",
+              "hostname": "HFSFCJ452JK",
+              "primary-ip": "10.10.2.231",
+              "mac-address": "18-5E-0F-ED-99-9J",
+              "serial-number": "C03R3LT7THV8",
+              "asset-tag": "BP6549",
+              "position": null,
+              "installed-by": null,
+              "purchased-by": null,
+              "notes": null,
+              "operating-system-notes": null,
+              "warranty-expires-at": "2018-05-05",
+              "mitp-device-expiration-date": "2025-06-30",
+              "mitp-end-of-life-date": "2026-12-31",
+              "installed-at": "2010-05-20",
+              "purchased-at": "2010-05-05",
+              "created-at": "2016-09-14T18:15:28.000Z",
+              "updated-at": "2016-09-29T20:55:16.000Z",
+              "organization-short-name": "happy",
+              "configuration-type-id": 65,
+              "configuration-type-name": "Managed Server",
+              "configuration-type-kind": "server",
+              "configuration-status-id": 29,
+              "configuration-status-name": "Active",
+              "manufacturer-id": 60,
+              "manufacturer-name": "Dell",
+              "model-id": 3,
+              "model-name": "Latitude E7470",
+              "operating-system-id": 4,
+              "operating-system-name": "Windows 10",
+              "location-id": null,
+              "location-name": null,
+              "archived": true
+            },
+            "relationships": {
+              "attachments": {
+                "data": [
+                  {
+                    "id": "11296",
+                    "type": "attachments"
+                  }
+                ]
+              },
+              "configuration-interfaces": {
+                "data": [
+                  {
+                    "id": "68",
+                    "type": "configuration-interfaces"
+                  },
+                  {
+                    "id": "78",
+                    "type": "configuration-interfaces"
+                  }
+                ],
+                "rmm-records": {
+                  "data": [
+                    {
+                      "id": "1",
+                      "type": "rmm-records"
+                    }
+                  ]
+                }
+              }
+            },
+            "included": [
+              {
+                "id": "11296",
+                "type": "attachments",
+                "attributes": {
+                  "name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+                  "attachment-file-name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+                  "attachment-content-type": "application/pdf",
+                  "attachment-file-size": 314368,
+                  "ext": "pdf",
+                  "viewable": false,
+                  "download-url": "http://example.com/attachments/11296",
+                  "created-at": "2018-03-01T23:14:18.000Z",
+                  "updated-at": "2018-03-01T23:14:18.000Z"
+                }
+              },
+              {
+                "id": "1",
+                "type": "rmm-records",
+                "attributes": {
+                  "name": "HF-SF-CJ452JK",
+                  "cpu": "Intel Core i5-6200U @ 2.30GHz",
+                  "device-type": "Workstation",
+                  "disks": [
+                    {
+                      "name": "C:",
+                      "used": 33809235968,
+                      "total": 984920096768
+                    }
+                  ],
+                  "external-url": "RMM-URL-link to this configuration",
+                  "hostname": "HFPSFCJ452JK",
+                  "ip-addresses": [
+                    "10.10.2.231"
+                  ],
+                  "last-login-user": "root",
+                  "last-reboot": "2017-02-10T01:33:04.000Z",
+                  "last-seen-online": "2017-03-10T18:44:10.000Z",
+                  "mac-addresses": [
+                    "00-00-00-00-00-00",
+                    "00-00-00-00-00-01",
+                    "00-00-00-00-00-02",
+                  ],
+                  "manufacturer-name": "Dell Inc.",
+                  "memory-total": 8494514176,
+                  "manufacturer-model-name": "Latitude E7470",
+                  "ms-office-version": null,
+                  "operating-system": "Windows 10",
+                  "patches-applied": null,
+                  "patches-total": null,
+                  "serial-number": "C03R3LT7THV8"
+                },
+                "relationships": {
+                  "configuration": {
+                    "data": {
+                      "id": "455",
+                      "type": "configurations"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Get-ITGlueConfiguration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/configurations/{id} endpoint (Retrieve a configuration for a particular organization)
+
+        Returns the details of an existing configuration.
+
+        The following example demonstrates a return value for a request with the 'rmm_records', 'configuration_interfaces', and 'attachments' parameters included:
+
+        {
+          "data": {
+            "id": "455",
+            "type": "configurations",
+            "attributes": {
+              "organization-id": 2,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://mycompany.itglue.com/2/configurations/455",
+              "name": "HF-SF-CJ452JK",
+              "hostname": "HFSFCJ452JK",
+              "primary-ip": "10.10.2.231",
+              "mac-address": "18-5E-0F-ED-99-9J",
+              "serial-number": "C03R3LT7THV8",
+              "asset-tag": "BP6549",
+              "position": null,
+              "installed-by": null,
+              "purchased-by": null,
+              "notes": null,
+              "operating-system-notes": null,
+              "warranty-expires-at": "2018-05-05",
+              "mitp-device-expiration-date": "2025-06-30",
+              "mitp-end-of-life-date": "2026-12-31",
+              "installed-at": "2010-05-20",
+              "purchased-at": "2010-05-05",
+              "created-at": "2016-09-14T18:15:28.000Z",
+              "updated-at": "2016-09-29T20:55:16.000Z",
+              "organization-short-name": "happy",
+              "configuration-type-id": 65,
+              "configuration-type-name": "Managed Server",
+              "configuration-type-kind": "server",
+              "configuration-status-id": 29,
+              "configuration-status-name": "Active",
+              "manufacturer-id": 60,
+              "manufacturer-name": "Dell",
+              "model-id": 3,
+              "model-name": "Latitude E7470",
+              "operating-system-id": 4,
+              "operating-system-name": "Windows 10",
+              "location-id": null,
+              "location-name": null,
+              "archived": true
+            },
+            "relationships": {
+              "attachments": {
+                "data": [
+                  {
+                    "id": "11296",
+                    "type": "attachments"
+                  }
+                ]
+              },
+              "configuration-interfaces": {
+                "data": [
+                  {
+                    "id": "68",
+                    "type": "configuration-interfaces"
+                  },
+                  {
+                    "id": "78",
+                    "type": "configuration-interfaces"
+                  }
+                ],
+                "rmm-records": {
+                  "data": [
+                    {
+                      "id": "1",
+                      "type": "rmm-records"
+                    }
+                  ]
+                }
+              }
+            },
+            "included": [
+              {
+                "id": "11296",
+                "type": "attachments",
+                "attributes": {
+                  "name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+                  "attachment-file-name": "HP_MSA_2040_Storage_Quickspecs.pdf",
+                  "attachment-content-type": "application/pdf",
+                  "attachment-file-size": 314368,
+                  "ext": "pdf",
+                  "viewable": false,
+                  "download-url": "http://example.com/attachments/11296",
+                  "created-at": "2018-03-01T23:14:18.000Z",
+                  "updated-at": "2018-03-01T23:14:18.000Z"
+                }
+              },
+              {
+                "id": "1",
+                "type": "rmm-records",
+                "attributes": {
+                  "name": "HF-SF-CJ452JK",
+                  "cpu": "Intel Core i5-6200U @ 2.30GHz",
+                  "device-type": "Workstation",
+                  "disks": [
+                    {
+                      "name": "C:",
+                      "used": 33809235968,
+                      "total": 984920096768
+                    }
+                  ],
+                  "external-url": "RMM-URL-link to this configuration",
+                  "hostname": "HFPSFCJ452JK",
+                  "ip-addresses": [
+                    "10.10.2.231"
+                  ],
+                  "last-login-user": "root",
+                  "last-reboot": "2017-02-10T01:33:04.000Z",
+                  "last-seen-online": "2017-03-10T18:44:10.000Z",
+                  "mac-addresses": [
+                    "00-00-00-00-00-00",
+                    "00-00-00-00-00-01",
+                    "00-00-00-00-00-02",
+                  ],
+                  "manufacturer-name": "Dell Inc.",
+                  "memory-total": 8494514176,
+                  "manufacturer-model-name": "Latitude E7470",
+                  "ms-office-version": null,
+                  "operating-system": "Windows 10",
+                  "patches-applied": null,
+                  "patches-total": null,
+                  "serial-number": "C03R3LT7THV8"
+                },
+                "relationships": {
+                  "configuration": {
+                    "data": {
+                      "id": "455",
+                      "type": "configurations"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+
+    .PARAMETER FilterArchived
+        Filter by archived
 
     .PARAMETER FilterAssetTag
-        Filter by a configurations asset tag
+        Filter by asset tag
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterConfigurationStatusId
+        Filter by configuration status id
+
+    .PARAMETER FilterConfigurationTypeId
+        Filter by configuration type id
+
+    .PARAMETER FilterContactId
+        Filter by contact id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMacAddress
+        Filter by mac address
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterRmmID
-        Filter by a RMM id
+    .PARAMETER FilterRmmId
+        Notes: This must be accompanied by the filter for rmm_integration_type
 
     .PARAMETER FilterRmmIntegrationType
-        Filter by a RMM integration type
+        Filter by rmm integration type
 
         Allowed values:
-        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-        'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
+        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
-    .PARAMETER FilterArchived
-        Filter for archived
-
-        Allowed values: (case-sensitive)
-        'true', 'false', '0', '1'
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'id', 'created_at', 'updated-at',
-        '-name', '-id', '-created_at', '-updated-at'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
+    .PARAMETER FilterSerialNumber
+        Filter by serial number
 
     .PARAMETER Include
-        Include specified assets
+        Notes: Comma separated values
 
-        Include specified assets
+        Allowed values: 'adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses'
 
-        Allowed values (Shared):
-        adapters_resources, attachments, tickets ,configuration_interfaces,
-        dnet_fa_remote_assets, group_resource_accesses ,rmm_records, passwords,
-        user_resource_accesses
+    .PARAMETER PageNumber
+        Defines the page number to return
 
-        Allowed values (Index-Unique):
-        N/A
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
 
-        Allowed values (Show-Unique):
-        active_network_glue_network_devices ,adapters_resources_errors ,authorized_users
-        from_configuration_connections, recent_versions, related_items ,rmm_adapters_resources
-        rmm_adapters_resources_errors, to_configuration_connections
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
 
-    .EXAMPLE
-        Get-ITGlueConfigurations
-
-        Returns the first 50 configurations from your ITGlue account
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Get-ITGlueConfiguration -FilterOrganizationID 8765309
+        Get-ITGlueConfiguration
 
-        Returns the first 50 configurations from the defined organization
+        Returns the result of the /configurations endpoint
 
     .EXAMPLE
         Get-ITGlueConfiguration -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for configurations
-        in your ITGlue account
+        Returns the second page of 10 items from the /configurations endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -AllResults
+
+        Returns every item from the /configurations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -OrganizationId 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/configurations endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -OrganizationId 12345 -PageNumber 2 -PageSize 10
+
+        Returns the second page of 10 items from the /organizations/{organization_id}/relationships/configurations endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -OrganizationId 12345 -AllResults
+
+        Returns every item from the /organizations/{organization_id}/relationships/configurations endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -Id 12345
+
+        Returns the result of the /configurations/{id} endpoint
+
+    .EXAMPLE
+        Get-ITGlueConfiguration -OrganizationId 12345 -Id 12345
+
+        Returns the result of the /organizations/{organization_id}/relationships/configurations/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /configurations
+        Endpoint : GET /organizations/{organization_id}/relationships/configurations
+        Endpoint : GET /configurations/{id}
+        Endpoint : GET /organizations/{organization_id}/relationships/configurations/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Configurations/Get-ITGlueConfiguration.html
-
-    .LINK
-        https://api.itglue.com/developer/#configurations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true ,Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [bool]$FilterArchived,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$FilterConfigurationTypeID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$FilterConfigurationStatusID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$FilterContactID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [string]$FilterSerialNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [string]$FilterMacAddress,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterAssetTag,
 
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [string]$FilterPsaID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterConfigurationStatusId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'Index_RMMPSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterConfigurationTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterContactId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterMacAddress,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [string]$FilterRmmID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterRmmId,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA', Mandatory = $true)]
-        [ValidateSet(   'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-                        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-                        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-                        'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateSet('addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x')]
         [string]$FilterRmmIntegrationType,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [ValidateSet('true','false','0','1', IgnoreCase = $false)]
-        [string]$FilterArchived,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterSerialNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [ValidateSet(   'name', 'id', 'created_at', 'updated-at',
-                        '-name', '-id', '-created_at', '-updated-at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int64]$PageNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [int]$PageSize,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet(   'active_network_glue_network_devices', 'adapters_resources', 'adapters_resources_errors',
-                        'attachments', 'authorized_users', 'configuration_interfaces', 'dnet_fa_remote_assets',
-                        'from_configuration_connections', 'group_resource_accesses', 'passwords', 'recent_versions',
-                        'related_items', 'rmm_adapters_resources', 'rmm_adapters_resources_errors', 'rmm_records',
-                        'tickets', 'to_configuration_connections', 'user_resource_accesses'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [ArgumentCompleter({ @('adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Index_RMM')]
-        [Parameter(ParameterSetName = 'IndexPSA')]
-        [Parameter(ParameterSetName = 'Index_RMMPSA')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -284,67 +778,41 @@ function Get-ITGlueConfiguration {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-
-        switch -Wildcard ($PSCmdlet.ParameterSetName) {
-            'Index*'   {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/configurations"}
-                    $false  { $ResourceUri = "/configurations" }
-                }
-
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/configurations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterAssetTag' = 'filter[asset_tag]'; 'FilterConfigurationStatusId' = 'filter[configuration_status_id]'; 'FilterConfigurationTypeId' = 'filter[configuration_type_id]'; 'FilterContactId' = 'filter[contact_id]'; 'FilterId' = 'filter[id]'; 'FilterMacAddress' = 'filter[mac_address]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRmmId' = 'filter[rmm_id]'; 'FilterRmmIntegrationType' = 'filter[rmm_integration_type]'; 'FilterSerialNumber' = 'filter[serial_number]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
-            'Show'      {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/configurations/$ID"}
-                    $false  { $ResourceUri = "/configurations/$ID" }
-                }
-
+            'ById' {
+                $ResourceUri = "/configurations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
             }
-
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/configurations/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+            }
+            default {
+                $ResourceUri = "/configurations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterAssetTag' = 'filter[asset_tag]'; 'FilterConfigurationStatusId' = 'filter[configuration_status_id]'; 'FilterConfigurationTypeId' = 'filter[configuration_type_id]'; 'FilterContactId' = 'filter[contact_id]'; 'FilterId' = 'filter[id]'; 'FilterMacAddress' = 'filter[mac_address]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRmmId' = 'filter[rmm_id]'; 'FilterRmmIntegrationType' = 'filter[rmm_integration_type]'; 'FilterSerialNumber' = 'filter[serial_number]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Index*') {
-            if ($FilterID)                      { $UriParameters['filter[id]']                       = $FilterID }
-            if ($FilterName)                    { $UriParameters['filter[name]']                     = $FilterName }
-            if ($FilterOrganizationID)          { $UriParameters['filter[organization_id]']          = $FilterOrganizationID }
-            if ($FilterConfigurationTypeID)     { $UriParameters['filter[configuration_type_id]']    = $FilterConfigurationTypeID }
-            if ($FilterConfigurationStatusID)   { $UriParameters['filter[configuration_status_id]']  = $FilterConfigurationStatusID }
-            if ($FilterContactID)               { $UriParameters['filter[contact_id]']               = $FilterContactID }
-            if ($FilterSerialNumber)            { $UriParameters['filter[serial_number]']            = $FilterSerialNumber }
-            if ($FilterMacAddress)              { $UriParameters['filter[mac_address]']              = $FilterMacAddress }
-            if ($FilterAssetTag)                { $UriParameters['filter[asset_tag]']                = $FilterAssetTag }
-            if ($FilterPsaIntegrationType)      { $UriParameters['filter[psa_integration_type]']     = $FilterPsaIntegrationType }
-            if ($FilterRmmIntegrationType)      { $UriParameters['filter[rmm_integration_type]']     = $FilterRmmIntegrationType }
-            if ($FilterArchived)                { $UriParameters['filter[archived]']                 = $FilterArchived }
-            if ($Sort)                          { $UriParameters['sort']                             = $Sort }
-            if ($PageNumber)                    { $UriParameters['page[number]']                     = $PageNumber }
-            if ($PageSize)                      { $UriParameters['page[size]']                       = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -like 'Index_RMM*') {
-                $UriParameters['filter[rmm_id]'] = $FilterRmmID
-        }
-        if ($PSCmdlet.ParameterSetName -like '*PSA') {
-                $UriParameters['filter[psa_id]'] = $FilterPsaID
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #Shared Parameters
-        if($Include) { $UriParameters['include'] = $Include }
-
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 
     end {}
+
 }

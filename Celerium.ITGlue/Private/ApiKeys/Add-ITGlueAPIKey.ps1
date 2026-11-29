@@ -1,20 +1,26 @@
 function Add-ITGlueAPIKey {
 <#
     .SYNOPSIS
-        Sets your API key used to authenticate all API calls
+        Sets the API key used to authenticate all API calls
 
     .DESCRIPTION
-        The Add-ITGlueAPIKey cmdlet sets your API key which is used to
-        authenticate all API calls made to ITGlue
+        The Add-ITGlueAPIKey cmdlet sets the API key which is used to
+        authenticate all API calls made to the ITGlue API
 
-        ITGlue API keys can be generated via the ITGlue web interface
-            Account > API Keys
+        The API key is stored in memory as a SecureString
+
+        ITGlue API keys are created in ITGlue
+            Account > Settings > API Keys
+
+        The API key is sent in the x-api-key header of every request
+
+        Use an API key without password access unless passwords are required
 
     .PARAMETER ApiKey
-        Plain text API key
+        Defines your API key as plain text
 
-        If not defined the cmdlet will prompt you to enter the API key which
-        will be stored as a SecureString
+        If neither ApiKey nor ApiKeySecureString is defined the cmdlet will prompt
+        you to enter the API key which will be stored as a SecureString
 
     .PARAMETER ApiKeySecureString
         Input a SecureString object containing the API key
@@ -25,19 +31,19 @@ function Add-ITGlueAPIKey {
         Prompts to enter in the API key which will be stored as a SecureString
 
     .EXAMPLE
-        Add-ITGlueAPIKey -ApiKey '12345'
+        Add-ITGlueAPIKey -ApiKey 'your-api-key'
 
-        Converts the string to a SecureString and stores it in the global variable
-
-    .EXAMPLE
-        'Celerium@Celerium.org' | Add-ITGlueAPIKey
-
-        Converts the string to a SecureString and stores it in the global variable
+        Converts the API key to a SecureString and stores it in a global variable
 
     .EXAMPLE
-        Add-ITGlueAPIKey -EncryptedStandardAPIKeyFilePath 'C:\path\to\encrypted\key.txt' -EncryptedStandardAESKeyPath 'C:\path\to\decipher\key.txt'
+        'your-api-key' | Add-ITGlueAPIKey
 
-        Decrypts the AES API key and stores it in the global variable
+        The API key is passed in from the pipeline
+
+    .EXAMPLE
+        Add-ITGlueAPIKey -ApiKeySecureString (Read-Host -AsSecureString)
+
+        Stores an existing SecureString object as the API key
 
     .NOTES
         N/A
@@ -49,40 +55,35 @@ function Add-ITGlueAPIKey {
     [CmdletBinding(DefaultParameterSetName = 'AsPlainText')]
     [Alias('Set-ITGlueAPIKey')]
     Param (
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ParameterSetName = 'AsPlainText')]
+        [Parameter(Mandatory = $false, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'AsPlainText')]
         [AllowEmptyString()]
         [string]$ApiKey,
 
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ParameterSetName = 'SecureString')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'AsSecureString')]
         [ValidateNotNullOrEmpty()]
         [securestring]$ApiKeySecureString
     )
 
     begin {}
 
-    process{
+    process {
 
         switch ($PSCmdlet.ParameterSetName) {
 
-            'AsPlainText' {
-
+            'AsPlainText'       {
                 if ($ApiKey) {
                     $SecureString = ConvertTo-SecureString $ApiKey -AsPlainText -Force
-
-                    Set-Variable -Name "ITGlueModuleApiKey" -Value $SecureString -Option ReadOnly -Scope Global -Force
                 }
                 else {
-                    Write-Output "Please enter your API key:"
-                    $SecureString = Read-Host -AsSecureString
-
-                    Set-Variable -Name "ITGlueModuleApiKey" -Value $SecureString -Option ReadOnly -Scope Global -Force
+                    $SecureString = Read-Host -Prompt 'Please enter your API key' -AsSecureString
                 }
-
             }
 
-            'SecureString' { Set-Variable -Name "ITGlueModuleApiKey" -Value $ApiKeySecureString -Option ReadOnly -Scope Global -Force }
+            'AsSecureString'    { $SecureString = $ApiKeySecureString }
 
         }
+
+        Set-Variable -Name 'ITGlueModuleApiKey' -Value $SecureString -Option ReadOnly -Scope Global -Force
 
     }
 

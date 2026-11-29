@@ -1,182 +1,151 @@
 <#
-    .SYNOPSIS
-        Pester tests for the Celerium.ITGlue baseURI functions
+.NOTES
+    Copyright 1990-2027 Celerium
 
-    .DESCRIPTION
-        Pester tests for the Celerium.ITGlue baseURI functions
+    NAME: Add-ITGlueBaseURI.Tests.ps1
+    Type: PowerShell
 
-    .PARAMETER moduleName
-        The name of the local module to import
+.SYNOPSIS
+    Pester tests for the Add-ITGlueBaseURI, Get-ITGlueBaseURI, & Remove-ITGlueBaseURI functions
 
-    .PARAMETER Version
-        The version of the local module to import
+.PARAMETER ModuleName
+    The name of the local module to import
 
-    .PARAMETER buildTarget
-        Which version of the module to run tests against
+.PARAMETER Version
+    The version of the local module to import
 
-        Allowed values:
-            'built', 'notBuilt'
+.PARAMETER BuildTarget
+    Which version of the module to run tests against
 
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\baseUri\Get-ITGlueBaseURI.Tests.ps1
+    Allowed values:
+        'built', 'notBuilt'
 
-        Runs a pester test and outputs simple results
-
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\baseUri\Get-ITGlueBaseURI.Tests.ps1 -Output Detailed
-
-        Runs a pester test and outputs detailed results
-
-    .INPUTS
-        N/A
-
-    .OUTPUTS
-        N/A
-
-    .NOTES
-        N/A
-
-    .LINK
-        https://celerium.org
+.LINK
+    https://celerium.org
 
 #>
 
-<############################################################################################
-                                        Code
-############################################################################################>
 #Requires -Version 5.1
-#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='5.6.1' }
+#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='6.0.0' }
 
-#Region     [ Parameters ]
-
-#Available in Discovery & Run
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $false)]
     [ValidateNotNullOrEmpty()]
-    [string]$moduleName = 'Celerium.ITGlue',
+    [string]$ModuleName = 'Celerium.ITGlue',
 
     [Parameter(Mandatory=$true)]
     [ValidateNotNullOrEmpty()]
-    [string]$version,
+    [string]$Version,
 
     [Parameter(Mandatory=$true)]
     [ValidateSet('built','notBuilt')]
-    [string]$buildTarget
+    [string]$BuildTarget
 )
 
-#EndRegion  [ Parameters ]
+BeforeAll {
+    $TestsPath = $PSScriptRoot
+    while ($TestsPath -and -not (Test-Path -Path (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1'))) { $TestsPath = Split-Path -Path $TestsPath -Parent }
+    . (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1')
 
-#Region     [ Prerequisites ]
-
-#Available inside It but NOT Describe or Context
-    BeforeAll {
-
-        if ($IsWindows -or $PSEdition -eq 'Desktop') {
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('\tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
-        else{
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('/tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
-
-        switch ($buildTarget) {
-            'built'     { $modulePath = Join-Path -Path $rootPath -ChildPath "\build\$moduleName\$version" }
-            'notBuilt'  { $modulePath = Join-Path -Path $rootPath -ChildPath "$moduleName" }
-        }
-
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
-        }
-
-        $modulePsd1 = Join-Path -Path $modulePath -ChildPath "$moduleName.psd1"
-
-        Import-Module -Name $modulePsd1 -ErrorAction Stop -ErrorVariable moduleError *> $null
-
-        if ($moduleError) {
-            $moduleError
-            exit 1
-        }
-
-    }
-
-    AfterAll{
-
-        Remove-ITGlueAPIKey -WarningAction SilentlyContinue
-
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
-        }
-
-    }
-
-#Available in Describe and Context but NOT It
-#Can be used in [ It ] with [ -TestCases @{ VariableName = $VariableName } ]
-    BeforeDiscovery{
-
-        $pester_TestName = (Get-Item -Path $PSCommandPath).Name
-        $commandName = $pester_TestName -replace '.Tests.ps1',''
-
-    }
-
-#EndRegion  [ Prerequisites ]
-
-
-Describe "Testing [ $commandName ] functions with [ $pester_TestName ]" -Tag @('baseUri') {
-
-Context "[ $commandName ] testing functions" {
-
-    It "[ $commandName ] should have an alias of [ Set-ITGlueBaseURI ]" {
-        Get-Alias -Name Set-ITGlueBaseURI | Should -BeTrue
-    }
-
-    It "Without parameters should return the default URI" {
-        Add-ITGlueBaseURI
-        Get-ITGlueBaseURI | Should -Be 'https://api.itglue.com'
-    }
-
-    It "Should accept a value from the pipeline" {
-        'https://celerium.org' | Add-ITGlueBaseURI
-        Get-ITGlueBaseURI | Should -Be 'https://celerium.org'
-    }
-
-    It "With parameter -BaseUri <value> should return what was inputted" {
-        Add-ITGlueBaseURI -BaseUri 'https://celerium.org'
-        Get-ITGlueBaseURI | Should -Be 'https://celerium.org'
-    }
-
-    It "With parameter -DataCenter US should return the default URI" {
-        Add-ITGlueBaseURI -DataCenter 'US'
-        Get-ITGlueBaseURI | Should -Be 'https://api.itglue.com'
-    }
-
-    It "With parameter -DataCenter EU should return the default URI" {
-        Add-ITGlueBaseURI -DataCenter 'EU'
-        Get-ITGlueBaseURI | Should -Be 'https://api.eu.itglue.com'
-    }
-
-    It "With parameter -DataCenter AU should return the default URI" {
-        Add-ITGlueBaseURI -DataCenter 'AU'
-        Get-ITGlueBaseURI | Should -Be 'https://api.au.itglue.com'
-    }
-
-    It "With invalid parameter value -DataCenter Space should return an error" {
-        Remove-ITGlueBaseURI
-        {Add-ITGlueBaseURI -DataCenter Space} | Should -Throw
-    }
-
-    It "The default URI should NOT contain a trailing forward slash" {
-        Add-ITGlueBaseURI
-
-        $URI = Get-ITGlueBaseURI
-        ($URI[$URI.Length-1] -eq "/") | Should -BeFalse
-    }
-
-    It "A custom URI should NOT contain a trailing forward slash" {
-        Add-ITGlueBaseURI -BaseUri 'https://celerium.org/'
-
-        $URI = Get-ITGlueBaseURI
-        ($URI[$URI.Length-1] -eq "/") | Should -BeFalse
-    }
+    Import-TestModule -ModuleName $ModuleName -Version $Version -BuildTarget $BuildTarget
 }
+
+AfterAll {
+    Remove-TestModule -ModuleName $ModuleName
+}
+
+BeforeDiscovery {
+    $PesterTestName = (Get-Item -Path $PSCommandPath).Name
+    $CommandName = $PesterTestName -replace '.Tests.ps1',''
+}
+
+Describe "Testing the base uri functions with [ $PesterTestName ]" -Tag @('baseUri') {
+
+    BeforeEach {
+        Remove-ITGlueBaseURI -WarningAction SilentlyContinue
+    }
+
+    Context "[ Add-ITGlueBaseURI ] testing function" {
+
+        It "Should have an alias of [ Set-ITGlueBaseURI ]" {
+            Get-Alias -Name Set-ITGlueBaseURI | Should -Not -BeNullOrEmpty
+        }
+
+        It "Uses https://api.itglue.com by default" {
+            Add-ITGlueBaseURI
+            Get-ITGlueBaseURI | Should -Be 'https://api.itglue.com'
+        }
+
+        It "Uses the <DataCenter> data center" -ForEach @(
+            @{ DataCenter = 'US'; Uri = 'https://api.itglue.com' }
+            @{ DataCenter = 'EU'; Uri = 'https://api.eu.itglue.com' }
+            @{ DataCenter = 'AU'; Uri = 'https://api.au.itglue.com' }
+        ) {
+            Add-ITGlueBaseURI -DataCenter $DataCenter
+            Get-ITGlueBaseURI | Should -Be $Uri
+        }
+
+        It "Sets the base uri" {
+            Add-ITGlueBaseURI -BaseURI 'https://api.example.org'
+            Get-ITGlueBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Should accept a value from the pipeline" {
+            'https://api.example.org' | Add-ITGlueBaseURI
+            Get-ITGlueBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Removes a trailing slash" {
+            Add-ITGlueBaseURI -BaseURI 'https://api.example.org/'
+            Get-ITGlueBaseURI | Should -Be 'https://api.example.org'
+        }
+
+        It "Keeps the path of a gateway but removes the query string" {
+            Add-ITGlueBaseURI -BaseURI 'https://gateway.example.org/itglue/?a=1'
+            Get-ITGlueBaseURI | Should -Be 'https://gateway.example.org/itglue'
+        }
+
+        It "Rejects an invalid uri <_>" -ForEach 'http://api.example.org', 'api.example.org', 'ftp://api.example.org', 'not a uri' {
+            { Add-ITGlueBaseURI -BaseURI $_ } | Should -Throw '*not valid*'
+            Get-ITGlueBaseURI -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+        }
+
+    }
+
+    Context "[ Get-ITGlueBaseURI ] testing function" {
+
+        It "Warns when the base uri is not set" {
+            Get-ITGlueBaseURI -WarningVariable uriWarning -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+            $UriWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Returns the base uri" {
+            Add-ITGlueBaseURI -BaseURI 'https://api.example.org'
+            Get-ITGlueBaseURI | Should -Be 'https://api.example.org'
+        }
+
+    }
+
+    Context "[ Remove-ITGlueBaseURI ] testing function" {
+
+        It "Removes the base uri" {
+            Add-ITGlueBaseURI -BaseURI 'https://api.example.org'
+            Remove-ITGlueBaseURI
+            Get-ITGlueBaseURI -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+        }
+
+        It "Warns when there is nothing to remove" {
+            Remove-ITGlueBaseURI -WarningVariable removeWarning -WarningAction SilentlyContinue
+            $RemoveWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Honors -WhatIf" {
+            Add-ITGlueBaseURI -BaseURI 'https://api.example.org'
+            Remove-ITGlueBaseURI -WhatIf
+            Get-ITGlueBaseURI | Should -Be 'https://api.example.org'
+        }
+
+    }
 
 }

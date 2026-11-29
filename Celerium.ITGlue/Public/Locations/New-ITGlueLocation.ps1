@@ -1,50 +1,187 @@
 function New-ITGlueLocation {
 <#
     .SYNOPSIS
-        Creates one or more locations
+        Create a location / Create a location for a particular organization
 
     .DESCRIPTION
-        The New-ITGlueLocation cmdlet creates one or more
-        locations for specified organization
+        Parameter set [ Create ] - The New-ITGlueLocation cmdlet invokes the POST method of the /locations endpoint (Create a location)
 
-    .PARAMETER OrganizationID
-        The valid organization id in your account
+        Creates a new location under the specified organization. The :organization_id is specified in the URL or in the request body for '/locations' route. Returns a 201 status on success; the created object is returned the response body.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "locations",
+            "attributes": {
+              "organization_id": 1,
+              "name": "Main",
+              "address_1": "1550 Bryant St",
+              "address_2": "7th Floor",
+              "City": "San Francisco",
+              "postal_code": "94103",
+              "region_id": 26,
+              "country_id": 84
+            }
+          }
+        }
+
+        Use the nested relationships route to add multiple locations to an organization in bulk.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": [
+            {
+              "type": "locations",
+              "attributes": {
+                "name": "Main",
+                "address_1": "1550 Bryant St",
+                "address_2": "7th Floor",
+                "City": "San Francisco",
+                "postal_code": "94103",
+                "region_id": 26,
+                "country_id": 84
+              }
+            },
+            {
+              "type": "locations",
+              "attributes": {
+                "name": "IBM Nederland BV",
+                "address_1": "Johan Huizingalaan 765",
+                "address_2": null,
+                "City": "Amsterdam",
+                "postal_code": "1066 VH",
+                "phone": "310205145452"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ByOrganization ] - The New-ITGlueLocation cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/locations endpoint (Create a location for a particular organization)
+
+        Creates a new location under the specified organization. The :organization_id is specified in the URL or in the request body for '/locations' route. Returns a 201 status on success; the created object is returned the response body.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "locations",
+            "attributes": {
+              "organization_id": 1,
+              "name": "Main",
+              "address_1": "1550 Bryant St",
+              "address_2": "7th Floor",
+              "City": "San Francisco",
+              "postal_code": "94103",
+              "region_id": 26,
+              "country_id": 84
+            }
+          }
+        }
+
+        Use the nested relationships route to add multiple locations to an organization in bulk.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": [
+            {
+              "type": "locations",
+              "attributes": {
+                "name": "Main",
+                "address_1": "1550 Bryant St",
+                "address_2": "7th Floor",
+                "City": "San Francisco",
+                "postal_code": "94103",
+                "region_id": 26,
+                "country_id": 84
+              }
+            },
+            {
+              "type": "locations",
+              "attributes": {
+                "name": "IBM Nederland BV",
+                "address_1": "Johan Huizingalaan 765",
+                "address_2": null,
+                "City": "Amsterdam",
+                "postal_code": "1066 VH",
+                "phone": "310205145452"
+              }
+            }
+          ]
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - locations
+        - attributes (object):
+          - address_1 (string)
+          - address_2 (string)
+          - city (string)
+          - country_id (integer)
+          - fax (string)
+          - id (integer) - Required identifier for bulk updates
+          - name (string)
+          - notes (string)
+          - organization_id (integer) - Not required when using nested relationship routes
+          - phone (string)
+          - postal_code (string)
+          - primary (boolean)
+          - region_id (integer)
+          - restricted (boolean)
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route.
+
+        Notes: Must be a valid organization ID in your account.
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueLocation -$OrganizationID 8675309 -Data $JsonBody
+        New-ITGlueLocation -Data @{} -WhatIf
 
-        Creates a new location under the defined organization with the structured
-        JSON object
+        Shows the POST request to the /locations endpoint without sending it
+
+    .EXAMPLE
+        New-ITGlueLocation -OrganizationId 12345 -Data @{} -WhatIf
+
+        Shows the POST request to the /organizations/{organization_id}/relationships/locations endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /locations
+        Endpoint : POST /organizations/{organization_id}/relationships/locations
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Locations/New-ITGlueLocation.html
-
-    .LINK
-        https://api.itglue.com/developer/#locations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter(Mandatory = $true)]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'Create')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByOrganization')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -52,15 +189,34 @@ function New-ITGlueLocation {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ([bool]$OrganizationID) {
-            $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/locations" }
-            $false  { $ResourceUri = "/locations" }
+        $HasData = $false
+        $RequestData = @{}
+
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/locations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/locations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

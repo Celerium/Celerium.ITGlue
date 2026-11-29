@@ -1,138 +1,151 @@
 <#
-    .SYNOPSIS
-        Pester tests for the Celerium.ITGlue apiKeys functions
+.NOTES
+    Copyright 1990-2027 Celerium
 
-    .DESCRIPTION
-        Pester tests for the Celerium.ITGlue apiKeys functions
+    NAME: Add-ITGlueAPIKey.Tests.ps1
+    Type: PowerShell
 
-    .PARAMETER moduleName
-        The name of the local module to import
+.SYNOPSIS
+    Pester tests for the Add-ITGlueAPIKey, Get-ITGlueAPIKey, & Remove-ITGlueAPIKey functions
 
-    .PARAMETER Version
-        The version of the local module to import
+.PARAMETER ModuleName
+    The name of the local module to import
 
-    .PARAMETER buildTarget
-        Which version of the module to run tests against
+.PARAMETER Version
+    The version of the local module to import
 
-        Allowed values:
-            'built', 'notBuilt'
+.PARAMETER BuildTarget
+    Which version of the module to run tests against
 
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\apiKeys\Get-ITGlueAPIKey.Tests.ps1
+    Allowed values:
+        'built', 'notBuilt'
 
-        Runs a pester test and outputs simple results
-
-    .EXAMPLE
-        Invoke-Pester -Path .\Tests\Private\apiKeys\Get-ITGlueAPIKey.Tests.ps1 -Output Detailed
-
-        Runs a pester test and outputs detailed results
-
-    .INPUTS
-        N/A
-
-    .OUTPUTS
-        N/A
-
-    .NOTES
-        N/A
-
-    .LINK
-        https://celerium.org
+.LINK
+    https://celerium.org
 
 #>
 
-<############################################################################################
-                                        Code
-############################################################################################>
 #Requires -Version 5.1
-#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='5.6.1' }
+#Requires -Modules @{ ModuleName='Pester'; ModuleVersion='6.0.0' }
 
-#Region     [ Parameters ]
-
-#Available in Discovery & Run
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $false)]
     [ValidateNotNullOrEmpty()]
-    [string]$moduleName = 'Celerium.ITGlue',
+    [string]$ModuleName = 'Celerium.ITGlue',
 
     [Parameter(Mandatory=$true)]
     [ValidateNotNullOrEmpty()]
-    [string]$version,
+    [string]$Version,
 
     [Parameter(Mandatory=$true)]
     [ValidateSet('built','notBuilt')]
-    [string]$buildTarget
+    [string]$BuildTarget
 )
 
-#EndRegion  [ Parameters ]
+BeforeAll {
+    $TestsPath = $PSScriptRoot
+    while ($TestsPath -and -not (Test-Path -Path (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1'))) { $TestsPath = Split-Path -Path $TestsPath -Parent }
+    . (Join-Path -Path $TestsPath -ChildPath 'TestHelper.ps1')
 
-#Region     [ Prerequisites ]
+    Import-TestModule -ModuleName $ModuleName -Version $Version -BuildTarget $BuildTarget
+}
 
-#Available inside It but NOT Describe or Context
-    BeforeAll {
+AfterAll {
+    Remove-TestModule -ModuleName $ModuleName
+}
 
-        if ($IsWindows -or $PSEdition -eq 'Desktop') {
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('\tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
-        else{
-            $rootPath = "$( $PSCommandPath.Substring(0, $PSCommandPath.IndexOf('/tests', [System.StringComparison]::OrdinalIgnoreCase)) )"
-        }
+BeforeDiscovery {
+    $PesterTestName = (Get-Item -Path $PSCommandPath).Name
+    $CommandName = $PesterTestName -replace '.Tests.ps1',''
+}
 
-        switch ($buildTarget) {
-            'built'     { $modulePath = Join-Path -Path $rootPath -ChildPath "\build\$moduleName\$version" }
-            'notBuilt'  { $modulePath = Join-Path -Path $rootPath -ChildPath "$moduleName" }
-        }
+Describe "Testing the API key functions with [ $PesterTestName ]" -Tag @('apiKeys') {
 
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
-        }
-
-        $modulePsd1 = Join-Path -Path $modulePath -ChildPath "$moduleName.psd1"
-
-        Import-Module -Name $modulePsd1 -ErrorAction Stop -ErrorVariable moduleError *> $null
-
-
-        if ($moduleError) {
-            $moduleError
-            exit 1
-        }
-
-    }
-
-    AfterAll{
-
+    BeforeEach {
         Remove-ITGlueAPIKey -WarningAction SilentlyContinue
+    }
 
-        if (Get-Module -Name $moduleName) {
-            Remove-Module -Name $moduleName -Force
+    Context "[ Add-ITGlueAPIKey ] testing function" {
+
+        It "Should have an alias of [ Set-ITGlueAPIKey ]" {
+            Get-Alias -Name Set-ITGlueAPIKey | Should -Not -BeNullOrEmpty
+        }
+
+        It "Stores the API key as a SecureString" {
+            Add-ITGlueAPIKey -ApiKey 'key123'
+            Get-ITGlueAPIKey | Should -BeOfType [System.Security.SecureString]
+            Get-ITGlueAPIKey -AsPlainText | Should -BeExactly 'key123'
+        }
+
+        It "Should accept the API key from the pipeline" {
+            'key123' | Add-ITGlueAPIKey
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'key123'
+        }
+
+        It "Should accept the API key by position" {
+            Add-ITGlueAPIKey 'key123'
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'key123'
+        }
+
+        It "Should accept a SecureString API key" {
+            $Secure = ConvertTo-SecureString 'secure123' -AsPlainText -Force
+            Add-ITGlueAPIKey -ApiKeySecureString $Secure
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'secure123'
+        }
+
+        It "Prompts for the API key when none is provided" {
+            Mock Read-Host -ModuleName $ModuleName { ConvertTo-SecureString 'prompted' -AsPlainText -Force }
+            Add-ITGlueAPIKey
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'prompted'
+            Should -Invoke Read-Host -ModuleName $ModuleName -Times 1 -Exactly
+        }
+
+        It "Replaces an existing API key" {
+            Add-ITGlueAPIKey -ApiKey 'first'
+            Add-ITGlueAPIKey -ApiKey 'second'
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'second'
         }
 
     }
 
-#Available in Describe and Context but NOT It
-#Can be used in [ It ] with [ -TestCases @{ VariableName = $VariableName } ]
-    BeforeDiscovery{
+    Context "[ Get-ITGlueAPIKey ] testing function" {
 
-        $pester_TestName = (Get-Item -Path $PSCommandPath).Name
-        $commandName = $pester_TestName -replace '.Tests.ps1',''
+        It "Warns when no API key is set" {
+            Get-ITGlueAPIKey -WarningVariable KeyWarning -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+            $KeyWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Returns the API key as a SecureString by default" {
+            Add-ITGlueAPIKey -ApiKey 'key123'
+            Get-ITGlueAPIKey | Should -BeOfType [System.Security.SecureString]
+        }
+
+        It "Returns plain text with -AsPlainText" {
+            Add-ITGlueAPIKey -ApiKey 'key123'
+            Get-ITGlueAPIKey -AsPlainText | Should -BeExactly 'key123'
+        }
 
     }
 
-#EndRegion  [ Prerequisites ]
+    Context "[ Remove-ITGlueAPIKey ] testing function" {
 
-
-Describe "Testing the [ $buildTarget ] version of [ $commandName ] functions with [ $pester_TestName ]" -Tag @('apiKeys') {
-
-    Context "[ $commandName ] testing functions" {
-
-        It "[ $commandName ] should have an alias of [ Set-ITGlueAPIKey ]" {
-            Get-Alias -Name Set-ITGlueAPIKey | Should -BeTrue
+        It "Removes the API key" {
+            Add-ITGlueAPIKey -ApiKey 'key123'
+            Remove-ITGlueAPIKey
+            Get-ITGlueAPIKey -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+            Get-Variable -Name ITGlueModuleApiKey -Scope Global -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
         }
 
-        It "[ -ApiKey ] should accept a value from the pipeline" {
-            "ITGlueAPIKey" | Add-ITGlueAPIKey
-            Get-ITGlueAPIKey | Should -Not -BeNullOrEmpty
+        It "Warns when there is nothing to remove" {
+            Remove-ITGlueAPIKey -WarningVariable RemoveWarning -WarningAction SilentlyContinue
+            $RemoveWarning | Should -Not -BeNullOrEmpty
+        }
+
+        It "Honors -WhatIf" {
+            Add-ITGlueAPIKey -ApiKey 'key123'
+            Remove-ITGlueAPIKey -WhatIf
+            Get-ITGlueAPIKey -AsPlainText | Should -Be 'key123'
         }
 
     }

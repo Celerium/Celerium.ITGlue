@@ -10,6 +10,9 @@ function Export-ITGlueModuleSettings {
         that can only be unencrypted with the your Windows account as this encryption is tied to your user principal
         This means that you cannot copy your configuration file to another computer or user account and expect it to work
 
+        On Linux & macOS the SecureString is NOT encrypted, it is recommended to use the ITGLUE_BASE_URI &
+        ITGLUE_API_KEY environment variables or a secret store instead
+
     .PARAMETER ITGlueConfigPath
         Define the location to store the ITGlue configuration file
 
@@ -46,9 +49,11 @@ function Export-ITGlueModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Set')]
     Param (
         [Parameter()]
+        [Alias('ITGlueConfPath')]
         [string]$ITGlueConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.ITGlue"}else{".Celerium.ITGlue"}) ),
 
         [Parameter()]
+        [Alias('ITGlueConfFile')]
         [string]$ITGlueConfigFile = 'config.psd1'
     )
 
@@ -56,35 +61,41 @@ function Export-ITGlueModuleSettings {
 
     process {
 
-        Write-Warning "Secrets are stored using Windows Data Protection API (DPAPI)"
-        Write-Warning "DPAPI provides user context encryption in Windows but NOT in other operating systems like Linux or UNIX. It is recommended to use a more secure & cross-platform storage method"
+        if ($IsWindows -or $PSEdition -eq 'Desktop') {
+            Write-Verbose "Secrets are stored using the Windows Data Protection API (DPAPI)"
+        }
+        else {
+            Write-Warning "DPAPI provides user context encryption in Windows but NOT in other operating systems like Linux or UNIX. It is recommended to use the ITGLUE_BASE_URI & ITGLUE_API_KEY environment variables or a more secure & cross-platform storage method"
+        }
 
         $ITGlueConfig = Join-Path -Path $ITGlueConfigPath -ChildPath $ITGlueConfigFile
 
-        # Confirm variables exist and are not null before exporting
-        if ($ITGlueModuleBaseURI -and $ITGlueModuleApiKey -and $ITGlueModuleJSONConversionDepth) {
-            $SecureString = $ITGlueModuleApiKey | ConvertFrom-SecureString
+        $GlobalModuleVariables = @('ITGlueModuleBaseURI', 'ITGlueModuleApiKey', 'ITGlueModuleJSONConversionDepth')
 
-            if ($IsWindows -or $PSEdition -eq 'Desktop') {
-                New-Item -Path $ITGlueConfigPath -ItemType Directory -Force | ForEach-Object { $_.Attributes = $_.Attributes -bor "Hidden" }
-            }
-            else{
-                New-Item -Path $ITGlueConfigPath -ItemType Directory -Force
-            }
-@"
-    @{
-        ITGlueModuleBaseURI             = '$ITGlueModuleBaseURI'
-        ITGlueModuleApiKey              = '$SecureString'
-        ITGlueModuleJSONConversionDepth = '$ITGlueModuleJSONConversionDepth'
-        ITGlueModuleUserAgent           = '$ITGlueModuleUserAgent'
-    }
-"@ | Out-File -FilePath $ITGlueConfig -Force
+        $MissingVariables = foreach ($GlobalVariable in $GlobalModuleVariables) {
+            if (-not (Get-Variable -Name $GlobalVariable -ErrorAction SilentlyContinue)) { $GlobalVariable }
+        }
+
+        if ($MissingVariables) {
+            throw "Failed to export ITGlue Module settings, the required module variables [ $($MissingVariables -join ', ') ] are not set"
+        }
+
+        $SecureString = $ITGlueModuleApiKey | ConvertFrom-SecureString
+
+        if ($IsWindows -or $PSEdition -eq 'Desktop') {
+            New-Item -Path $ITGlueConfigPath -ItemType Directory -Force | ForEach-Object { $_.Attributes = $_.Attributes -bor "Hidden" }
         }
         else {
-            Write-Error "Failed to export ITGlue Module settings to [ $ITGlueConfig ]"
-            Write-Error $_
-            exit 1
+            New-Item -Path $ITGlueConfigPath -ItemType Directory -Force > $null
         }
+
+@"
+@{
+    ITGlueModuleBaseURI             = '$($ITGlueModuleBaseURI -replace "'","''")'
+    ITGlueModuleApiKey              = '$SecureString'
+    ITGlueModuleJSONConversionDepth = '$ITGlueModuleJSONConversionDepth'
+}
+"@ | Out-File -FilePath $ITGlueConfig -Force
 
     }
 

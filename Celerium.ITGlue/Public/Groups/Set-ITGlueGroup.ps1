@@ -1,58 +1,134 @@
 function Set-ITGlueGroup {
 <#
     .SYNOPSIS
-        Updates a group or a list of groups in bulk
+        Bulk update groups / Update group
 
     .DESCRIPTION
-        The Set-ITGlueGroup cmdlet updates a group or a list of
-        groups in bulk
+        Parameter set [ BulkUpdate ] - The Set-ITGlueGroup cmdlet invokes the PATCH method of the /groups endpoint (Bulk update groups)
 
-        It accepts a partial representation of each group-only the
-        attributes you provide will be updated; all others remain unchanged
+        Updates a list of groups in bulk. The bulk update PATCH format is similar to the response from a GET on a list resource. It accepts a partial representation of each group-only the attributes you provide will be updated; all others remain unchanged.
 
-    .PARAMETER Id
-        Group id
+        The request body must contain a JSON array with one or more objects:
+
+        {
+          "data": [
+            {
+              "type": "groups",
+              "attributes": {
+                "id": 1,
+                "name": "New Group Name",
+                "auto_add_new_organizations": true,
+                "accounts_user_ids": [1, 2, 3]
+              }
+            },
+            {
+              "type": "groups",
+              "attributes": {
+                "id": 2,
+                "name": "Another Group Name"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Set-ITGlueGroup cmdlet invokes the PATCH method of the /groups/{id} endpoint (Update group)
+
+        Updates a group.
+
+        Sample Payload:
+
+        {
+          "data": {
+            "type": "groups",
+            "attributes": {
+              "name": "Itglue",
+              "accounts_user_ids": [1, 2, 3]
+            }
+          }
+        }
+          Response:
+        {
+            "data": {
+                "id": "1",
+                "type": "groups",
+                "attributes": {
+                    "name": "ITGlue",
+                    "created-at": "2022-10-06T18:39:51.000Z",
+                    "updated-at": "2025-01-17T21:14:45.000Z",
+                    "description": "",
+                    "my-glue": true,
+                    "my-glue-account-id": 1,
+                    "hide-from-my-glue": false,
+                    "auto-add-new-organizations": false
+                },
+                "relationships": {}
+            }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - groups
+        - attributes (object):
+          - auto_add_new_organizations (boolean) - Automatically add new organizations to this group
+          - description (string) - Description of the group
+          - hide_from_my_glue (boolean) - Hide this group from my glue
+          - id (integer) - Unique identifier for the group bulk update
+          - name (string) - Name of the group
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueGroup -Id 12345 -Data $JsonBody
+        Set-ITGlueGroup -Data @{} -WhatIf
 
-        Updates the group with the specified id using the structured JSON object
+        Shows the PATCH request to the /groups endpoint without sending it
 
     .EXAMPLE
-        Set-ITGlueGroup -Data $JsonBody
+        Set-ITGlueGroup -Id 12345 -Data @{} -WhatIf
 
-        Updates a group or a list of groups with the structured JSON object
+        Shows the PATCH request to the /groups/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /groups
+        Endpoint : PATCH /groups/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Groups/Set-ITGlueGroup.html
-
-    .LINK
-        https://api.itglue.com/developer/#groups
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update', ValueFromPipeline = $true , Mandatory = $true)]
-        $Id,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -60,15 +136,35 @@ function Set-ITGlueGroup {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'Update'        { $ResourceUri = "/groups/$Id" }
-            'BulkUpdate'    { $ResourceUri = "/groups" }
+            'ById' {
+                $ResourceUri = "/groups/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/groups"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterName' = 'filter[name]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
+        }
 
     }
 

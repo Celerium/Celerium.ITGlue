@@ -1,424 +1,667 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Configurations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html
 parent: PATCH
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Set-ITGlueConfiguration
 ---
 
 # Set-ITGlueConfiguration
 
 ## SYNOPSIS
-Updates one or more configurations
+
+Update multiple configurations / Update a configuration / Update a configuration for a particular organization
 
 ## SYNTAX
 
 ### BulkUpdate (Default)
-```powershell
-Set-ITGlueConfiguration -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+
+```
+Set-ITGlueConfiguration -Data <Object> [-FilterArchived <bool>] [-FilterAssetTag <string>]
+ [-FilterConfigurationStatusId <long>] [-FilterConfigurationTypeId <long>] [-FilterContactId <long>]
+ [-FilterId <long>] [-FilterMacAddress <string>] [-FilterName <string>]
+ [-FilterOrganizationId <long>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
+ [-FilterRmmId <string>] [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>] [-Raw]
+ [-WhatIf] [-Confirm]
 ```
 
-### Update
-```powershell
-Set-ITGlueConfiguration -ID <Int64> [-OrganizationID <Int64>] -Data <Object> [-WhatIf] [-Confirm]
- [<CommonParameters>]
+### ByOrganizationById
+
+```
+Set-ITGlueConfiguration [-OrganizationId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf]
+ [-Confirm]
 ```
 
-### BulkUpdateRMMPSA
-```powershell
-Set-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>] [-FilterPsaID <String>]
- -FilterPsaIntegrationType <String> [-FilterRmmID <String>] -FilterRmmIntegrationType <String>
- [-FilterArchived <String>] -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
+### ById
+
+```
+Set-ITGlueConfiguration [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### BulkUpdatePSA
-```powershell
-Set-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>] [-FilterPsaID <String>]
- -FilterPsaIntegrationType <String> [-FilterRmmIntegrationType <String>] [-FilterArchived <String>] [-WhatIf]
- [-Confirm] [<CommonParameters>]
-```
+## ALIASES
 
-### BulkUpdateRMM
-```powershell
-Set-ITGlueConfiguration [-FilterID <Int64>] [-FilterName <String>] [-FilterOrganizationID <Int64>]
- [-FilterConfigurationTypeID <Int64>] [-FilterConfigurationStatusID <Int64>] [-FilterContactID <Int64>]
- [-FilterSerialNumber <String>] [-FilterMacAddress <String>] [-FilterAssetTag <String>]
- [-FilterPsaIntegrationType <String>] [-FilterRmmID <String>] -FilterRmmIntegrationType <String>
- [-FilterArchived <String>] [-WhatIf] [-Confirm] [<CommonParameters>]
-```
-
-### BulkUpdatepsa
-```powershell
-Set-ITGlueConfiguration -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
-```
-
-### BulkUpdatermm
-```powershell
-Set-ITGlueConfiguration -Data <Object> [-WhatIf] [-Confirm] [<CommonParameters>]
-```
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Set-ITGlueConfiguration cmdlet updates the details
-of one or more existing configurations
 
-Any attributes you don't specify will remain unchanged
+Parameter set [ BulkUpdate ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /configurations endpoint (Update multiple configurations)
+
+Updates a list of items, also known as bulk updating.
+Bulk updates using a nested relationships route are not supported.
+Returns 422 Unprocessable Entity error if any relationships are present in the request.
+Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
+
+The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource.
+It will accept a partial representation of objects, as long as the required parameters are present.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON array with one or more objects, for example:
+
+{
+  "data": [
+    {
+      "type": "configurations",
+      "attributes": {
+        "id": "456",
+        "location-id": 126
+      }
+    },
+    {
+      "type": "configurations",
+      "attributes": {
+        "id": "455",
+        "location-id": 126
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /configurations/{id} endpoint (Update a configuration)
+
+Updates the details of an existing configuration.
+Returns 422 Unprocessable Entity error if any relationships are present in the request.
+Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
+
+A PATCH request does not require that the entire object resource with all of its attributes be enclosed.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON object, for example:
+
+{
+  "data": {
+    "type": "configurations",
+    "attributes": {
+      "name": "HF-SF-SW01",
+      "hostname": "HFSFSW01",
+      "location-id": 126
+    }
+  }
+}
+
+Parameter set [ ByOrganizationById ] - The Set-ITGlueConfiguration cmdlet invokes the PATCH method of the /organizations/{organization_id}/relationships/configurations/{id} endpoint (Update a configuration for a particular organization)
+
+Updates the details of an existing configuration.
+Returns 422 Unprocessable Entity error if any relationships are present in the request.
+Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
+
+A PATCH request does not require that the entire object resource with all of its attributes be enclosed.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON object, for example:
+
+{
+  "data": {
+    "type": "configurations",
+    "attributes": {
+      "name": "HF-SF-SW01",
+      "hostname": "HFSFSW01",
+      "location-id": 126
+    }
+  }
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Set-ITGlueConfiguration -ID 8765309 -OrganizationID 8765309 -Data $JsonBody
+Set-ITGlueConfiguration -Data @{} -WhatIf
 ```
 
-Updates a defined configuration in the defined organization with
-the structured JSON object
+Shows the PATCH request to the /configurations endpoint without sending it
+
+### EXAMPLE 2
+
+```powershell
+Set-ITGlueConfiguration -Id 12345 -Data @{} -WhatIf
+```
+
+Shows the PATCH request to the /configurations/{id} endpoint without sending it
+
+### EXAMPLE 3
+
+```powershell
+Set-ITGlueConfiguration -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+```
+
+Shows the PATCH request to the /organizations/{organization_id}/relationships/configurations/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -ID
-A valid configuration Id
+### -Confirm
+
+Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: Int64
-Parameter Sets: Update
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -OrganizationID
-A valid organization Id in your account
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - configurations
+- attributes (object):
+  - archived (boolean)
+  - asset_tag (string)
+  - configuration_status_id (integer)
+  - configuration_type_id (integer)
+  - contact_id (integer)
+  - default_gateway (string)
+  - hostname (string)
+  - id (integer) - Required identifier for bulk updates
+  - installed_at (string)
+  - installed_by (string)
+  - location_id (integer)
+  - mac_address (string) - 17 Character limit
+  - manufacturer_id (integer)
+  - mitp_device_expiration_date (string)
+  - mitp_end_of_life_date (string)
+  - model_id (integer)
+  - name (string)
+  - notes (string)
+  - operating_system_id (integer)
+  - operating_system_notes (string)
+  - organization_id (integer) - Not required when using nested relationship routes
+  - position (string)
+  - primary_ip (string) - IP4 and IP6 are supported
+  - purchased_at (string)
+  - purchased_by (string)
+  - restricted (boolean)
+  - serial_number (string)
+  - warranty_expires_at (string)
 
 ```yaml
-Type: Int64
-Parameter Sets: Update
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by configuration id
+### -FilterArchived
+
+Filter by archived
 
 ```yaml
-Type: Int64
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterName
-Filter by configuration name
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterOrganizationID
-Filter by organization name
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationTypeID
-Filter by configuration type id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterConfigurationStatusID
-Filter by configuration status id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterContactID
-Filter by contact id
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterSerialNumber
-Filter by a configurations serial number
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterMacAddress
-Filter by a configurations mac address
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterAssetTag
-Filter by a configurations asset tag
+
+Filter by asset tag
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterPsaID
-Filter by a PSA id
+### -FilterConfigurationStatusId
+
+Filter by configuration status id
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterConfigurationTypeId
+
+Filter by configuration type id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterContactId
+
+Filter by contact id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterMacAddress
+
+Filter by mac address
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+Filter by name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterOrganizationId
+
+Filter by organization id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterPsaId
+
+Notes: This must be accompanied by the filter for psa_integration_type
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterPsaIntegrationType
-Filter by a PSA integration type
+
+Filter by psa integration type
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkUpdateRMM
-Aliases:
+### -FilterRmmId
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterRmmID
-Filter by a RMM id
+Notes: This must be accompanied by the filter for rmm_integration_type
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterRmmIntegrationType
-Filter by a RMM integration type
+
+Filter by rmm integration type
 
 Allowed values:
-'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-'pulseway-rmm', 'syncro', 'watchman-monitoring'
+'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdateRMM
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: String
-Parameter Sets: BulkUpdatePSA
-Aliases:
+### -FilterSerialNumber
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterArchived
-Filter for archived
+### -Id
 
-Allowed values: (case-sensitive)
-'true', 'false', '0', '1'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: BulkUpdateRMMPSA, BulkUpdatePSA, BulkUpdateRMM
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Data
-JSON body depending on bulk changes or not
+### -OrganizationId
 
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
+Only required for nested relationships route
 
 ```yaml
-Type: Object
-Parameter Sets: BulkUpdate, Update, BulkUpdateRMMPSA, BulkUpdatepsa, BulkUpdatermm
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
+
+Runs the command in a mode that only reports what would happen without performing the actions.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Confirm
-Prompts you for confirmation before running the cmdlet.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : PATCH /configurations
+Endpoint : PATCH /configurations/{id}
+Endpoint : PATCH /organizations/{organization_id}/relationships/configurations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html)
-
-[https://api.itglue.com/developer/#configurations](https://api.itglue.com/developer/#configurations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Configurations/Set-ITGlueConfiguration.html)

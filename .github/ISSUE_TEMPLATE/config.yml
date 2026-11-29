@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Project Documentation
+  - name: Project documentation
     url: https://celerium.github.io/Celerium.ITGlue/
-    about: Read through the generated documentation
-  - name: Vendor Documentation
-    url: https://api.itglue.com/developer
-    about: Read through the vendors documentation
+    about: Browse the project's guides and reference documentation
+  - name: Vendor documentation
+    url: https://api.itglue.com/developer/
+    about: Browse the vendor's API documentation
+  - name: Website
+    url: https://celerium.org
+    about: Check my website

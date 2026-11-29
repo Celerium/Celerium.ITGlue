@@ -1,117 +1,140 @@
 function Get-ITGlueUserMetric {
 <#
     .SYNOPSIS
-        Lists all user metrics
+        List all user metrics
 
     .DESCRIPTION
-        The Get-ITGlueUserMetric cmdlet lists all user metrics
+        The Get-ITGlueUserMetric cmdlet invokes the GET method of the /user_metrics endpoint (List all user metrics)
 
-    .PARAMETER FilterUserID
-        Filter by user id
+        Returns a list of the user metrics in your account.
 
-    .PARAMETER FilterOrganizationID
-        Filter for users metrics by organization id
+        Example return value:
 
-    .PARAMETER FilterResourceType
-        Filter for user metrics by resource type
-
-        Example:
-            'Configurations','Passwords','Active Directory'
+        {
+          "data": [
+            {
+              "id": "23948",
+              "type": "user-metrics",
+              "attributes": {
+                "user-id": 54,
+                "organization-id": 226,
+                "resource-type": "Active Directory",
+                "created": 1,
+                "viewed": 5,
+                "edited": 1,
+                "deleted": 0,
+                "date": "2017-08-27"
+              }
+            },
+            {
+              "id": "23947",
+              "type": "user-metrics",
+              "attributes": {
+                "user-id": 54,
+                "organization-id": 226,
+                "resource-type": "Configuration",
+                "created": 2,
+                "viewed": 24,
+                "edited": 3,
+                "deleted": 1,
+                "date": "2017-08-27"
+              }
+            }
+          ]
+        }
 
     .PARAMETER FilterDate
-        Filter for users metrics by a date range
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-        The dates are UTC
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
 
-        The specified string must be a date range and comma-separated start_date, end_date
+    .PARAMETER FilterResourceType
+        Filter by resource type
 
-        Use * for unspecified start_date or end_date
-
-        Date ranges longer than a week may be disallowed for performance reasons
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'id', 'created', 'viewed', 'edited', 'deleted', 'date',
-        '-id', '-created', '-viewed', '-edited', '-deleted', '-date'
+    .PARAMETER FilterUserId
+        Filter by user id
 
     .PARAMETER PageNumber
-        Return results starting from the defined number
+        Defines the page number to return
 
     .PARAMETER PageSize
-        Number of results to return per page
+        Defines the number of items to return with each page
 
-        The maximum number of page results that can be
-        requested is 1000
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'id', 'created', 'viewed', 'edited', 'deleted', 'date'
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueUserMetric
 
-        Returns the first 50 user metric results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueUserMetric -FilterUserID 12345
-
-        Returns the user metric for the user with the defined id
+        Returns the result of the /user_metrics endpoint
 
     .EXAMPLE
         Get-ITGlueUserMetric -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for user metrics
-        in your ITGlue account
+        Returns the second page of 10 items from the /user_metrics endpoint
+
+    .EXAMPLE
+        Get-ITGlueUserMetric -AllResults
+
+        Returns every item from the /user_metrics endpoint by requesting every page of the results
 
     .NOTES
-        N/A
+        Endpoint : GET /user_metrics
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/UserMetrics/Get-ITGlueUserMetric.html
-
-    .LINK
-        https://api.itglue.com/developer/#accounts-user-metrics-daily
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterUserID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [string]$FilterResourceType,
-
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
         [string]$FilterDate,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'id', 'created', 'viewed', 'edited', 'deleted', 'date',
-                        '-id', '-created', '-viewed', '-edited', '-deleted', '-date')]
-        [string]$Sort,
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterOrganizationId,
 
-        [Parameter(ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false)]
+        [string]$FilterResourceType,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterUserId,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [ArgumentCompleter({ @('id', 'created', 'viewed', 'edited', 'deleted', 'date', '-id', '-created', '-viewed', '-edited', '-deleted', '-date') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -119,28 +142,21 @@ function Get-ITGlueUserMetric {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = '/user_metrics'
+        $ResourceUri = "/user_metrics"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterDate' = 'filter[date]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterResourceType' = 'filter[resource_type]'; 'FilterUserId' = 'filter[user_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+        if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterUserID)          { $UriParameters['filter[user_id]']          = $FilterUserID }
-            if ($FilterOrganizationID)  { $UriParameters['filter[organization_id]']  = $FilterOrganizationID }
-            if ($FilterResourceType)    { $UriParameters['filter[resource_type]']    = $FilterResourceType }
-            if ($FilterDate)            { $UriParameters['filter[date]']             = $FilterDate }
-            if ($Sort)                  { $UriParameters['sort']                     = $Sort }
-            if ($PageNumber)            { $UriParameters['page[number]']             = $PageNumber }
-            if ($PageSize)              { $UriParameters['page[size]']               = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

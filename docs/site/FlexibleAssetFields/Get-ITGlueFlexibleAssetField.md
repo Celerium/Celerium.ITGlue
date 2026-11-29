@@ -1,219 +1,441 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: FlexibleAssetFields
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueFlexibleAssetField
 ---
 
 # Get-ITGlueFlexibleAssetField
 
 ## SYNOPSIS
-List or show all flexible assets fields
+
+List all flexible asset fields for a particular flexible asset type / Retrieve a flexible asset field
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueFlexibleAssetField -FlexibleAssetTypeID <Int64> [-FilterID <Int64>] [-Sort <String>]
- [-PageNumber <Int64>] [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### ByFlexibleAssetType (Default)
+
+```
+Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-FilterId <long>] [-Include <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeID <Int64>] -ID <Int64> [<CommonParameters>]
+### ByFlexibleAssetTypeById
+
 ```
+Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-Id] <long> [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueFlexibleAssetField [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueFlexibleAssetField cmdlet lists or shows all flexible asset fields
-for a particular flexible asset type
+
+Parameter set [ ByFlexibleAssetType ] - The Get-ITGlueFlexibleAssetField cmdlet invokes the GET method of the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields endpoint (List all flexible asset fields for a particular flexible asset type)
+
+Returns a list of fields for the specified flexible asset type.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "401",
+      "type": "flexible-asset-fields",
+      "attributes": {
+          "flexible-asset-type-id": 33,
+          "order": 1,
+          "name": "Domains",
+          "kind": "Tag",
+          "hint": "Tag accepted domains for this email system",
+          "decimals": 0,
+          "default-value": "default text",
+          "tag-type": "Domains",
+          "required": true,
+          "use-for-title": false,
+          "expiration": false,
+          "show-in-list": true,
+          "name-key": "domains",
+          "created-at": "2017-10-22T00:03:48.000Z",
+          "updated-at": "2017-10-22T00:06:17.000Z"
+      },
+        "relationships": {
+          "flexible-asset-type": {
+            "data": {
+              "id": "33",
+              "type": "flexible-asset-types"
+            }
+          }
+        }
+      }
+    ]
+  }
+
+Parameter set [ ById ] - The Get-ITGlueFlexibleAssetField cmdlet invokes the GET method of the /flexible_asset_fields/{id} endpoint (Retrieve a flexible asset field)
+
+Returns the details of an existing field.
+
+Example return value:
+
+{
+  "data": {
+    "id": "401",
+    "type": "flexible-asset-fields",
+    "attributes": {
+      "flexible-asset-type-id": 33,
+      "order": 1,
+      "name": "Domains",
+      "kind": "Tag",
+      "hint": "Tag accepted domains for this email system",
+      "decimals": 0,
+      "default-value": "default text",
+      "tag-type": "Domains",
+      "required": true,
+      "use-for-title": false,
+      "expiration": false,
+      "show-in-list": true,
+      "name-key": "domains",
+      "created-at": "2017-10-22T00:03:48.000Z",
+      "updated-at": "2017-10-22T00:06:17.000Z"
+    },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    }
+  }
+
+Parameter set [ ByFlexibleAssetTypeById ] - The Get-ITGlueFlexibleAssetField cmdlet invokes the GET method of the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id} endpoint (Retrieve a flexible asset field)
+
+Returns the details of an existing field.
+
+Example return value:
+
+{
+  "data": {
+    "id": "401",
+    "type": "flexible-asset-fields",
+    "attributes": {
+      "flexible-asset-type-id": 33,
+      "order": 1,
+      "name": "Domains",
+      "kind": "Tag",
+      "hint": "Tag accepted domains for this email system",
+      "decimals": 0,
+      "default-value": "default text",
+      "tag-type": "Domains",
+      "required": true,
+      "use-for-title": false,
+      "expiration": false,
+      "show-in-list": true,
+      "name-key": "domains",
+      "created-at": "2017-10-22T00:03:48.000Z",
+      "updated-at": "2017-10-22T00:06:17.000Z"
+    },
+      "relationships": {
+        "flexible-asset-type": {
+          "data": {
+            "id": "33",
+            "type": "flexible-asset-types"
+          }
+        }
+      }
+    }
+  }
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-ITGlueFlexibleAssetField -FlexibleAssetTypeID 12345
+Get-ITGlueFlexibleAssetField -FlexibleAssetTypeId 12345
 ```
 
-Returns all the fields in a flexible asset with the defined id
+Returns the result of the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-ITGlueFlexibleAssetField -ID 8765309
+Get-ITGlueFlexibleAssetField -FlexibleAssetTypeId 12345 -PageNumber 2 -PageSize 10
 ```
 
-Returns single field in a flexible asset with the defined id
+Returns the second page of 10 items from the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-ITGlueFlexibleAssetField -FlexibleAssetTypeID 12345 -PageNumber 2 -PageSize 10
+Get-ITGlueFlexibleAssetField -FlexibleAssetTypeId 12345 -AllResults
 ```
 
-Returns the first 10 results from the second page for flexible asset fields
-from the defined id
+Returns every item from the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueFlexibleAssetField -Id 12345
+```
+
+Returns the result of the /flexible_asset_fields/{id} endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueFlexibleAssetField -FlexibleAssetTypeId 12345 -Id 12345
+```
+
+Returns the result of the /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id} endpoint
 
 ## PARAMETERS
 
-### -FlexibleAssetTypeID
-A valid Flexible asset Id in your Account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
+### -FilterId
 
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by a flexible asset field id
+### -FlexibleAssetTypeId
+
+Only required for nested relationships route
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+- flexible_asset_type_id
+ParameterSets:
+- Name: ByFlexibleAssetTypeById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByFlexibleAssetType
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -Id
 
-Allowed values:
-'created_at', 'updated_at',
-'-created_at', '-updated_at'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ID
-A valid Flexible asset type Id in your Account
-
-```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetTypeById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values:
-remote_asset_field
+Notes: Comma separated values
+
+Allowed values: 'remote_asset_field'
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -PageNumber
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Defines the page number to return
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByFlexibleAssetType
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields
+Endpoint : GET /flexible_asset_fields/{id}
+Endpoint : GET /flexible_asset_types/{flexible_asset_type_id}/relationships/flexible_asset_fields/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.html](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.html)
-
-[https://api.itglue.com/developer/#flexible-asset-fields](https://api.itglue.com/developer/#flexible-asset-fields)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/FlexibleAssetFields/Get-ITGlueFlexibleAssetField.html)

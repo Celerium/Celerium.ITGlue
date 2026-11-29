@@ -1,238 +1,465 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Users
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueUser
 ---
 
 # Get-ITGlueUser
 
 ## SYNOPSIS
-List or show all users
+
+List all users / Retrieve a user
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueUser [-FilterID <Int64>] [-FilterName <String>] [-FilterEmail <String>] [-FilterRoleName <String>]
- [-FilterSalesForceID <Int64>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-AllResults]
- [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueUser [-FilterEmail <string>] [-FilterId <long>] [-FilterName <string>]
+ [-FilterRoleName <string>] [-FilterSalesforceId <long>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueUser -ID <Int64> [<CommonParameters>]
+### ById
+
 ```
+Get-ITGlueUser [-Id] <long> [-CheckAuthorization <string>] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueUser cmdlet returns a list of the users
-or the details of a single user in your account
+
+Parameter set [ List ] - The Get-ITGlueUser cmdlet invokes the GET method of the /users endpoint (List all users)
+
+Returns a list of the users in your account.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "35",
+      "type": "users",
+      "attributes": {
+        "first-name": "Carl",
+        "last-name": "Beck",
+        "role-name": "Editor",
+        "email": "carl.beck@krakentechs.com",
+        "avatar": "",
+        "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+        "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-ip": 127.0.0.1,
+        "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "last-sign-in-ip": 127.0.0.1,
+        "reputation": 6543,
+        "my-glue": false,
+        "my-glue-account-id": null
+      }
+    },
+    {
+      "id": "36",
+      "type": "users",
+      "attributes": {
+        "first-name": "Larry",
+        "last-name": null,
+        "role-name": "Creator",
+        "email": "larry.watson@krakentechs.com",
+        "avatar": "",
+        "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+        "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-ip": 127.0.0.1,
+        "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "last-sign-in-ip": 127.0.0.1,
+        "reputation": 4927,
+        "my-glue": false,
+        "my-glue-account-id": null
+      }
+    },
+    {
+      "id": "37",
+      "type": "users",
+      "attributes": {
+        "first-name": "Jackie",
+        "last-name": "Tilds",
+        "role-name": "Lite",
+        "email": "jackie@happyfrog.itglue.com",
+        "avatar": "",
+        "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+        "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "current-sign-in-ip": 127.0.0.1,
+        "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+        "last-sign-in-ip": 127.0.0.1,
+        "reputation": 4749,
+        "my-glue": true,
+        "my-glue-account-id": 2
+      }
+  }
+]
+
+}
+
+Parameter set [ ById ] - The Get-ITGlueUser cmdlet invokes the GET method of the /users/{id} endpoint (Retrieve a user)
+
+Returns information about one user.
+When the 'check_authorization' parameter is provided, the response includes a 'resource-authorizations' attribute containing authorization status for the requested resource types.
+Example return value:
+
+{
+  "data": {
+    "id": "35",
+    "type": "users",
+    "attributes": {
+      "first-name": "Carl",
+      "last-name": "Beck",
+      "role-name": "Editor",
+      "email": "carl.beck@krakentechs.com",
+      "avatar": "",
+      "invitation-sent-at": "2016-10-12T21:15:00.000Z",
+      "invitation-accepted-at": "2016-10-12T21:15:00.000Z",
+      "current-sign-in-at": "2016-10-12T21:15:00.000Z",
+      "current-sign-in-ip": 127.0.0.1,
+      "last-sign-in-at": "2016-10-12T21:15:00.000Z",
+      "last-sign-in-ip": 127.0.0.1,
+      "reputation": 6543,
+      "my-glue": true,
+      "my-glue-account-id": 2,
+      "resource-authorizations": {
+        "document": true,
+        "password": false
+      },
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueUser
 ```
 
-Returns the first 50 user results from your ITGlue account
+Returns the result of the /users endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueUser -ID 8765309
-```
 
-Returns the user with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueUser -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for users
-in your ITGlue account
+Returns the second page of 10 items from the /users endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueUser -AllResults
+```
+
+Returns every item from the /users endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueUser -Id 12345
+```
+
+Returns the result of the /users/{id} endpoint
 
 ## PARAMETERS
 
-### -FilterID
-Filter by user ID
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterName
-Filter by user name
+### -CheckAuthorization
+
+Comma-separated list of resource types to check authorization for
 
 ```yaml
-Type: String
-Parameter Sets: Index
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- check_authorization
+ParameterSets:
+- Name: ById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterEmail
-Filter by user email address
+
+Filter by email
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterName
+
+exact match only
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterRoleName
-Filter by a users role
 
-Allowed values:
-    'Administrator', 'Manager', 'Editor', 'Creator', 'Lite', 'Read-only'
+Filter by role name
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterSalesForceID
-Filter by Salesforce ID
+### -FilterSalesforceId
+
+Filter by salesforce id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -Id
 
-Allowed values:
-'name', 'email', 'reputation', 'id', 'created_at', 'updated-at',
-'-name', '-email', '-reputation', '-id', '-created_at', '-updated-at'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-Get a user by id
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Sort
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'email', 'reputation', 'id', 'created_at', 'updated_at'
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /users
+Endpoint : GET /users/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html](https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html)
-
-[https://api.itglue.com/developer/#accounts-users](https://api.itglue.com/developer/#accounts-users)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Users/Get-ITGlueUser.html)

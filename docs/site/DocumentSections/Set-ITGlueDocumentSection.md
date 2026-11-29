@@ -1,147 +1,283 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: DocumentSections
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Set-ITGlueDocumentSection.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Set-ITGlueDocumentSection.html
 parent: PATCH
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Set-ITGlueDocumentSection
 ---
 
 # Set-ITGlueDocumentSection
 
 ## SYNOPSIS
-Updates an existing section
+
+Update a section
 
 ## SYNTAX
 
-```powershell
-Set-ITGlueDocumentSection -DocumentId <Int64> -Id <Int64> -Data <Object> [-WhatIf] [-Confirm]
- [<CommonParameters>]
+### __AllParameterSets
+
+```
+Set-ITGlueDocumentSection [-DocumentId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf]
+ [-Confirm]
 ```
 
-## DESCRIPTION
-The Set-ITGlueDocumentSection cmdlet updates an existing section
+## ALIASES
 
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+The Set-ITGlueDocumentSection cmdlet invokes the PATCH method of the /documents/{document_id}/relationships/sections/{id} endpoint (Update a section)
+
+Updates an existing section.
 Only attributes specific to the section's resource_type can be updated.
-The resource_type itself cannot be changed
+The resource_type itself cannot be changed.
 
 A PATCH request does not require all attributes - only those you want to update.
-Any attributes you don't specify will remain unchanged
+Any attributes you don't specify will remain unchanged.
 
 IMPORTANT: The "rendered-content" attribute is READ-ONLY and automatically generated.
 Do not attempt to include it in your update requests - it will be ignored.
-When updating content,
-use only the "content" attribute with your HTML, and the "rendered-content" will be automatically
-regenerated with processed inline image URLs
+When updating content, use only the "content" attribute with your HTML, and the "rendered-content" will be automatically regenerated with processed inline image URLs.
 
-The resource_type attribute determines which type of section is created and
-which additional attributes are required
+The request body must contain a JSON object, for example:
+
+Update Text section content:
+
+{
+  "data": {
+    "type": "document-sections",
+    "attributes": {
+      "content": "
+Updated text content.
+"
+    }
+  }
+}
+
+Update Heading level and content:
+
+{
+  "data": {
+    "type": "document-sections",
+    "attributes": {
+      "content": "Updated Heading",
+      "level": 2
+    }
+  }
+}
+
+Update Step attributes:
+
+{
+  "data": {
+    "type": "document-sections",
+    "attributes": {
+      "content": "
+Updated step instructions.
+",
+      "duration": 5,
+      "reset-count": true
+    }
+  }
+}
+
+Update section sort order:
+
+{
+  "data": {
+    "type": "document-sections",
+    "attributes": {
+      "sort": 5
+    }
+  }
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Set-ITGlueDocumentSection -DocumentId 8675309 -Id 12345 -Data $JsonBody
+Set-ITGlueDocumentSection -DocumentId 12345 -Id 12345 -Data @{} -WhatIf
 ```
 
-Creates a new section in the defined document with the structured
-JSON object
+Shows the PATCH request to the /documents/{document_id}/relationships/sections/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -DocumentId
-The document id
-
-```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -Id
-The id of the section
-
-```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -Data
-JSON body depending on bulk changes or not
-
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
-
-```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
 ### -Confirm
+
 Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - document-sections
+- attributes (object):
+  - content (string) - HTML content for Text and Step sections
+  - duration (integer) - Duration in minutes for Step sections
+  - id (integer) - Required identifier for updates
+  - level (integer) - Heading level (1-6)
+  - reset_count (boolean) - Whether to reset count for Step sections
+  - resource_type (string) - Type of section resource (Document::Text, Document::Heading, Document::Gallery, Document::Step)
+  - sort (integer) - Sort order of the section
+
+```yaml
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -DocumentId
+
+Required for nested relationships route
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases:
+- document_id
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WhatIf
+
+Runs the command in a mode that only reports what would happen without performing the actions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : PATCH /documents/{document_id}/relationships/sections/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Set-ITGlueDocumentSection.html](https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Set-ITGlueDocumentSection.html)
-
-[https://api.itglue.com/developer/#documentsections](https://api.itglue.com/developer/#documentsections)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/DocumentSections/Set-ITGlueDocumentSection.html)

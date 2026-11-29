@@ -5,7 +5,9 @@ function Get-ITGlueAPIKey {
 
     .DESCRIPTION
         The Get-ITGlueAPIKey cmdlet gets the ITGlue API key from
-        the global variable and returns it as a SecureString
+        the global variable and returns it
+
+        By default the API key is returned as a SecureString
 
     .PARAMETER AsPlainText
         Decrypt and return the API key in plain text
@@ -13,13 +15,12 @@ function Get-ITGlueAPIKey {
     .EXAMPLE
         Get-ITGlueAPIKey
 
-        Gets the Api key and returns it as a SecureString
+        Gets the API key and returns it as a SecureString
 
     .EXAMPLE
         Get-ITGlueAPIKey -AsPlainText
 
-        Gets and decrypts the API key from the global variable and
-        returns the API key as plain text
+        Gets the API key and returns it as plain text
 
     .NOTES
         N/A
@@ -43,26 +44,21 @@ function Get-ITGlueAPIKey {
             if ($ITGlueModuleApiKey) {
 
                 if ($AsPlainText) {
-                    $ApiKey = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($ITGlueModuleApiKey)
-
-                    ( [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($ApiKey) ).ToString()
-
+                    $BSTR = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($ITGlueModuleApiKey)
+                    [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($BSTR)
                 }
                 else { $ITGlueModuleApiKey }
 
             }
-            else { Write-Warning "The ITGlue API [ secret ] key is not set. Run Add-ITGlueAPIKey to set the API key." }
+            else { Write-Warning "The ITGlue API key is not set. Run Add-ITGlueAPIKey to set the API key" }
 
         }
         catch {
             Write-Error $_
         }
         finally {
-            if ($ApiKey) {
-                [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ApiKey)
-            }
+            if ($BSTR) { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR) }
         }
-
 
     }
 

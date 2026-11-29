@@ -1,73 +1,98 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Internal/Get-ITGlueAPIKey.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Internal/Get-ITGlueAPIKey.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueAPIKey
 ---
 
 # Get-ITGlueAPIKey
 
 ## SYNOPSIS
+
 Gets the ITGlue API key
 
 ## SYNTAX
 
-```powershell
-Get-ITGlueAPIKey [-AsPlainText] [<CommonParameters>]
+### Index (Default)
+
+```
+Get-ITGlueAPIKey [-AsPlainText]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
+
 The Get-ITGlueAPIKey cmdlet gets the ITGlue API key from
-the global variable and returns it as a SecureString
+the global variable and returns it
+
+By default the API key is returned as a SecureString
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueAPIKey
 ```
 
-Gets the Api key and returns it as a SecureString
+Gets the API key and returns it as a SecureString
 
 ### EXAMPLE 2
+
 ```powershell
 Get-ITGlueAPIKey -AsPlainText
 ```
 
-Gets and decrypts the API key from the global variable and
-returns the API key as plain text
+Gets the API key and returns it as plain text
 
 ## PARAMETERS
 
 ### -AsPlainText
+
 Decrypt and return the API key in plain text
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
+
 N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Internal/Get-ITGlueAPIKey.html](https://celerium.github.io/Celerium.ITGlue/site/Internal/Get-ITGlueAPIKey.html)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Internal/Get-ITGlueAPIKey.html)

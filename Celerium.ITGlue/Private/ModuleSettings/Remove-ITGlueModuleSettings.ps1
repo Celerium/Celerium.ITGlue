@@ -48,6 +48,7 @@ function Remove-ITGlueModuleSettings {
     [CmdletBinding(DefaultParameterSetName = 'Destroy',SupportsShouldProcess, ConfirmImpact = 'None')]
     Param (
         [Parameter()]
+        [Alias('ITGlueConfPath')]
         [string]$ITGlueConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.ITGlue"}else{".Celerium.ITGlue"}) ),
 
         [Parameter()]
@@ -63,8 +64,8 @@ function Remove-ITGlueModuleSettings {
             Remove-Item -Path $ITGlueConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
 
             If ($AndVariables) {
-                Remove-ITGlueApiKey
-                Remove-ITGlueBaseUri
+                Remove-ITGlueAPIKey
+                Remove-ITGlueBaseURI
             }
 
             if ($WhatIfPreference -eq $false) {

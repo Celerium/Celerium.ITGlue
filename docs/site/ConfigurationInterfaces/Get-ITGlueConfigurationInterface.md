@@ -1,209 +1,407 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: ConfigurationInterfaces
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueConfigurationInterface
 ---
 
 # Get-ITGlueConfigurationInterface
 
 ## SYNOPSIS
-Retrieve a configuration(s) interface(s)
+
+List all configuration interfaces for a particular configuration / Retrieve a configuration interface
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueConfigurationInterface [-ConfigurationID <Int64>] [-FilterID <Int64>] [-FilterIPAddress <String>]
- [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-AllResults] [<CommonParameters>]
+### ByConfiguration (Default)
+
+```
+Get-ITGlueConfigurationInterface [-ConfigurationId] <long> [-FilterId <long>]
+ [-FilterIpAddress <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults]
+ [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueConfigurationInterface [-ConfigurationID <Int64>] -ID <Int64> [<CommonParameters>]
+### ByConfigurationById
+
 ```
+Get-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueConfigurationInterface [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueConfigurationInterface cmdlet retrieves a
-configuration(s) interface(s)
+
+Parameter set [ ByConfiguration ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint (List all configuration interfaces for a particular configuration)
+
+Returns the configuration interfaces for a specified configuration.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "type": "configuration-interfaces",
+      "attributes": {
+        "primary": true,
+        "name": "Ethernet Card",
+        "ip-address": "10.10.1.111",
+        "mac-address":"C4:7A:92:14:3D:78",
+        "notes": null,
+        "id": 63,
+        "created-at": "2017-05-14T18:15:28.000Z",
+        "updated-at": "2017-05-29T20:55:16.000Z"
+      }
+    },
+    {
+      "type": "configuration-interfaces",
+      "attributes": {
+        "primary": false,
+        "name": "WLAN Card",
+        "ip-address": "10.0.1.23",
+        "mac-address":"D4:6A:91:13:2D:77",
+        "notes": "Fujitsu 802.11b Wireless LAN Adapter(A)",
+        "id": 64,
+        "created-at": "2017-05-14T18:15:28.000Z",
+        "updated-at": "2017-05-29T20:55:16.000Z"
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configuration_interfaces/{id} endpoint (Retrieve a configuration interface)
+
+Returns the details of an existing configuration interface.
+
+Example return value:
+
+{
+  "data": {
+    "type": "configuration-interfaces",
+    "attributes": {
+      "primary": true,
+      "name": null,
+      "ip-address": "10.10.2.231",
+      "mac-address":"D4:6A:91:13:2D:77",
+      "notes": null,
+      "id": 68,
+      "created-at": "2017-05-14T18:15:28.000Z",
+      "updated-at": "2017-05-29T20:55:16.000Z"
+    }
+  }
+}
+
+Parameter set [ ByConfigurationById ] - The Get-ITGlueConfigurationInterface cmdlet invokes the GET method of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint (Retrieve a configuration interface)
+
+Returns the details of an existing configuration interface.
+
+Example return value:
+
+{
+  "data": {
+    "type": "configuration-interfaces",
+    "attributes": {
+      "primary": true,
+      "name": null,
+      "ip-address": "10.10.2.231",
+      "mac-address":"D4:6A:91:13:2D:77",
+      "notes": null,
+      "id": 68,
+      "created-at": "2017-05-14T18:15:28.000Z",
+      "updated-at": "2017-05-29T20:55:16.000Z"
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-ITGlueConfigurationInterface -ConfigurationID 8765309
+Get-ITGlueConfigurationInterface -ConfigurationId 12345
 ```
 
-Gets an index of all the defined configurations interfaces
+Returns the result of the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-ITGlueConfigurationInterface -ConfigurationID 8765309 -ID 8765309
+Get-ITGlueConfigurationInterface -ConfigurationId 12345 -PageNumber 2 -PageSize 10
 ```
 
-Gets an a defined interface from a defined configuration
+Returns the second page of 10 items from the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-ITGlueConfigurationInterface -ConfigurationID 8765309 -ID 8765309
+Get-ITGlueConfigurationInterface -ConfigurationId 12345 -AllResults
 ```
 
-Gets a defined interface from a defined configuration
+Returns every item from the /configurations/{configuration_id}/relationships/configuration_interfaces endpoint by requesting every page of the results
 
 ### EXAMPLE 4
+
 ```powershell
-Get-ITGlueConfigurationInterface -ID 8765309
+Get-ITGlueConfigurationInterface -Id 12345
 ```
 
-Gets a defined interface
+Returns the result of the /configuration_interfaces/{id} endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueConfigurationInterface -ConfigurationId 12345 -Id 12345
+```
+
+Returns the result of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint
 
 ## PARAMETERS
 
-### -ConfigurationID
-A valid configuration ID in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-A valid configuration interface ID in your account
+### -ConfigurationId
+
+Only required for nested relationships route.
+
+Notes: Must be a valid configuration ID in your account.
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+- configuration_id
+ParameterSets:
+- Name: ByConfigurationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByConfiguration
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Configuration id to filter by
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterIPAddress
-IP address to filter by
+### -FilterIpAddress
+
+Filter by ip address
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -Id
 
-Allowed values:
-'created_at', 'updated_at', '-created_at', '-updated_at'
+Defines the ID of the item
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfigurationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfiguration
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /configurations/{configuration_id}/relationships/configuration_interfaces
+Endpoint : GET /configuration_interfaces/{id}
+Endpoint : GET /configurations/{configuration_id}/relationships/configuration_interfaces/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html](https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html)
-
-[https://api.itglue.com/developer/#configuration-interfaces](https://api.itglue.com/developer/#configuration-interfaces)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Get-ITGlueConfigurationInterface.html)

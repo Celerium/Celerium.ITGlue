@@ -1,74 +1,91 @@
 function Set-ITGlueRelatedItem {
 <#
     .SYNOPSIS
-        Updates a related item for a particular resource
+        Update an related item for a particular resource
 
     .DESCRIPTION
-        The Set-ITGlueRelatedItem cmdlet updates a related item for
-        a particular resource
+        The Set-ITGlueRelatedItem cmdlet invokes the PATCH method of the /{resource_type}/{resource_id}/relationships/related_items/{id} endpoint (Update an related item for a particular resource)
 
-        Only the related item notes that are displayed on the
-        asset view screen can be changed
+        Updates the details of an existing related item. Only the related item notes that are displayed on the asset view screen can be changed.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "related_items",
+            "attributes": {
+              "notes": "new notes"
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER ResourceType
         The resource type of the parent resource
 
         Allowed values:
-        'checklists', 'checklist_templates', 'configurations', 'contacts',
-        'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates',
-        'flexible_assets', 'tickets'
+        'checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets'
 
-    .PARAMETER ResourceID
-        The resource id of the parent resource
+    .PARAMETER ResourceId
+        The resource id of the parent resource.
 
-    .PARAMETER ID
-        The id of the related item
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - related_items
+        - attributes (object):
+          - notes (string)
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueRelatedItem -ResourceType passwords -ResourceID 8675309 -ID 8765309 -Data $JsonBody
+        Set-ITGlueRelatedItem -ResourceType 'checklists' -ResourceId 12345 -Id 12345 -Data @{} -WhatIf
 
-        Updates the defined related item on the defined resource with the structured
-        JSON object
+        Shows the PATCH request to the /{resource_type}/{resource_id}/relationships/related_items/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /{resource_type}/{resource_id}/relationships/related_items/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/RelatedItems/Set-ITGlueRelatedItem.html
-
-    .LINK
-        https://api.itglue.com/developer/#related-items
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Update', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(Mandatory = $true)]
-        [ValidateSet(   'checklists', 'checklist_templates', 'configurations', 'contacts',
-                        'documents', 'domains','folders', 'locations', 'passwords', 'ssl_certificates',
-                        'flexible_assets', 'tickets')]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('checklists', 'checklist_templates', 'configurations', 'contacts', 'documents', 'domains', 'folders', 'locations', 'passwords', 'ssl_certificates', 'flexible_assets', 'tickets')]
         [string]$ResourceType,
 
-        [Parameter(Mandatory = $true)]
-        [int64]$ResourceID,
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
+        [Alias('resource_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ResourceId,
+
+        [Parameter(Mandatory = $true, Position = 2, ValueFromPipeline = $true)]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
         [Parameter(Mandatory = $true)]
-        [int64]$ID,
+        [object]$Data,
 
-        [Parameter(Mandatory = $true)]
-        $Data
-
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -76,15 +93,29 @@ function Set-ITGlueRelatedItem {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/$ResourceType/$ResourceID/relationships/related_items/$ID"
+        $HasData = $false
+        $RequestData = @{}
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $ResourceUri = "/$([System.Uri]::EscapeDataString($ResourceType))/$([System.Uri]::EscapeDataString($ResourceId))/relationships/related_items/$([System.Uri]::EscapeDataString($Id))"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ResourceType', 'ResourceId', 'Id', 'Data'
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -Data $Data
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }
 
     end {}
+
 }

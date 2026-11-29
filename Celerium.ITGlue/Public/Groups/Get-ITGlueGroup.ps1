@@ -1,106 +1,168 @@
 function Get-ITGlueGroup {
 <#
     .SYNOPSIS
-        List or show all groups
+        List all groups in your account / Retrieve a group
 
     .DESCRIPTION
-        The Get-ITGlueGroup cmdlet returns a list of groups or the
-        details of a single group in your account
+        Parameter set [ List ] - The Get-ITGlueGroup cmdlet invokes the GET method of the /groups endpoint (List all groups in your account)
+
+        Returns a list of groups in your account.
+
+        Example return value:
+
+        {
+          "data": [
+            {
+              "id": "42",
+              "type": "groups",
+              "attributes": {
+                "name": "Tech",
+                "description": null,
+                "my-glue": false,
+                "my-glue-account-id": null,
+                "hide-from-my-glue": false,
+                "auto-add-new-organizations": false,
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            },
+            {
+              "id": "43",
+              "type": "groups",
+              "attributes": {
+                "name": "Senior Tech",
+                "description": null,
+                "my-glue": false,
+                "my-glue-account-id": null,
+                "hide-from-my-glue": false,
+                "auto-add-new-organizations": false,
+                "created-at": "2016-09-14T17:02:44.000Z",
+                "updated-at": "2016-09-14T17:02:44.000Z"
+              }
+            }
+          ]
+        }
+
+        Parameter set [ ById ] - The Get-ITGlueGroup cmdlet invokes the GET method of the /groups/{id} endpoint (Retrieve a group)
+
+        Returns the details of an existing group.
+
+        Example return value:
+
+        {
+          "data": {
+            "id": "42",
+            "type": "groups",
+            "attributes": {
+              "name": "Tech",
+              "description": null,
+              "my-glue": false,
+              "my-glue-account-id": null,
+              "hide-from-my-glue": false,
+              "auto-add-new-organizations": false,
+              "created-at": "2016-09-14T17:02:44.000Z",
+              "updated-at": "2016-09-14T17:02:44.000Z"
+            }
+          }
+        }
 
     .PARAMETER FilterName
-        Filter by a group name
-
-    .PARAMETER Sort
-        Sort results by a defined value
-
-        Allowed values:
-        'name', 'created_at', 'updated_at',
-        '-name', '-created_at', '-updated_at'
-
-    .PARAMETER PageNumber
-        Return results starting from the defined number
-
-    .PARAMETER PageSize
-        Number of results to return per page
-
-        The maximum number of page results that can be
-        requested is 1000
-
-    .PARAMETER ID
-        Get a group by id
+        Filter by name
 
     .PARAMETER Include
-        Include other items with groups
+        Notes: Comma separated values
 
-        Allowed values:
-        'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
+        Allowed values: 'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
+
+    .PARAMETER PageNumber
+        Defines the page number to return
+
+    .PARAMETER PageSize
+        Defines the number of items to return with each page
+
+        The maximum page size is 1000
+
+    .PARAMETER Sort
+        Notes: To Invert order use -, eg: -name Comma separated values
+
+        Allowed values: 'name', 'created_at', 'updated_at'
+
+    .PARAMETER Id
+        Defines the ID of the item
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PageSize to limit the number of
-        sequential requests to the API
+        When PageSize is not defined 1000 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
         Get-ITGlueGroup
 
-        Returns the first 50 group results from your ITGlue account
-
-    .EXAMPLE
-        Get-ITGlueGroup -ID 8765309
-
-        Returns the group with the defined id
+        Returns the result of the /groups endpoint
 
     .EXAMPLE
         Get-ITGlueGroup -PageNumber 2 -PageSize 10
 
-        Returns the first 10 results from the second page for groups
-        in your ITGlue account
+        Returns the second page of 10 items from the /groups endpoint
+
+    .EXAMPLE
+        Get-ITGlueGroup -AllResults
+
+        Returns every item from the /groups endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-ITGlueGroup -Id 12345
+
+        Returns the result of the /groups/{id} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /groups
+        Endpoint : GET /groups/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Groups/Get-ITGlueGroup.html
-
-    .LINK
-        https://api.itglue.com/developer/#groups
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterName,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateSet(   'name', 'created_at', 'updated_at',
-                        '-name', '-created_at', '-updated_at')]
-        [string]$Sort,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [int64]$PageNumber,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [ValidateRange(1,1000)]
-        [int]$PageSize,
-
-        [Parameter(ParameterSetName = 'Show', ValueFromPipeline = $true , Mandatory = $true)]
-        [int64]$ID,
-
-        [Parameter(ParameterSetName = 'Index')]
-        [Parameter(ParameterSetName = 'Show')]
-        [ValidateSet('users', 'organizations', 'resource_type_restrictions', 'my_glue_account')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [ArgumentCompleter({ @('users', 'organizations', 'resource_type_restrictions', 'my_glue_account') | Where-Object { $_ -like "$($args[2])*" } })]
         [string]$Include,
 
-        [Parameter(ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PageNumber,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, 1000)]
+        [int64]$PageSize,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -109,30 +171,28 @@ function Get-ITGlueGroup {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index' { $ResourceUri = "/groups" }
-            'Show'  { $ResourceUri = "/groups/$ID" }
+            'ById' {
+                $ResourceUri = "/groups/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id'
+            }
+            default {
+                $ResourceUri = "/groups"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'FilterName' = 'filter[name]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($FilterName)    { $UriParameters['filter[name]'] = $FilterName }
-            if ($Sort)          { $UriParameters['sort']         = $Sort }
-            if ($PageNumber)    { $UriParameters['page[number]'] = $PageNumber }
-            if ($PageSize)      { $UriParameters['page[size]']   = $PageSize }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #Shared Parameters
-        if ($Include) { $UriParameters['include'] = $Include }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        return Invoke-ITGlueRequest -Method GET -ResourceURI $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-ITGlueRequest @InvokeParams
 
     }
 

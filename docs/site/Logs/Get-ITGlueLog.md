@@ -1,175 +1,250 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Logs
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Logs/Get-ITGlueLog.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Logs/Get-ITGlueLog.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueLog
 ---
 
 # Get-ITGlueLog
 
 ## SYNOPSIS
-Get all activity logs of the account for the most recent 30 days
+
+Get the activity logs for most recent 30 days
 
 ## SYNTAX
 
-```powershell
-Get-ITGlueLog [-FilterCreatedAt <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>]
- [-AllResults] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-ITGlueLog [[-FilterCreatedAt] <string>] [[-PageNumber] <long>] [[-PageSize] <long>]
+ [[-Sort] <string>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-ITGlueLog cmdlet gets all activity logs of the account for
-the most recent 30 days
 
-IMPORTANT - This endpoint can ONLY get logs from the past 30 days!
+The Get-ITGlueLog cmdlet invokes the GET method of the /logs endpoint (Get the activity logs for most recent 30 days)
 
-This endpoint is limited to 5 pages of results.
-If more results are desired,
-setting a larger page \[size\] will increase the number of results per page
+Get all activity logs of the account for most recent 30 days.
 
-To iterate over even more results, use filter \[created_at\] (with created_at Sort)
-to fetch a subset of results based on timestamp, then use the last timestamp
-in the last page the start date in the filter for the next request
+**IMPORTANT NOTE:** This endpoint is limited to **5** pages of results.
+If more results are desired, setting a larger page [size] will increase the number of results per page.
+To iterate over even more results, use filter [created_at] (with created_at sort) to fetch a subset of results based on timestamp, then use the last timestamp in the last page the start date in the filter for the next request.
+
+Example return value:
+
+{
+  "data":[
+    {
+      "id": "574989297464115201",
+      "type": "logs",
+      "attributes":{
+        "created-at": "2021-07-24T00:55:31.000Z",
+        "level": 2,
+        "account-id": 1,
+        "user-id": 1,
+        "organization-id": 1,
+        "action": "create",
+        "resource-type": "User",
+        "resource-name": "Super Admin",
+        "ip-address": "10.21.0.10",
+        "ip-city": "San Diego",
+        "ip-region": "CA",
+        "ip-country": "United States",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.164 Safari/537.36"
+      }
+    }
+  ]
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueLog
 ```
 
-Pulls the first 50 activity logs from the last 30 days with data
-being Sorted newest to oldest
+Returns the result of the /logs endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-ITGlueLog -sort -created_at
+Get-ITGlueLog -PageNumber 2 -PageSize 10
 ```
 
-Pulls the first 50 activity logs from the last 30 days with data
-being Sorted oldest to newest
+Returns the second page of 10 items from the /logs endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-ITGlueLog -PageNumber 2
+Get-ITGlueLog -AllResults
 ```
 
-Pulls the first 50 activity logs starting from page 2 from the last 30 days
-with data being Sorted newest to oldest
+Returns every item from the /logs endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -FilterCreatedAt
-Filter logs by a UTC start & end date
+### -AllResults
 
-Use \`*\` for unspecified start_date\` or \`end_date
+Returns all items from the endpoint by requesting every page of the results
 
-The specified string must be a date range and comma-separated as start_date, end_date
-
-Example:
-2024-09-23, 2024-09-27
-
-Date ranges longer than a week may be disallowed for performance reasons
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterCreatedAt
 
-Allowed values:
-'created_at','-created_at'
+The specified string must be a date range and comma-separated as 'start_date, end_date'.
+The dates are UTC.
+Use '*' for unspecified 'start_date' or 'end_date'.
+Date ranges longer than a week may be disallowed for performance reasons.
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
 
-This endpoint is limited to 5 pages of results
+Notes: Must be a value between 1 and 5 (inclusive).
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 2
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'created_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 3
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /logs
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Logs/Get-ITGlueLog.html](https://celerium.github.io/Celerium.ITGlue/site/Logs/Get-ITGlueLog.html)
-
-[https://api.itglue.com/developer/#logs](https://api.itglue.com/developer/#logs)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Logs/Get-ITGlueLog.html)

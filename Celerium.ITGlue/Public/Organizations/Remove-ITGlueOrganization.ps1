@@ -1,161 +1,168 @@
 function Remove-ITGlueOrganization {
 <#
     .SYNOPSIS
-        Deletes one or more organizations
+        Delete multiple organizations
 
     .DESCRIPTION
-        The Remove-ITGlueOrganization cmdlet marks organizations identified by the
-        specified organization IDs for deletion
+        The Remove-ITGlueOrganization cmdlet invokes the DELETE method of the /organizations endpoint (Delete multiple organizations)
 
-        Because it can be a long procedure to delete organizations,
-        removal from the system may not happen immediately
+        Marks organizations identified by the specified organization IDs for deletion. Because it can be a long procedure to delete organizations, removal from the system may not happen immediately.
 
-    .PARAMETER FilterID
-        Filter by an organization id
+        If everything is OK, the server will return a 200 status code and the objects that will be deleted. If an organization can't be deleted or doesn't exist, an error will be returned instead.
 
-    .PARAMETER FilterName
-        Filter by an organization name
+        Below is a sample request body with a JSON array to delete multiple objects:
 
-    .PARAMETER FilterOrganizationTypeID
-        Filter by an organization type id
+        {
+          "data": [
+            {
+              "type": "organizations",
+              "attributes": {
+                "id": 5
+              }
+            },
+            {
+              "type": "organizations",
+              "attributes": {
+                "id": 24
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterOrganizationStatusID
-        Filter by an organization status id
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
+
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
+
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - organizations
+        - attributes (object):
+          - id (integer)
 
     .PARAMETER FilterCreatedAt
-        Filter by when an organization created
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-    .PARAMETER FilterUpdatedAt
-        Filter by when an organization updated
+    .PARAMETER FilterExcludeId
+        Filter by exclude id
 
-    .PARAMETER FilterMyGlueAccountID
-        Filter by a MyGlue id
+    .PARAMETER FilterExcludeName
+        Filter by exclude name
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterExcludeOrganizationStatusId
+        Filter by exclude organization status id
+
+    .PARAMETER FilterExcludeOrganizationTypeId
+        Filter by exclude organization type id
+
+    .PARAMETER FilterGroupId
+        Filter by group id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMyGlueAccountId
+        Filter by my glue account id
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationStatusId
+        Filter by organization status id
+
+    .PARAMETER FilterOrganizationTypeId
+        Filter by organization type id
+
+    .PARAMETER FilterPrimary
+        Filter by primary
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterGroupID
-        Filter by a group id
+    .PARAMETER FilterUpdatedAt
+        The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
-    .PARAMETER FilterPrimary
-        Filter for primary organization
-
-        Allowed values:
-        'true', 'false'
-
-    .PARAMETER FilterExcludeID
-        Filter to excluded a certain organization id
-
-    .PARAMETER FilterExcludeName
-        Filter to excluded a certain organization name
-
-    .PARAMETER FilterExcludeOrganizationTypeID
-        Filter to excluded a certain organization type id
-
-    .PARAMETER FilterExcludeOrganizationStatusID
-        Filter to excluded a certain organization status id
-
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
-
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueOrganization -Data $JsonBody
+        Remove-ITGlueOrganization -Data @{} -WhatIf
 
-        Deletes all defined organization with the specified JSON body
+        Shows the DELETE request to the /organizations endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /organizations
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Organizations/Remove-ITGlueOrganization.html
-
-    .LINK
-        https://api.itglue.com/developer/#organizations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterID,
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true)]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [string]$FilterName,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterOrganizationTypeID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterOrganizationStatusID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
+        [Parameter(Mandatory = $false)]
         [string]$FilterCreatedAt,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [string]$FilterUpdatedAt,
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterExcludeId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterMyGlueAccountID,
-
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [string]$FilterPsaID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA', Mandatory = $true)]
-        [ValidateSet( 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
-        [string]$FilterPsaIntegrationType,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterGroupID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [ValidateSet( 'true', 'false')]
-        [string]$FilterPrimary,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterExcludeID,
-
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
+        [Parameter(Mandatory = $false)]
         [string]$FilterExcludeName,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterExcludeOrganizationTypeID,
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterExcludeOrganizationStatusId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [int64]$FilterExcludeOrganizationStatusID,
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterExcludeOrganizationTypeId,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterGroupId,
 
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterMyGlueAccountId,
+
+        [Parameter(Mandatory = $false)]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterOrganizationStatusId,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$FilterOrganizationTypeId,
+
+        [Parameter(Mandatory = $false)]
+        [string]$FilterPrimary,
+
+        [Parameter(Mandatory = $false)]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
+        [string]$FilterPsaIntegrationType,
+
+        [Parameter(Mandatory = $false)]
+        [string]$FilterUpdatedAt,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -163,40 +170,25 @@ function Remove-ITGlueOrganization {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = '/organizations'
+        $HasData = $false
+        $RequestData = @{}
 
-        $UriParameters = @{}
+        $ResourceUri = "/organizations"
+        $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterCreatedAt' = 'filter[created_at]'; 'FilterExcludeId' = 'filter[exclude][id]'; 'FilterExcludeName' = 'filter[exclude][name]'; 'FilterExcludeOrganizationStatusId' = 'filter[exclude][organization_status_id]'; 'FilterExcludeOrganizationTypeId' = 'filter[exclude][organization_type_id]'; 'FilterGroupId' = 'filter[group_id]'; 'FilterId' = 'filter[id]'; 'FilterMyGlueAccountId' = 'filter[my_glue_account_id]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationStatusId' = 'filter[organization_status_id]'; 'FilterOrganizationTypeId' = 'filter[organization_type_id]'; 'FilterPrimary' = 'filter[primary]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterUpdatedAt' = 'filter[updated_at]' }
+        if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
 
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Bulk_Destroy*') {
-            if ($FilterID)                           { $UriParameters['filter[id]']                               = $FilterID }
-            if ($FilterName)                         { $UriParameters['filter[name]']                             = $FilterName }
-            if ($FilterOrganizationTypeID)           { $UriParameters['filter[organization_type_id]']             = $FilterOrganizationTypeID }
-            if ($FilterOrganizationStatusID)         { $UriParameters['filter[organization_status_id]']           = $FilterOrganizationStatusID }
-            if ($FilterCreatedAt)                    { $UriParameters['filter[created_at]']                       = $FilterCreatedAt }
-            if ($FilterUpdatedAt)                    { $UriParameters['filter[updated_at]']                       = $FilterUpdatedAt }
-            if ($FilterMyGlueAccountID)              { $UriParameters['filter[my_glue_account_id]']               = $FilterMyGlueAccountID }
-            if ($FilterPsaIntegrationType)           { $UriParameters['filter[psa_integration_type]']             = $FilterPsaIntegrationType }
-            if ($FilterGroupID)                      { $UriParameters['filter[group_id]']                         = $FilterGroupID }
-            if ($FilterPrimary)                      { $UriParameters['filter[primary]']                          = $FilterPrimary }
-            if ($FilterExcludeID)                    { $UriParameters['filter[exclude][id]']                      = $FilterExcludeID }
-            if ($FilterExcludeName)                  { $UriParameters['filter[exclude][name]']                    = $FilterExcludeName }
-            if ($FilterExcludeOrganizationTypeID)    { $UriParameters['filter[exclude][organization_type_id]']    = $FilterExcludeOrganizationTypeID }
-            if ($FilterExcludeOrganizationStatusID)  { $UriParameters['filter[exclude][organization_status_id]']  = $FilterExcludeOrganizationStatusID }
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ParameterSetName -eq 'BulkDestroyPSA') {
-            if ($FilterPsaID) { $UriParameters['filter[psa_id]'] = $FilterPsaID }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

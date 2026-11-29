@@ -1,185 +1,225 @@
 function Remove-ITGlueConfiguration {
 <#
     .SYNOPSIS
-        Deletes one or more configurations
+        Delete multiple configurations / Delete multiple configurations for a particular organization
 
     .DESCRIPTION
-        The Remove-ITGlueConfiguration cmdlet deletes one or
-        more specified configurations
+        Parameter set [ BulkDestroy ] - The Remove-ITGlueConfiguration cmdlet invokes the DELETE method of the /configurations endpoint (Delete multiple configurations)
 
-    .PARAMETER ID
-        A valid configuration Id
+        Deletes one or more specified configurations. Returns the deleted configurations and a 200 status code if successful.
 
-    .PARAMETER ID
-        A valid configuration Id
+        Below is a sample request body with a JSON array to delete multiple objects:
 
-    .PARAMETER FilterID
-        Filter by configuration id
+        {
+          "data": [
+            {
+              "type": "configurations",
+              "attributes": {
+                  "id": 2
+              }
+            },
+            {
+              "type": "configurations",
+              "attributes": {
+                  "id": 4
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterName
-        Filter by configuration name
+        Parameter set [ ByOrganization ] - The Remove-ITGlueConfiguration cmdlet invokes the DELETE method of the /organizations/{organization_id}/relationships/configurations endpoint (Delete multiple configurations for a particular organization)
 
-    .PARAMETER FilterOrganizationID
-        Filter by organization name
+        Deletes one or more specified configurations. Returns the deleted configurations and a 200 status code if successful.
 
-    .PARAMETER FilterConfigurationTypeID
-        Filter by configuration type id
+        Below is a sample request body with a JSON array to delete multiple objects:
 
-    .PARAMETER FilterConfigurationStatusID
-        Filter by configuration status id
+        {
+          "data": [
+            {
+              "type": "configurations",
+              "attributes": {
+                  "id": 2
+              }
+            },
+            {
+              "type": "configurations",
+              "attributes": {
+                  "id": 4
+              }
+            }
+          ]
+        }
 
-    .PARAMETER FilterContactID
-        Filter by contact id
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
-    .PARAMETER FilterSerialNumber
-        Filter by a configurations serial number
+    .PARAMETER Data
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-    .PARAMETER FilterMacAddress
-        Filter by a configurations mac address
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - configurations
+        - attributes (object):
+          - id (integer)
+
+    .PARAMETER FilterArchived
+        Filter by archived
 
     .PARAMETER FilterAssetTag
-        Filter by a configurations asset tag
+        Filter by asset tag
 
-    .PARAMETER FilterPsaID
-        Filter by a PSA id
+    .PARAMETER FilterConfigurationStatusId
+        Filter by configuration status id
+
+    .PARAMETER FilterConfigurationTypeId
+        Filter by configuration type id
+
+    .PARAMETER FilterContactId
+        Filter by contact id
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER FilterMacAddress
+        Filter by mac address
+
+    .PARAMETER FilterName
+        Filter by name
+
+    .PARAMETER FilterOrganizationId
+        Filter by organization id
+
+    .PARAMETER FilterPsaId
+        Notes: This must be accompanied by the filter for psa_integration_type
 
     .PARAMETER FilterPsaIntegrationType
-        Filter by a PSA integration type
+        Filter by psa integration type
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
-    .PARAMETER FilterRmmID
-        Filter by a RMM id
+    .PARAMETER FilterRmmId
+        Notes: This must be accompanied by the filter for rmm_integration_type
 
     .PARAMETER FilterRmmIntegrationType
-        Filter by a RMM integration type
+        Filter by rmm integration type
 
         Allowed values:
-        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-        'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
+        'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
-    .PARAMETER FilterArchived
-        Filter for archived
+    .PARAMETER FilterSerialNumber
+        Filter by serial number
 
-        Allowed values: (case-sensitive)
-        'true', 'false', '0', '1'
+    .PARAMETER OrganizationId
+        Defines the ID of the organization
 
-    .PARAMETER Data
-        JSON body depending on bulk changes or not
+    .PARAMETER Id
+        The IDs of the configurations to delete
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        Sets the id attribute of the request body when -Data is not used
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Remove-ITGlueConfiguration -ID 8765309 -Data $JsonBody
+        Remove-ITGlueConfiguration -Data @{} -WhatIf
 
-        Deletes a defined configuration with the specified JSON body
+        Shows the DELETE request to the /configurations endpoint without sending it
+
+    .EXAMPLE
+        Remove-ITGlueConfiguration -OrganizationId 12345 -Data @{} -WhatIf
+
+        Shows the DELETE request to the /organizations/{organization_id}/relationships/configurations endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : DELETE /configurations
+        Endpoint : DELETE /organizations/{organization_id}/relationships/configurations
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Configurations/Remove-ITGlueConfiguration.html
-
-    .LINK
-        https://api.itglue.com/developer/#configurations
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess, ConfirmImpact = 'High')]
-    Param (
-        [Parameter(ParameterSetName = 'Destroy', Mandatory = $true)]
-        [int64]$ID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkDestroy', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganization')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [string]$FilterName,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [bool]$FilterArchived,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [int64]$FilterOrganizationID,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [int64]$FilterConfigurationTypeID,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [int64]$FilterConfigurationStatusID,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [int64]$FilterContactID,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [string]$FilterSerialNumber,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [string]$FilterMacAddress,
-
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [string]$FilterAssetTag,
 
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [string]$FilterPsaID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterConfigurationStatusId,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA', Mandatory = $true)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterConfigurationTypeId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterContactId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterMacAddress,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterName,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterOrganizationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterPsaId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateSet('manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex')]
         [string]$FilterPsaIntegrationType,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [string]$FilterRmmID,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterRmmId,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA', Mandatory = $true)]
-        [ValidateSet(   'addigy', 'aem', 'atera', 'auvik', 'managed-workplace',
-                        'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in',
-                        'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9',
-                        'pulseway-rmm', 'syncro', 'watchman-monitoring','office365','vsa-x'
-        )]
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [ValidateSet('addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x')]
         [string]$FilterRmmIntegrationType,
 
-        [Parameter(ParameterSetName = 'BulkDestroyRMM')]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA')]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA')]
-        [ValidateSet('true','false','0','1', IgnoreCase = $false)]
-        [string]$FilterArchived,
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [string]$FilterSerialNumber,
 
-        [Parameter(ParameterSetName = 'BulkDestroy', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyRMM', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyPSA', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkDestroyRMMPSA', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkDestroy')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64[]]$Id,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -187,55 +227,44 @@ function Remove-ITGlueConfiguration {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ([bool]$OrganizationID) {
-            $true   { $ResourceUri = "/configurations/$OrganizationID/relationships/configurations" }
-            $false  { $ResourceUri = "/configurations" }
-        }
+        $HasData = $false
+        $RequestData = @{}
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Bulk_Destroy*') {
-            if ($FilterID)                      { $UriParameters['filter[id]']                       = $FilterID }
-            if ($FilterName)                    { $UriParameters['filter[name]']                     = $FilterName }
-            if ($FilterOrganizationID)          { $UriParameters['filter[organization_id]']          = $FilterOrganizationID }
-            if ($FilterConfigurationTypeID)     { $UriParameters['filter[configuration_type_id]']    = $FilterConfigurationTypeID }
-            if ($FilterConfigurationStatusID)   { $UriParameters['filter[configuration_status_id]']  = $FilterConfigurationStatusID }
-            if ($FilterContactID)               { $UriParameters['filter[contact_id]']               = $FilterContactID }
-            if ($FilterSerialNumber)            { $UriParameters['filter[serial_number]']            = $FilterSerialNumber }
-            if ($FilterMacAddress)              { $UriParameters['filter[mac_address]']              = $FilterMacAddress }
-            if ($FilterAssetTag)                { $UriParameters['filter[asset_tag]']                = $FilterAssetTag }
-            if ($FilterPsaIntegrationType)      { $UriParameters['filter[psa_integration_type]']     = $FilterPsaIntegrationType }
-            if ($FilterRmmIntegrationType)      { $UriParameters['filter[rmm_integration_type]']     = $FilterRmmIntegrationType }
-            if ($FilterArchived)                { $UriParameters['filter[archived]']                 = $FilterArchived }
-        }
-
-        if ($PSCmdlet.ParameterSetName -like 'BulkDestroyRMM*') {
-            if ($FilterRmmID) {$UriParameters['filter[rmm_id]'] = $FilterRmmID}
-        }
-        if ($PSCmdlet.ParameterSetName -like '*PSA') {
-            if ($FilterPsaID) {$UriParameters['filter[psa_id]'] = $FilterPsaID}
-        }
-
-        if ($PSCmdlet.ParameterSetName -eq 'Destroy') {
-            $Data = @(
-                @{
-                    type = 'configurations'
-                    attributes = @{
-                        id = $ID
-                    }
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByOrganization' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/configurations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Data', 'Id' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterAssetTag' = 'filter[asset_tag]'; 'FilterConfigurationStatusId' = 'filter[configuration_status_id]'; 'FilterConfigurationTypeId' = 'filter[configuration_type_id]'; 'FilterContactId' = 'filter[contact_id]'; 'FilterId' = 'filter[id]'; 'FilterMacAddress' = 'filter[mac_address]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRmmId' = 'filter[rmm_id]'; 'FilterRmmIntegrationType' = 'filter[rmm_integration_type]'; 'FilterSerialNumber' = 'filter[serial_number]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+                elseif ($PSBoundParameters.ContainsKey('Id')) {
+                    $HasData = $true
+                    $RequestData = @(foreach ($Item in $Id) { @{ type = 'configurations'; attributes = @{ 'id' = $Item } } })
                 }
-            )
+                else { throw "[ $FunctionName ] - Define -Data or -Id" }
+            }
+            default {
+                $ResourceUri = "/configurations"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data', 'Id' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterAssetTag' = 'filter[asset_tag]'; 'FilterConfigurationStatusId' = 'filter[configuration_status_id]'; 'FilterConfigurationTypeId' = 'filter[configuration_type_id]'; 'FilterContactId' = 'filter[contact_id]'; 'FilterId' = 'filter[id]'; 'FilterMacAddress' = 'filter[mac_address]'; 'FilterName' = 'filter[name]'; 'FilterOrganizationId' = 'filter[organization_id]'; 'FilterPsaId' = 'filter[psa_id]'; 'FilterPsaIntegrationType' = 'filter[psa_integration_type]'; 'FilterRmmId' = 'filter[rmm_id]'; 'FilterRmmIntegrationType' = 'filter[rmm_integration_type]'; 'FilterSerialNumber' = 'filter[serial_number]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+                elseif ($PSBoundParameters.ContainsKey('Id')) {
+                    $HasData = $true
+                    $RequestData = @(foreach ($Item in $Id) { @{ type = 'configurations'; attributes = @{ 'id' = $Item } } })
+                }
+                else { throw "[ $FunctionName ] - Define -Data or -Id" }
+            }
         }
 
-        #EndRegion  [ Parameter Translation ]
+        $InvokeParams = @{
+            Method      = 'DELETE'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method DELETE -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (DELETE)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

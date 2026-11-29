@@ -1,201 +1,441 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Domains
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Domains/Get-ITGlueDomain.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Domains/Get-ITGlueDomain.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueDomain
 ---
 
 # Get-ITGlueDomain
 
 ## SYNOPSIS
-List or show all domains
+
+List all domains in your account / List all domains for a particular organization
 
 ## SYNTAX
 
-```powershell
-Get-ITGlueDomain [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterOrganizationID <Int64>] [-Sort <String>]
- [-PageNumber <Int64>] [-PageSize <Int32>] [-Include <String>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueDomain [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
+### ByOrganization
+
+```
+Get-ITGlueDomain [-OrganizationId] <long> [-FilterId <long>] [-FilterOrganizationId <long>]
+ [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-ITGlueDomain cmdlet list or show all domains in
-your account or from a specified organization
+
+Parameter set [ List ] - The Get-ITGlueDomain cmdlet invokes the GET method of the /domains endpoint (List all domains in your account)
+
+Returns a list of domains for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "domains",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://example.com/1/domains/1",
+        "name": "happyfrog.itglue.com",
+        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
+        "registrar-name": "MarkMonitor, Inc.",
+        "notes": null,
+        "expires-on": "2020-09-14T04:00:00.000Z",
+        "updated-at": "2017-03-04T00:28:09.000Z"
+      }
+    },
+    {
+      "id": "2",
+      "type": "domains",
+      "attributes": {
+        "organization-id": 3,
+        "organization-name": "Kraken Techs",
+        "resource-url": "https://example.com/2/domains/2",
+        "name": "krakentechs.com",
+        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
+        "registrar-name": "MarkMonitor Inc.",
+        "notes": null,
+        "expires-on": "2020-09-14T00:00:00.000Z",
+        "updated-at": "2017-07-26T22:05:01.000Z"
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganization ] - The Get-ITGlueDomain cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/domains endpoint (List all domains for a particular organization)
+
+Returns a list of domains for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "domains",
+      "attributes": {
+        "organization-id": 2,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://example.com/1/domains/1",
+        "name": "happyfrog.itglue.com",
+        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
+        "registrar-name": "MarkMonitor, Inc.",
+        "notes": null,
+        "expires-on": "2020-09-14T04:00:00.000Z",
+        "updated-at": "2017-03-04T00:28:09.000Z"
+      }
+    },
+    {
+      "id": "2",
+      "type": "domains",
+      "attributes": {
+        "organization-id": 3,
+        "organization-name": "Kraken Techs",
+        "resource-url": "https://example.com/2/domains/2",
+        "name": "krakentechs.com",
+        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
+        "registrar-name": "MarkMonitor Inc.",
+        "notes": null,
+        "expires-on": "2020-09-14T00:00:00.000Z",
+        "updated-at": "2017-07-26T22:05:01.000Z"
+      }
+    }
+  ]
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueDomain
 ```
 
-Returns the first 50 results from your ITGlue account
+Returns the result of the /domains endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueDomain -OrganizationID 12345
-```
 
-Returns the domains from the defined organization id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueDomain -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for domains
-in your ITGlue account
+Returns the second page of 10 items from the /domains endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueDomain -AllResults
+```
+
+Returns every item from the /domains endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueDomain -OrganizationId 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/domains endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueDomain -OrganizationId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/domains endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueDomain -OrganizationId 12345 -AllResults
+```
+
+Returns every item from the /organizations/{organization_id}/relationships/domains endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -OrganizationID
-A valid organization Id in your Account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-The domain id to filter for
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterOrganizationID
-The organization id to filter for
+### -FilterOrganizationId
+
+Filter by organization id
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Sort
-Sort results by a defined value
-
-Allowed values:
-'created_at', 'updated_at'
-'-created_at', '-updated_at'
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageNumber
-Return results starting from the defined number
-
-```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values:
-'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
+Notes: Comma separated values
+
+Allowed values: 'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -OrganizationId
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Only required for nested relationships route.
+
+Notes: Must be a valid organization ID in your account.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageNumber
+
+Defines the page number to return
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /domains
+Endpoint : GET /organizations/{organization_id}/relationships/domains
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Domains/Get-ITGlueDomain.html](https://celerium.github.io/Celerium.ITGlue/site/Domains/Get-ITGlueDomain.html)
-
-[https://api.itglue.com/developer/#domains](https://api.itglue.com/developer/#domains)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Domains/Get-ITGlueDomain.html)

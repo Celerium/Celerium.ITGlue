@@ -1,321 +1,708 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: Expirations
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGlueExpiration
 ---
 
 # Get-ITGlueExpiration
 
 ## SYNOPSIS
-List or show all expirations
+
+List all expirations in your account / List all expirations for a particular organization / Retrieve an expiration / Retrieve an expiration for a particular organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGlueExpiration [-OrganizationID <Int64>] [-FilterID <Int64>] [-FilterResourceID <Int64>]
- [-FilterResourceName <String>] [-FilterResourceTypeName <String>] [-FilterDescription <String>]
- [-FilterExpirationDate <String>] [-FilterOrganizationID <Int64>] [-FilterRange <String>]
- [-FilterRangeExpirationDate <String>] [-Sort <String>] [-PageNumber <Int64>] [-PageSize <Int32>] [-AllResults]
- [<CommonParameters>]
+### List (Default)
+
+```
+Get-ITGlueExpiration [-FilterDescription <string>] [-FilterExpirationDate <string>]
+ [-FilterId <long>] [-FilterOrganizationId <long>] [-FilterRangeExpirationDate <string>]
+ [-FilterResourceId <long>] [-FilterResourceName <string>] [-FilterResourceTypeName <string>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGlueExpiration [-OrganizationID <Int64>] -ID <Int64> [<CommonParameters>]
+### ByOrganizationById
+
 ```
+Get-ITGlueExpiration [-OrganizationId] <long> [-Id] <long> [-Raw]
+```
+
+### ByOrganization
+
+```
+Get-ITGlueExpiration [-OrganizationId] <long> [-FilterDescription <string>]
+ [-FilterExpirationDate <string>] [-FilterId <long>] [-FilterOrganizationId <long>]
+ [-FilterRangeExpirationDate <string>] [-FilterResourceId <long>] [-FilterResourceName <string>]
+ [-FilterResourceTypeName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
+ [-AllResults] [-Raw]
+```
+
+### ById
+
+```
+Get-ITGlueExpiration [-Id] <long> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGlueExpiration cmdlet returns a list of expirations
-for all organizations or for a specified organization
+
+Parameter set [ List ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /expirations endpoint (List all expirations in your account)
+
+Returns a list of expirations for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+      {
+          "id": "1",
+          "type": "expirations",
+          "attributes": {
+              "organization-id": 1,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://example.com/1/expirations/1",
+              "description": "Domain expiration",
+              "expiration-date": "2019-02-07T00:00:00.000Z",
+              "created-at": "2019-01-10T12:24:27.000Z",
+              "updated-at": "2019-01-10T12:24:27.000Z",
+              "resource-id": 1,
+              "resource-type": "Domain",
+              "resource-type-name": "Domain",
+              "resource-name": "example.com"
+          },
+          "relationships": {}
+      },
+      {
+          "id": "2",
+          "type": "expirations",
+          "attributes": {
+              "organization-id": 1,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://example.com/1/expirations/1",
+              "description": "Domain expiration",
+              "expiration-date": "2019-02-07T00:00:00.000Z",
+              "created-at": "2019-01-10T12:24:43.000Z",
+              "updated-at": "2019-01-10T12:24:43.000Z",
+              "resource-id": 2,
+              "resource-type": "Domain",
+              "resource-type-name": "Domain",
+              "resource-name": "example.com"
+          },
+          "relationships": {}
+      }
+  ]
+}
+
+Parameter set [ ByOrganization ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/expirations endpoint (List all expirations for a particular organization)
+
+Returns a list of expirations for all organizations or for a specified organization.
+
+Example return value:
+
+{
+  "data": [
+      {
+          "id": "1",
+          "type": "expirations",
+          "attributes": {
+              "organization-id": 1,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://example.com/1/expirations/1",
+              "description": "Domain expiration",
+              "expiration-date": "2019-02-07T00:00:00.000Z",
+              "created-at": "2019-01-10T12:24:27.000Z",
+              "updated-at": "2019-01-10T12:24:27.000Z",
+              "resource-id": 1,
+              "resource-type": "Domain",
+              "resource-type-name": "Domain",
+              "resource-name": "example.com"
+          },
+          "relationships": {}
+      },
+      {
+          "id": "2",
+          "type": "expirations",
+          "attributes": {
+              "organization-id": 1,
+              "organization-name": "Happy Frog",
+              "resource-url": "https://example.com/1/expirations/1",
+              "description": "Domain expiration",
+              "expiration-date": "2019-02-07T00:00:00.000Z",
+              "created-at": "2019-01-10T12:24:43.000Z",
+              "updated-at": "2019-01-10T12:24:43.000Z",
+              "resource-id": 2,
+              "resource-type": "Domain",
+              "resource-type-name": "Domain",
+              "resource-name": "example.com"
+          },
+          "relationships": {}
+      }
+  ]
+}
+
+Parameter set [ ById ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /expirations/{id} endpoint (Retrieve an expiration)
+
+Returns a single expiration with the given ID or a single expiration for a specified organization.
+
+Example return value:
+
+{
+  "data": {
+        "id": "1",
+        "type": "expirations",
+        "attributes": {
+            "organization-id": 1,
+            "organization-name": "Happy Frog",
+            "resource-url": "https://example.com/1/expirations/1",
+            "description": "Domain expiration",
+            "expiration-date": "2019-02-07T00:00:00.000Z",
+            "created-at": "2019-01-10T12:24:27.000Z",
+            "updated-at": "2019-01-10T12:24:27.000Z",
+            "resource-id": 1,
+            "resource-type": "Domain",
+            "resource-type-name": "Domain",
+            "resource-name": "example.com"
+        },
+        "relationships": {}
+    }
+  }
+
+Parameter set [ ByOrganizationById ] - The Get-ITGlueExpiration cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/expirations/{id} endpoint (Retrieve an expiration for a particular organization)
+
+Returns a single expiration with the given ID or a single expiration for a specified organization.
+
+Example return value:
+
+{
+  "data": {
+        "id": "1",
+        "type": "expirations",
+        "attributes": {
+            "organization-id": 1,
+            "organization-name": "Happy Frog",
+            "resource-url": "https://example.com/1/expirations/1",
+            "description": "Domain expiration",
+            "expiration-date": "2019-02-07T00:00:00.000Z",
+            "created-at": "2019-01-10T12:24:27.000Z",
+            "updated-at": "2019-01-10T12:24:27.000Z",
+            "resource-id": 1,
+            "resource-type": "Domain",
+            "resource-type-name": "Domain",
+            "resource-name": "example.com"
+        },
+        "relationships": {}
+    }
+  }
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-ITGlueExpiration
 ```
 
-Returns the first 50 results from your ITGlue account
+Returns the result of the /expirations endpoint
 
 ### EXAMPLE 2
-```powershell
-Get-ITGlueExpiration -ID 8765309
-```
 
-Returns the expiration with the defined id
-
-### EXAMPLE 3
 ```powershell
 Get-ITGlueExpiration -PageNumber 2 -PageSize 10
 ```
 
-Returns the first 10 results from the second page for expirations
-in your ITGlue account
+Returns the second page of 10 items from the /expirations endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-ITGlueExpiration -AllResults
+```
+
+Returns every item from the /expirations endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGlueExpiration -OrganizationId 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/expirations endpoint
+
+### EXAMPLE 5
+
+```powershell
+Get-ITGlueExpiration -OrganizationId 12345 -PageNumber 2 -PageSize 10
+```
+
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/expirations endpoint
+
+### EXAMPLE 6
+
+```powershell
+Get-ITGlueExpiration -OrganizationId 12345 -AllResults
+```
+
+Returns every item from the /organizations/{organization_id}/relationships/expirations endpoint by requesting every page of the results
+
+### EXAMPLE 7
+
+```powershell
+Get-ITGlueExpiration -Id 12345
+```
+
+Returns the result of the /expirations/{id} endpoint
+
+### EXAMPLE 8
+
+```powershell
+Get-ITGlueExpiration -OrganizationId 12345 -Id 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/expirations/{id} endpoint
 
 ## PARAMETERS
 
-### -OrganizationID
-A valid organization Id in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterID
-Filter by expiration id
-
-```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterResourceID
-Filter by a resource id
-
-```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterResourceName
-Filter by a resource name
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterResourceTypeName
-Filter by a resource type name
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterDescription
-Filter expiration description
+
+Filter by description
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterExpirationDate
-Filter expiration date
+
+Filter by expiration date
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterOrganizationID
-Filter by organization name
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterRange
-Filter by expiration range
+### -FilterOrganizationId
 
-To filter on a specific range, supply two comma-separated values
-Example:
-    "2, 10" is filtering for all that are greater than or equal to 2
-    and less than or equal to 10
-
-Or, an asterisk ( * ) can filter on values either greater than or equal to
-    Example:
-        "2, *", or less than or equal to ("*, 10")
+Filter by organization id
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -FilterRangeExpirationDate
-Filter by expiration date range
+
+Filter by range expiration date
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterResourceId
 
-Allowed values:
-'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at',
-'-id', '-organization_id', '-expiration_date', '-created_at', '-updated_at'
+Filter by resource id
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -FilterResourceName
+
+Filter by resource name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterResourceTypeName
+
+Filter by resource type name
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -OrganizationId
+
+Only required for nested relationships route.
+
+Notes: Must be a valid organization ID in your account.
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageNumber
-Return results starting from the defined number
+
+Defines the page number to return
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PageSize
-Number of results to return per page
 
-The maximum number of page results that can be
-requested is 1000
+Defines the number of items to return with each page
+
+The maximum page size is 1000
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -ID
-A valid expiration ID
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
 
 ```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Sort
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at'
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /expirations
+Endpoint : GET /organizations/{organization_id}/relationships/expirations
+Endpoint : GET /expirations/{id}
+Endpoint : GET /organizations/{organization_id}/relationships/expirations/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html](https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html)
-
-[https://api.itglue.com/developer/#expirations](https://api.itglue.com/developer/#expirations)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/Expirations/Get-ITGlueExpiration.html)

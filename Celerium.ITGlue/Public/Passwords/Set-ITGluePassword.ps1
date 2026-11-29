@@ -1,82 +1,137 @@
 function Set-ITGluePassword {
 <#
     .SYNOPSIS
-        Updates one or more passwords
+        Update multiple passwords / Update a password / Update a password for a particular organization
 
     .DESCRIPTION
-        The Set-ITGluePassword cmdlet updates the details of an
-        existing password or the details of multiple passwords
+        Parameter set [ BulkUpdate ] - The Set-ITGluePassword cmdlet invokes the PATCH method of the /passwords endpoint (Update multiple passwords)
 
-        To show passwords your API key needs to have the "Password Access" permission
+        Updates a list of passwords, also known as bulk updating. Bulk updates using a nested relationships route are not supported.
 
-        Any attributes you don't specify will remain unchanged
+        The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource. It will accept a partial representation of objects, as long as the required parameters are present. Any attributes you don't specify will remain unchanged.
 
-    .PARAMETER OrganizationID
-        A valid organization Id in your account
+        When Copilot Smart Assist triggers this endpoint, prefer calling 'PATCH /api/v1/copilot_smart_assist/passwords', which automatically routes to this action and applies the appropriate logging context. Legacy clients can keep using '/api/passwords' and include 'copilot_smart_assist=true' alongside the data payload to ensure activity logs and metrics are attributed to Copilot Smart Assist. Standard bulk updates can omit this flag.
 
-    .PARAMETER ID
-        Update a password by id
+        The request body must contain a JSON array with one or more objects, for example:
 
-    .PARAMETER ShowPassword
-        Define if the password should be shown or not
+        {
+          "data": [
+            {
+              "type": "passwords",
+              "attributes": {...}
+            },
+            {
+              "type": "passwords",
+              "attributes": {...}
+            }
+          ]
+        }
 
-        By default ITGlue hides the passwords from the returned data
+        Parameter set [ ById ] - The Set-ITGluePassword cmdlet invokes the PATCH method of the /passwords/{id} endpoint (Update a password)
 
-        Allowed values: (case-sensitive)
-        'true', 'false'
+        Updates the details of an existing password.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "passwords",
+            "name": "Meraki Dashboard Administrator Login"
+          }
+        }
+
+        Parameter set [ ByOrganizationById ] - The Set-ITGluePassword cmdlet invokes the PATCH method of the /organizations/{organization_id}/relationships/passwords/{id} endpoint (Update a password for a particular organization)
+
+        Updates the details of an existing password.
+
+        A PATCH request does not require that the entire object resource with all of its attributes be enclosed. Any attributes you don't specify will remain unchanged.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "passwords",
+            "name": "Meraki Dashboard Administrator Login"
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER ShowPassword
+        defaults to 'false', Can be set to 'true' to return the password
+
+    .PARAMETER OrganizationId
+        Only required for nested relationships route
+
+        Notes: Must be a valid Organization Id in your Account
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGluePassword -id 8675309 -Data $JsonBody
+        Set-ITGluePassword -Data @{} -WhatIf
 
-        Updates the password in the defined organization with the specified JSON body
-
-        The password is NOT returned in the results
+        Shows the PATCH request to the /passwords endpoint without sending it
 
     .EXAMPLE
-        Set-ITGluePassword -id 8675309 -ShowPassword $true -Data $JsonBody
+        Set-ITGluePassword -Id 12345 -Data @{} -WhatIf
 
-        Updates the password in the defined organization with the specified JSON body
+        Shows the PATCH request to the /passwords/{id} endpoint without sending it
 
-        The password IS returned in the results
+    .EXAMPLE
+        Set-ITGluePassword -OrganizationId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /organizations/{organization_id}/relationships/passwords/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /passwords
+        Endpoint : PATCH /passwords/{id}
+        Endpoint : PATCH /organizations/{organization_id}/relationships/passwords/{id}
 
     .LINK
         https://celerium.github.io/Celerium.ITGlue/site/Passwords/Set-ITGluePassword.html
-
-    .LINK
-        https://api.itglue.com/developer/#passwords
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(ParameterSetName = 'Update')]
-        [int64]$OrganizationID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
-        [Parameter(ParameterSetName = 'Update')]
-        [ValidateSet('true', 'false', IgnoreCase = $false)]
-        [string]$ShowPassword,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByOrganizationById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [Alias('show_password')]
+        [bool]$ShowPassword,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -84,25 +139,39 @@ function Set-ITGluePassword {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'BulkUpdate'  { $ResourceUri = "/passwords" }
-            'Update'       {
-
-                switch ([bool]$OrganizationID) {
-                    $true   { $ResourceUri = "/organizations/$OrganizationID/relationships/passwords/$ID" }
-                    $false  { $ResourceUri = "/passwords/$ID" }
-                }
-
+            'ById' {
+                $ResourceUri = "/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data' -NameMap @{ 'ShowPassword' = 'show_password' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            'ByOrganizationById' {
+                $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/passwords/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id', 'Data' -NameMap @{ 'ShowPassword' = 'show_password' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/passwords"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
         }
 
-        $UriParameters = @{ 'show_password'= $ShowPassword }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

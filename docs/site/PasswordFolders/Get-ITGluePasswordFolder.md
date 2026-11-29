@@ -1,206 +1,405 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: PasswordFolders
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-ITGluePasswordFolder
 ---
 
 # Get-ITGluePasswordFolder
 
 ## SYNOPSIS
-List or show password folders
+
+List all password folders for a particular organization / Retrieve a password folder for a particular organization
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-ITGluePasswordFolder -OrganizationID <Int64> [-FilterID <Int64>] [-Sort <String>] [-PageNumber <Int64>]
- [-PageSize <Int64>] [-AllResults] [<CommonParameters>]
+### ByOrganization (Default)
+
+```
+Get-ITGluePasswordFolder [-OrganizationId] <long> [-FilterId <long>] [-FilterParentId <long>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
 ```
 
-### Show
-```powershell
-Get-ITGluePasswordFolder -OrganizationID <Int64> -ID <Int64> [-Include <String>] [<CommonParameters>]
+### ByOrganizationById
+
 ```
+Get-ITGluePasswordFolder [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-ITGluePasswordFolder cmdlet returns list of password folders
+
+Parameter set [ ByOrganization ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders endpoint (List all password folders for a particular organization)
+
+Returns a list of password folders for a specified organization.
+
+Filtering by parent_id:
+
+Omit filter[parent_id]        - returns all password folders
+filter[parent_id]=null        - returns all password folders (no filter applied)
+filter[parent_id]=0           - returns only root-level folders
+filter[parent_id]=<id>        - returns direct child folders of the given parent folder
+
+Note: Only a single value is accepted; comma-separated values are ignored and return empty results
+
+Example return value:
+
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "password-folders",
+      "attributes": {
+        "organization-id": 1,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://example.com/1/passwords/folder/1",
+        "restricted": false,
+        "my-glue": false,
+        "ancestor-ids": [],
+        "name": "Parent Folder",
+        "parent-id": null,
+        "created-at": "2019-07-29T14:36:37.000Z",
+        "updated-at": "2019-07-29T14:36:37.000Z",
+        "passwords-count": 1
+      }
+    },
+    {
+      "id": "2",
+      "type": "password-folders",
+      "attributes": {
+        "organization-id": 1,
+        "organization-name": "Happy Frog",
+        "resource-url": "https://example.com/1/passwords/folder/2",
+        "restricted": false,
+        "my-glue": false,
+        "ancestor-ids": [1],
+        "name": "Child Folder",
+        "parent-id": 1,
+        "created-at": "2019-07-30T14:36:37.000Z",
+        "updated-at": "2019-07-30T14:36:37.000Z",
+        "passwords-count": 2
+      }
+    }
+  ]
+}
+
+Parameter set [ ByOrganizationById ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint (Retrieve a password folder for a particular organization)
+
+Returns the details of an existing password folder.
+
+Example return value:
+
+{
+  "data": {
+    "id": "2",
+    "type": "password-folders",
+    "attributes": {
+      "organization-id": 1,
+      "organization-name": "Happy Frog",
+      "resource-url": "https://example.com/1/passwords/folder/2",
+      "restricted": false,
+      "my-glue": false,
+      "ancestor-ids": [1],
+      "name": "Child Folder",
+      "parent-id": 1,
+      "created-at": "2019-07-30T14:36:37.000Z",
+      "updated-at": "2019-07-30T14:36:37.000Z",
+      "passwords-count": 2
+    }
+  }
+}
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-ITGluePasswordFolder -OrganizationID 12345
+Get-ITGluePasswordFolder -OrganizationId 12345
 ```
 
-Returns the first 50 password folder results from your ITGlue account
+Returns the result of the /organizations/{organization_id}/relationships/password_folders endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-ITGluePasswordFolder -OrganizationID 12345 -ID 8765309
+Get-ITGluePasswordFolder -OrganizationId 12345 -PageNumber 2 -PageSize 10
 ```
 
-Returns the password folder with the defined id
+Returns the second page of 10 items from the /organizations/{organization_id}/relationships/password_folders endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-ITGluePasswordFolder -OrganizationID 12345 -PageNumber 2 -PageSize 10
+Get-ITGluePasswordFolder -OrganizationId 12345 -AllResults
 ```
 
-Returns the first 10 results from the second page for password folders
-for the defined organization in your ITGlue account
+Returns every item from the /organizations/{organization_id}/relationships/password_folders endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-ITGluePasswordFolder -OrganizationId 12345 -Id 12345
+```
+
+Returns the result of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint
 
 ## PARAMETERS
 
-### -OrganizationID
-A valid organization Id in your account
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PageSize is not defined 1000 items are requested with each page
 
 ```yaml
-Type: Int64
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -FilterID
-Filter by password folder id
+### -FilterId
+
+Filter by id
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -Sort
-Sort results by a defined value
+### -FilterParentId
 
-Allowed values:
-'created_at', 'updated-at',
-'-created_at', '-updated-at'
+Filter by parent id
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -PageNumber
-Return results starting from the defined number
+### -Id
+
+Defines the ID of the item
 
 ```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -PageSize
-Number of results to return per page
-
-The maximum number of page results that can be
-requested is 1000
-
-```yaml
-Type: Int64
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ID
-Get a password folder by id
-
-```yaml
-Type: Int64
-Parameter Sets: Show
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Include
-Include specified assets
 
-Allowed values:
-'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+Notes: Comma separated values
+
+Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
 ```yaml
-Type: String
-Parameter Sets: Show
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -OrganizationId
 
-This can be used in unison with -PageSize to limit the number of
-sequential requests to the API
+Only required for nested relationships route
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
+- organization_id
+ParameterSets:
+- Name: ByOrganizationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: ByOrganization
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -PageNumber
+
+Defines the page number to return
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -PageSize
+
+Defines the number of items to return with each page
+
+The maximum page size is 1000
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Sort
+
+Notes: To Invert order use -, eg: -name Comma separated values
+
+Allowed values: 'name', 'created_at', 'updated_at'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /organizations/{organization_id}/relationships/password_folders
+Endpoint : GET /organizations/{organization_id}/relationships/password_folders/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html](https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html)
-
-[https://api.itglue.com/developer/#password-folders](https://api.itglue.com/developer/#password-folders)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/PasswordFolders/Get-ITGluePasswordFolder.html)

@@ -1,55 +1,98 @@
 function New-ITGlueModel {
 <#
     .SYNOPSIS
-        Creates one or more models
+        Create a model / Create a model for a particular manufacturer
 
     .DESCRIPTION
-        The New-ITGlueModel cmdlet creates one or more models
-        in your account or for a particular manufacturer
+        Parameter set [ Create ] - The New-ITGlueModel cmdlet invokes the POST method of the /models endpoint (Create a model)
 
-    .PARAMETER ManufacturerID
-        The manufacturer id to create the model under
+        Creates a model name under the manufacturer specified in the ID parameter. Returns the created object if successful. Use the nested relationships route to add multiple models to a manufacturer in bulk.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "manufacturer-id": 494
+            }
+          }
+        }
+
+        Parameter set [ ByManufacturer ] - The New-ITGlueModel cmdlet invokes the POST method of the /manufacturers/{manufacturer_id}/relationships/models endpoint (Create a model for a particular manufacturer)
+
+        Creates a model name under the manufacturer specified in the ID parameter. Returns the created object if successful. Use the nested relationships route to add multiple models to a manufacturer in bulk.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "manufacturer-id": 494
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - models
+        - attributes (object):
+          - id (integer) - Required identifier for bulk updates
+          - manufacturer_id (integer) - Not required when using nested relationship routes
+          - name (string)
+
+    .PARAMETER ManufacturerId
+        Only required for nested relationships route
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        New-ITGlueModel -Data $JsonBody
+        New-ITGlueModel -Data @{} -WhatIf
 
-        Creates a new model with the specified JSON body
+        Shows the POST request to the /models endpoint without sending it
 
     .EXAMPLE
-        New-ITGlueModel -ManufacturerID 8675309 -Data $JsonBody
+        New-ITGlueModel -ManufacturerId 12345 -Data @{} -WhatIf
 
-        Creates a new model associated to the defined model with the
-        structured JSON object
+        Shows the POST request to the /manufacturers/{manufacturer_id}/relationships/models endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : POST /models
+        Endpoint : POST /manufacturers/{manufacturer_id}/relationships/models
 
     .LINK
-        https://celerium.github.io/Celerium.ITGlue/site/Models/Get-ITGlueModel.html
-
-    .LINK
-        https://api.itglue.com/developer/#models
+        https://celerium.github.io/Celerium.ITGlue/site/Models/New-ITGlueModel.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter()]
-        [int64]$ManufacturerID,
+    [CmdletBinding(DefaultParameterSetName = 'Create', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByManufacturer')]
+        [Alias('manufacturer_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ManufacturerId,
 
-        [Parameter(Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $true, ParameterSetName = 'Create')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByManufacturer')]
+        [object]$Data,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -57,15 +100,34 @@ function New-ITGlueModel {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ([bool]$ManufacturerID) {
-            $true   { $ResourceUri = "/manufacturers/$ManufacturerID/relationships/models" }
-            $false  { $ResourceUri = '/models' }
+        $HasData = $false
+        $RequestData = @{}
+
+        switch ($PSCmdlet.ParameterSetName) {
+            'ByManufacturer' {
+                $ResourceUri = "/manufacturers/$([System.Uri]::EscapeDataString($ManufacturerId))/relationships/models"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ManufacturerId', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/models"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
+        $InvokeParams = @{
+            Method      = 'POST'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method POST -ResourceURI $ResourceUri -Data $Data
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (POST)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

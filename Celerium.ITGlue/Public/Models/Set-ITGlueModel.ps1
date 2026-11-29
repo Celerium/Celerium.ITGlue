@@ -1,67 +1,154 @@
 function Set-ITGlueModel {
 <#
     .SYNOPSIS
-        Updates one or more models
+        Update multiple models / Update a model / Update a model for a particular manufacturer
 
     .DESCRIPTION
-        The Set-ITGlueModel cmdlet updates an existing model or
-        set of models in your account
+        Parameter set [ BulkUpdate ] - The Set-ITGlueModel cmdlet invokes the PATCH method of the /models endpoint (Update multiple models)
 
-        Bulk updates using a nested relationships route are not supported
+        Updates a list of model names, also known as bulk updating. Bulk updates using a nested relationships route are not supported. Returns 422 Bad Request error if trying to update an externally synced record.
 
-        Returns 422 Bad Request error if trying to update an externally synced record
+        The request body must contain a JSON array with one or more objects:
 
-    .PARAMETER ManufacturerID
-        Update models under the defined manufacturer id
+        {
+          "data": [
+            {
+              "type": "models",
+              "attributes": {
+                "id": 1,
+                "name": "MX64",
+                "manufacturer-id": 494
+              }
+            },
+            {
+              "type": "models",
+              "attributes": {
+                "id": 2,
+                "name": "MX80",
+                "manufacturer-id": 494
+              }
+            },
+            {
+              "type": "models",
+              "attributes": {
+                "id": 3,
+                "name": "MX42",
+                "manufacturer-id": 494
+              }
+            }
+          ]
+        }
 
-    .PARAMETER ID
-        Update a model by id
+        Parameter set [ ById ] - The Set-ITGlueModel cmdlet invokes the PATCH method of the /models/{id} endpoint (Update a model)
 
-    .PARAMETER FilterID
-        Filter models by id
+        Updates an existing model name. Returns 422 Bad Request error if trying to update an externally synced record.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "manufacturer-id": 494
+            }
+          }
+        }
+
+        Parameter set [ ByManufacturerById ] - The Set-ITGlueModel cmdlet invokes the PATCH method of the /manufacturers/{manufacturer_id}/relationships/models/{id} endpoint (Update a model for a particular manufacturer)
+
+        Updates an existing model name. Returns 422 Bad Request error if trying to update an externally synced record.
+
+        The request body must contain a JSON object, for example:
+
+        {
+          "data": {
+            "type": "models",
+            "attributes": {
+              "name": "MX80",
+              "manufacturer-id": 494
+            }
+          }
+        }
+
+        This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER Data
-        JSON body depending on bulk changes or not
+        Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
 
-        Do NOT include the "Data" property in the JSON object as this is handled
-        by the Invoke-ITGlueRequest function
+        The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
+
+        Body properties:
+        - type (string) - models
+        - attributes (object):
+          - id (integer) - Required identifier for bulk updates
+          - manufacturer_id (integer) - Not required when using nested relationship routes
+          - name (string)
+
+    .PARAMETER FilterId
+        Filter by id
+
+    .PARAMETER Id
+        Defines the ID of the item
+
+    .PARAMETER ManufacturerId
+        Only required for nested relationships route
+
+    .PARAMETER Raw
+        Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueModel -id 8675309 -Data $JsonBody
+        Set-ITGlueModel -Data @{} -WhatIf
 
-        Updates the defined model with the specified JSON body
+        Shows the PATCH request to the /models endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueModel -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /models/{id} endpoint without sending it
+
+    .EXAMPLE
+        Set-ITGlueModel -ManufacturerId 12345 -Id 12345 -Data @{} -WhatIf
+
+        Shows the PATCH request to the /manufacturers/{manufacturer_id}/relationships/models/{id} endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PATCH /models
+        Endpoint : PATCH /models/{id}
+        Endpoint : PATCH /manufacturers/{manufacturer_id}/relationships/models/{id}
 
     .LINK
-        https://celerium.github.io/Celerium.ITGlue/site/Models/Get-ITGlueModel.html
-
-    .LINK
-        https://api.itglue.com/developer/#models
+        https://celerium.github.io/Celerium.ITGlue/site/Models/Set-ITGlueModel.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess, ConfirmImpact = 'Low')]
-    Param (
-        [Parameter(ParameterSetName = 'Update')]
-        [int64]$ManufacturerID,
+    [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByManufacturerById')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$Id,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [int64]$ID,
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByManufacturerById')]
+        [Alias('manufacturer_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$ManufacturerId,
 
-        [Parameter(ParameterSetName = 'BulkUpdate')]
-        [int64]$FilterID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByManufacturerById')]
+        [object]$Data,
 
-        [Parameter(ParameterSetName = 'Update', Mandatory = $true)]
-        [Parameter(ParameterSetName = 'BulkUpdate', Mandatory = $true)]
-        $Data
+        [Parameter(Mandatory = $false, ParameterSetName = 'BulkUpdate')]
+        [int64]$FilterId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.MyCommand.Name
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -69,34 +156,39 @@ function Set-ITGlueModel {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
+        $HasData = $false
+        $RequestData = @{}
+
         switch ($PSCmdlet.ParameterSetName) {
-            'Update'        {
-
-                switch ([bool]$ManufacturerID) {
-                    $true   { $ResourceUri = "/manufacturers/$ManufacturerID/relationships/models/$ID" }
-                    $false  { $ResourceUri = "/models/$ID" }
-                }
-
+            'ById' {
+                $ResourceUri = "/models/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
-            'BulkUpdate'   { $ResourceUri = "/models" }
-
+            'ByManufacturerById' {
+                $ResourceUri = "/manufacturers/$([System.Uri]::EscapeDataString($ManufacturerId))/relationships/models/$([System.Uri]::EscapeDataString($Id))"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'ManufacturerId', 'Id', 'Data'
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
+            default {
+                $ResourceUri = "/models"
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'FilterId' = 'filter[id]' }
+                if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'BulkUpdate') {
-            if ($FilterID) { $UriParameters['filter[id]'] = $FilterID }
+        $InvokeParams = @{
+            Method      = 'PATCH'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        if ($PSCmdlet.ShouldProcess($ResourceUri)) {
-            return Invoke-ITGlueRequest -Method PATCH -ResourceURI $ResourceUri -UriFilter $UriParameters -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PATCH)")) {
+            return Invoke-ITGlueRequest @InvokeParams
         }
 
     }

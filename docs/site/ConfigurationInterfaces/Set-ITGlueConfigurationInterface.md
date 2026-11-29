@@ -1,182 +1,389 @@
 ---
-external help file: Celerium.ITGlue-help.xml
+document type: cmdlet
+external help file: Celerium.ITGlue-Help.xml
 grand_parent: ConfigurationInterfaces
+HelpUri: https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html
+Locale: en-US
 Module Name: Celerium.ITGlue
-online version: https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html
 parent: PATCH
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Set-ITGlueConfigurationInterface
 ---
 
 # Set-ITGlueConfigurationInterface
 
 ## SYNOPSIS
-Update one or more configuration interfaces
+
+Update multiple configuration interfaces / Update a configuration interface
 
 ## SYNTAX
 
 ### BulkUpdate (Default)
-```powershell
-Set-ITGlueConfigurationInterface [-FilterID <Int64>] [-FilterIPAddress <String>] -Data <Object> [-WhatIf]
- [-Confirm] [<CommonParameters>]
+
+```
+Set-ITGlueConfigurationInterface -Data <Object> [-FilterId <long>] [-FilterIpAddress <string>]
+ [-Raw] [-WhatIf] [-Confirm]
 ```
 
-### Update
-```powershell
-Set-ITGlueConfigurationInterface [-ConfigurationID <Int64>] -ID <Int64> -Data <Object> [-WhatIf] [-Confirm]
- [<CommonParameters>]
+### ByConfigurationById
+
 ```
+Set-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> -Data <Object> [-Raw]
+ [-WhatIf] [-Confirm]
+```
+
+### ById
+
+```
+Set-ITGlueConfigurationInterface [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Set-ITGlueConfigurationInterface cmdlet updates one
-or more configuration interfaces
 
-Any attributes you don't specify will remain unchanged
+Parameter set [ BulkUpdate ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configuration_interfaces endpoint (Update multiple configuration interfaces)
+
+Updates a list of configuration interfaces, also known as bulk updating.
+Bulk updates using a nested relationships route are not supported.
+Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
+
+The bulk update PATCH format is one that is similar to the response returned from a GET on a list resource.
+It will accept a partial representation of objects, as long as the required parameters are present.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON array with one or more objects:
+
+{
+  "data": [
+    {
+      "type": "configuration-interfaces",
+      "attributes": {
+        "id": 115,
+        "primary": true,
+        "name": "Ethernet",
+        "ip-address": "10.10.2.254"
+      }
+    },
+    {
+      "type": "configuration-interfaces",
+      "attributes": {
+        "id": 116,
+        "name": "Public",
+        "ip-address": "10.0.1.23",
+        "mac-address":"D4:6A:91:13:2D:77"
+      }
+    }
+  ]
+}
+
+Parameter set [ ById ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configuration_interfaces/{id} endpoint (Update a configuration interface)
+
+Updates the details of an existing configuration interface.
+Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
+
+A PATCH request does not require that the entire object resource with all of its attributes be enclosed.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON object, for example:
+
+{
+  "data": {
+    "type": "configuration-interfaces",
+    "attributes": {
+      "primary": true,
+      "name": "Ethernet",
+      "ip-address": "10.10.2.254",
+      "mac-address":"D4:6A:91:13:2D:77"
+    }
+  }
+}
+
+Parameter set [ ByConfigurationById ] - The Set-ITGlueConfigurationInterface cmdlet invokes the PATCH method of the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint (Update a configuration interface)
+
+Updates the details of an existing configuration interface.
+Returns 422 Bad Request error if trying to update an externally synced, primary IP address.
+
+A PATCH request does not require that the entire object resource with all of its attributes be enclosed.
+Any attributes you don't specify will remain unchanged.
+
+The request body must contain a JSON object, for example:
+
+{
+  "data": {
+    "type": "configuration-interfaces",
+    "attributes": {
+      "primary": true,
+      "name": "Ethernet",
+      "ip-address": "10.10.2.254",
+      "mac-address":"D4:6A:91:13:2D:77"
+    }
+  }
+}
+
+This is a write function.
+It changes data in ITGlue.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Set-ITGlueConfigurationInterface -ID 8765309 -Data $JsonBody
+Set-ITGlueConfigurationInterface -Data @{} -WhatIf
 ```
 
-Updates an interface for the defined configuration with the structured
-JSON object
+Shows the PATCH request to the /configuration_interfaces endpoint without sending it
 
 ### EXAMPLE 2
+
 ```powershell
-Set-ITGlueConfigurationInterface -FilterID 8765309 -Data $JsonBody
+Set-ITGlueConfigurationInterface -Id 12345 -Data @{} -WhatIf
 ```
 
-Bulk updates interfaces associated to the defined configuration filter
-with the specified JSON body
+Shows the PATCH request to the /configuration_interfaces/{id} endpoint without sending it
+
+### EXAMPLE 3
+
+```powershell
+Set-ITGlueConfigurationInterface -ConfigurationId 12345 -Id 12345 -Data @{} -WhatIf
+```
+
+Shows the PATCH request to the /configurations/{configuration_id}/relationships/configuration_interfaces/{id} endpoint without sending it
 
 ## PARAMETERS
 
-### -ConfigurationID
-A valid configuration ID in your account
+### -ConfigurationId
+
+Only required for nested relationships route.
+
+Notes: Must be a valid configuration ID in your account.
 
 ```yaml
-Type: Int64
-Parameter Sets: Update
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
 Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ID
-A valid configuration interface ID in your account
-
-Example: 12345
-
-```yaml
-Type: Int64
-Parameter Sets: Update
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterID
-Configuration id to filter by
-
-```yaml
-Type: Int64
-Parameter Sets: BulkUpdate
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -FilterIPAddress
-Filter by an IP4 or IP6 address
-
-```yaml
-Type: String
-Parameter Sets: BulkUpdate
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Data
-JSON body depending on bulk changes or not
-
-Do NOT include the "Data" property in the JSON object as this is handled
-by the Invoke-ITGlueRequest function
-
-```yaml
-Type: Object
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- configuration_id
+ParameterSets:
+- Name: ByConfigurationById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Confirm
+
 Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Data
+
+Defines the data of the JSON:API request body.
+Accepts a hashtable, an object, or a JSON string
+
+The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
+An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - configuration_interfaces
+- attributes (object):
+  - configuration_id (integer) - Not required when using nested relationship routes
+  - id (integer) - Required identifier for bulk updates
+  - ip_address (string) - IP4 and IP6 are supported
+  - mac_address (string) - Must be a valid MAC address
+  - name (string)
+  - notes (string)
+  - primary (boolean)
+
+```yaml
+Type: System.Object
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfigurationById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterId
+
+Filter by id
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterIpAddress
+
+Filter by ip address
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Id
+
+Defines the ID of the item
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByConfigurationById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (data, meta, links, & included) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WhatIf
+
+Runs the command in a mode that only reports what would happen without performing the actions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : PATCH /configuration_interfaces
+Endpoint : PATCH /configuration_interfaces/{id}
+Endpoint : PATCH /configurations/{configuration_id}/relationships/configuration_interfaces/{id}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html](https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html)
-
-[https://api.itglue.com/developer/#configuration-interfaces](https://api.itglue.com/developer/#configuration-interfaces)
-
+- [](https://celerium.github.io/Celerium.ITGlue/site/ConfigurationInterfaces/Set-ITGlueConfigurationInterface.html)
