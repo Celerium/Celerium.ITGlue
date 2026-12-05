@@ -1,20 +1,13 @@
 name: Release
 
-# Builds, tests, & publishes the module when a version tag such as v1.0.0 is pushed
+# Builds, tests, & publishes the module when this workflow is run manually
 # Add the PowerShell Gallery API key as the PSGALLERY_API_KEY repository secret to publish
 
 on:
-  push:
-    tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish the module to the PowerShell Gallery'
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
 
@@ -22,6 +15,8 @@ jobs:
     name: Build, test, & publish
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
@@ -50,20 +45,34 @@ jobs:
       - name: Create the release archive
         run: Compress-Archive -Path "./build/Celerium.ITGlue/$env:MODULE_VERSION/*" -DestinationPath "./Celerium.ITGlue-$env:MODULE_VERSION.zip"
 
-      - name: Create the GitHub release
-        if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v3
-        with:
-          files: Celerium.ITGlue-${{ env.MODULE_VERSION }}.zip
-          generate_release_notes: true
-
       - name: Publish to the PowerShell Gallery
-        if: github.ref_type == 'tag' || inputs.publish
         env:
           PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
         run: |
           if (-not $env:PSGALLERY_API_KEY) { throw 'The PSGALLERY_API_KEY secret is not set' }
-          ./build/Publish-CeleriumModule.ps1 -Version $env:MODULE_VERSION -NuGetApiKey $env:PSGALLERY_API_KEY
+          $Published = $false
+          try {
+            $null = Find-Module -Name Celerium.ITGlue -RequiredVersion $env:MODULE_VERSION -Repository PSGallery -ErrorAction Stop
+            $Published = $true
+          }
+          catch {
+            if ($_.FullyQualifiedErrorId -notlike 'NoMatchFound*' -and $_.Exception.Message -notmatch 'No match was found') { throw }
+          }
+          if ($Published) {
+            Write-Output "Celerium.ITGlue $env:MODULE_VERSION is already published to the PowerShell Gallery"
+          }
+          else {
+            ./build/Publish-CeleriumModule.ps1 -Version $env:MODULE_VERSION -NuGetApiKey $env:PSGALLERY_API_KEY
+          }
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $Tag = "v$env:MODULE_VERSION"
+          gh release view $Tag *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Output "The release [ $Tag ] already exists"; exit 0 }
+          gh release create $Tag "./Celerium.ITGlue-$env:MODULE_VERSION.zip" --target (git rev-parse HEAD) --title $Tag --generate-notes
 
   changelog:
     name: Update the changelog
