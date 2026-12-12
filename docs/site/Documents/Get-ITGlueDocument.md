@@ -22,20 +22,21 @@ List all documents for a particular organization / Retrieve complete information
 
 ```
 Get-ITGlueDocument [-OrganizationId] <long> [-FilterArchived <bool>]
- [-FilterDocumentFolderId <long>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+ [-FilterDocumentFolderId <long>] [-FilterDocumentId <long>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGlueDocument [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueDocument [-OrganizationId] <long> [-Id] <long> [-Include <string[]>] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueDocument [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueDocument [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -48,6 +49,23 @@ This cmdlet has the following aliases,
 Parameter set [ ByOrganization ] - The Get-ITGlueDocument cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/documents endpoint (List all documents for a particular organization)
 
 Returns a list of documents for a specified organization.
+
+Sub-documents (documents created inside another document) have no folder of their own: they belong to the folder of their parent.
+Each document has a document-id attribute: null for a top-level document, or the id of the parent document for a sub-document.
+
+Sub-documents in the list:
+
+Root list (filter[document_folder_id] omitted or 0)  - top-level documents only
+filter[document_folder_id]=<id> (or a list of ids)   - documents in the folder(s) and their sub-documents
+filter[document_folder_id]=null                      - all documents, sub-documents included
+
+Filtering by document_id:
+
+Omit filter[document_id]       - the defaults above
+filter[document_id]=null       - top-level documents only (also 0); excludes sub-documents in folders too
+filter[document_id]=<id>       - only the sub-documents of that document.
+filter[document_folder_id]
+                                 is ignored, because sub-documents have no folder of their own.
 
 Filtering by document_folder_id:
 
@@ -89,6 +107,7 @@ Example return value:
         "updated-at": "2023-08-01T19:53:37.000Z",
         "public": false,
         "document-folder-id": null,
+        "document-id": null,
         "is-uploaded": false,
         "user-id": 1,
         "published-by": 1,
@@ -114,6 +133,7 @@ Example return value:
           "updated-at": "2023-07-27T21:37:43.000Z",
           "public": false,
           "document-folder-id": null,
+          "document-id": null,
           "is-uploaded": false,
           "user-id": 1,
           "published-by": 1,
@@ -156,6 +176,7 @@ Example return value:
       "updated-at": "2021-01-28T23:50:22.000Z",
       "public": false,
       "document-folder-id": null,
+      "document-id": null,
       "is-uploaded": false,
       "user-id": 1,
       "published-by": 1,
@@ -296,6 +317,7 @@ Example return value:
       "updated-at": "2021-01-28T23:50:22.000Z",
       "public": false,
       "document-folder-id": null,
+      "document-id": null,
       "is-uploaded": false,
       "user-id": 1,
       "published-by": 1,
@@ -477,7 +499,7 @@ HelpMessage: ''
 
 ### -FilterArchived
 
-Filter by archived
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -498,7 +520,28 @@ HelpMessage: ''
 
 ### -FilterDocumentFolderId
 
-Filter by document folder id
+Notes: Comma separated values
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -FilterDocumentId
+
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -550,8 +593,11 @@ Notes: Comma separated values
 
 Allowed values: 'attachments', 'related_items'
 
+Allowed values:
+'attachments', 'related_items'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -674,8 +720,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

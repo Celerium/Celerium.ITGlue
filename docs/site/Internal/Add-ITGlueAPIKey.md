@@ -21,13 +21,13 @@ Sets the API key used to authenticate all API calls
 ### AsPlainText (Default)
 
 ```
-Add-ITGlueAPIKey [[-ApiKey] <string>]
+Add-ITGlueAPIKey [[-ApiKey] <string>] [<CommonParameters>]
 ```
 
 ### AsSecureString
 
 ```
-Add-ITGlueAPIKey -ApiKeySecureString <securestring>
+Add-ITGlueAPIKey -ApiKeySecureString <securestring> [<CommonParameters>]
 ```
 
 ## ALIASES

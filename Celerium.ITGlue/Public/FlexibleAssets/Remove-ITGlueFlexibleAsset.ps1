@@ -44,19 +44,21 @@ function Remove-ITGlueFlexibleAsset {
           - id (integer)
 
     .PARAMETER FilterFlexibleAssetTypeId
-        Filter by flexible asset type id
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
         exact match only
+
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

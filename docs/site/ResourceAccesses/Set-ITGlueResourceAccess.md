@@ -22,7 +22,7 @@ Update resource accesses for a particular resource
 
 ```
 Set-ITGlueResourceAccess [-ResourceType] <string> [-ResourceId] <long> [-Data <Object>]
- [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

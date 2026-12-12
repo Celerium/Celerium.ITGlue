@@ -22,13 +22,13 @@ List all password categories / Retrieve a password category
 
 ```
 Get-ITGluePasswordCategory [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGluePasswordCategory [-Id] <long> [-Raw]
+Get-ITGluePasswordCategory [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -149,7 +149,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -260,8 +260,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

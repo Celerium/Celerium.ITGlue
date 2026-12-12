@@ -22,19 +22,21 @@ Update multiple flexible asset fields / Update a flexible asset field
 
 ```
 Set-ITGlueFlexibleAssetField -Data <Object> [-FilterId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByFlexibleAssetTypeById
 
 ```
 Set-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-Id] <long> -Data <Object> [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
 Set-ITGlueFlexibleAssetField [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -235,7 +237,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

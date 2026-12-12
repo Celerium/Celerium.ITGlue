@@ -21,7 +21,7 @@ Delete the given organization type
 ### __AllParameterSets
 
 ```
-Remove-ITGlueOrganizationType [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueOrganizationType [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

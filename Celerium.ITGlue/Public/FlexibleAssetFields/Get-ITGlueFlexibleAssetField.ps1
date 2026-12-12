@@ -124,12 +124,15 @@ function Get-ITGlueFlexibleAssetField {
         Only required for nested relationships route
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'remote_asset_field'
+
+        Allowed values:
+        'remote_asset_field'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -143,6 +146,9 @@ function Get-ITGlueFlexibleAssetField {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'created_at', 'updated_at'
+
+        Allowed values:
+        'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -206,8 +212,8 @@ function Get-ITGlueFlexibleAssetField {
         [int64]$FilterId,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByFlexibleAssetType')]
-        [ArgumentCompleter({ @('remote_asset_field') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('remote_asset_field')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByFlexibleAssetType')]
         [ValidateRange(1, [int64]::MaxValue)]
@@ -215,11 +221,12 @@ function Get-ITGlueFlexibleAssetField {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByFlexibleAssetType')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByFlexibleAssetType')]
-        [ArgumentCompleter({ @('created_at', 'updated_at', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByFlexibleAssetType')]
         [switch]$AllResults,

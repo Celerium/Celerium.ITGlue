@@ -23,7 +23,7 @@ List all user metrics
 ```
 Get-ITGlueUserMetric [[-FilterDate] <string>] [[-FilterOrganizationId] <long>]
  [[-FilterResourceType] <string>] [[-FilterUserId] <long>] [[-PageNumber] <long>]
- [[-PageSize] <long>] [[-Sort] <string>] [-AllResults] [-Raw]
+ [[-PageSize] <long>] [[-Sort] <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -130,6 +130,8 @@ The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -149,7 +151,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -170,7 +172,7 @@ HelpMessage: ''
 
 ### -FilterResourceType
 
-Filter by resource type
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -191,7 +193,7 @@ HelpMessage: ''
 
 ### -FilterUserId
 
-Filter by user id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -281,8 +283,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'id', 'created', 'viewed', 'edited', 'deleted', 'date'
 
+Allowed values:
+'id', '-id', 'created', '-created', 'viewed', '-viewed', 'edited', '-edited', 'deleted', '-deleted', 'date', '-date'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

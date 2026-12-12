@@ -22,13 +22,14 @@ Create a password / Create a password for a particular organization
 
 ```
 New-ITGluePassword -Data <Object> [-ShowPassword <bool>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGluePassword [-OrganizationId] <long> -Data <Object> [-ShowPassword <bool>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

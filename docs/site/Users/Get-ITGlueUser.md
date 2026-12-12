@@ -23,13 +23,13 @@ List all users / Retrieve a user
 ```
 Get-ITGlueUser [-FilterEmail <string>] [-FilterId <long>] [-FilterName <string>]
  [-FilterRoleName <string>] [-FilterSalesforceId <long>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueUser [-Id] <long> [-CheckAuthorization <string>] [-Raw]
+Get-ITGlueUser [-Id] <long> [-CheckAuthorization <string>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -207,6 +207,10 @@ HelpMessage: ''
 
 Comma-separated list of resource types to check authorization for
 
+(e.g., 'Document,Password,Configuration').
+When provided, adds 'resource-authorizations'
+to the response with authorization status for each requested type.
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -227,7 +231,7 @@ HelpMessage: ''
 
 ### -FilterEmail
 
-Filter by email
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -248,7 +252,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -271,6 +275,8 @@ HelpMessage: ''
 
 exact match only
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -290,7 +296,7 @@ HelpMessage: ''
 
 ### -FilterRoleName
 
-Filter by role name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -311,7 +317,7 @@ HelpMessage: ''
 
 ### -FilterSalesforceId
 
-Filter by salesforce id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -422,8 +428,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'email', 'reputation', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'email', '-email', 'reputation', '-reputation', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

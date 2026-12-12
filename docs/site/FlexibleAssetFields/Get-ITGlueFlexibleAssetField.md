@@ -21,20 +21,21 @@ List all flexible asset fields for a particular flexible asset type / Retrieve a
 ### ByFlexibleAssetType (Default)
 
 ```
-Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-FilterId <long>] [-Include <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-FilterId <long>] [-Include <string[]>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByFlexibleAssetTypeById
 
 ```
-Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-Id] <long> [-Raw]
+Get-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueFlexibleAssetField [-Id] <long> [-Raw]
+Get-ITGlueFlexibleAssetField [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -229,7 +230,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -309,8 +310,11 @@ Notes: Comma separated values
 
 Allowed values: 'remote_asset_field'
 
+Allowed values:
+'remote_asset_field'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -397,8 +401,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'created_at', 'updated_at'
 
+Allowed values:
+'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

@@ -21,27 +21,27 @@ List all models in your account / List all models for a particular manufacturer 
 ### List (Default)
 
 ```
-Get-ITGlueModel [-FilterId <long>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+Get-ITGlueModel [-FilterId <long>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByManufacturerById
 
 ```
-Get-ITGlueModel [-ManufacturerId] <long> [-Id] <long> [-Raw]
+Get-ITGlueModel [-ManufacturerId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ByManufacturer
 
 ```
 Get-ITGlueModel [-ManufacturerId] <long> [-FilterId <long>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueModel [-Id] <long> [-Raw]
+Get-ITGlueModel [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -262,7 +262,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -425,8 +425,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'id', 'name', 'manufacturer_id', 'created_at', 'updated_at'
 
+Allowed values:
+'id', '-id', 'name', '-name', 'manufacturer_id', '-manufacturer_id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

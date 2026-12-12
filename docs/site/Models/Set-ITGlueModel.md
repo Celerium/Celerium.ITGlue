@@ -21,19 +21,20 @@ Update multiple models / Update a model / Update a model for a particular manufa
 ### BulkUpdate (Default)
 
 ```
-Set-ITGlueModel -Data <Object> [-FilterId <long>] [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueModel -Data <Object> [-FilterId <long>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByManufacturerById
 
 ```
 Set-ITGlueModel [-ManufacturerId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueModel [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueModel [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -214,7 +215,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

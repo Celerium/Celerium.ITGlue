@@ -195,36 +195,41 @@ function Get-ITGlueLocation {
         }
 
     .PARAMETER FilterCity
-        Filter by city
+        Notes: Comma separated values
 
     .PARAMETER FilterCountryId
-        Filter by country id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterRegionId
-        Filter by region id
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
+
+        Allowed values:
+        'adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -238,6 +243,9 @@ function Get-ITGlueLocation {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'id', 'primary', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'id', '-id', 'primary', '-primary', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route.
@@ -355,8 +363,8 @@ function Get-ITGlueLocation {
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('adapters_resources', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
@@ -366,12 +374,13 @@ function Get-ITGlueLocation {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'id', 'primary', 'created_at', 'updated_at', '-name', '-id', '-primary', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'id', '-id', 'primary', '-primary', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]

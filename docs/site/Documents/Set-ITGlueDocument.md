@@ -21,19 +21,20 @@ Update multiple documents / Update a document / Update a document for a particul
 ### BulkUpdate (Default)
 
 ```
-Set-ITGlueDocument -OrganizationId <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueDocument -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGlueDocument [-OrganizationId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueDocument [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueDocument [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -131,7 +132,7 @@ Use -WhatIf to see the request without sending it
 ### EXAMPLE 1
 
 ```powershell
-Set-ITGlueDocument -Data @{} -OrganizationId 12345 -WhatIf
+Set-ITGlueDocument -Data @{} -WhatIf
 ```
 
 Shows the PATCH request to the /documents endpoint without sending it
@@ -271,12 +272,6 @@ ParameterSets:
   IsRequired: true
   ValueFromPipeline: false
   ValueFromPipelineByPropertyName: true
-  ValueFromRemainingArguments: false
-- Name: BulkUpdate
-  Position: Named
-  IsRequired: true
-  ValueFromPipeline: false
-  ValueFromPipelineByPropertyName: false
   ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []

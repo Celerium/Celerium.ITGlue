@@ -22,13 +22,14 @@ Delete multiple checklists / Delete multiple checklists for a particular organiz
 
 ```
 Remove-ITGlueChecklist [-Data <Object>] [-Id <long[]>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 Remove-ITGlueChecklist [-OrganizationId] <long> [-Data <Object>] [-Id <long[]>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

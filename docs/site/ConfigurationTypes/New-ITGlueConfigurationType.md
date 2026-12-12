@@ -21,7 +21,7 @@ Create a configuration type
 ### __AllParameterSets
 
 ```
-New-ITGlueConfigurationType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueConfigurationType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

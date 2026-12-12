@@ -23,15 +23,15 @@ List all passwords in your account / List all passwords for a particular organiz
 ```
 Get-ITGluePassword [-FilterArchived <bool>] [-FilterCachedResourceName <string>] [-FilterId <long>]
  [-FilterName <string>] [-FilterOrganizationId <long>] [-FilterPasswordCategoryId <long>]
- [-FilterPasswordFolderId <long>] [-FilterUrl <string>] [-Include <string>] [-PageNumber <long>]
- [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-FilterPasswordFolderId <long>] [-FilterUrl <string>] [-Include <string[]>] [-PageNumber <long>]
+ [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGluePassword [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-ShowPassword <bool>]
- [-VersionId <long>] [-Raw]
+Get-ITGluePassword [-OrganizationId] <long> [-Id] <long> [-Include <string[]>]
+ [-ShowPassword <bool>] [-VersionId <long>] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganization
@@ -40,15 +40,15 @@ Get-ITGluePassword [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-S
 Get-ITGluePassword [-OrganizationId] <long> [-FilterArchived <bool>]
  [-FilterCachedResourceName <string>] [-FilterId <long>] [-FilterName <string>]
  [-FilterOrganizationId <long>] [-FilterPasswordCategoryId <long>] [-FilterPasswordFolderId <long>]
- [-FilterUrl <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+ [-FilterUrl <string>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGluePassword [-Id] <long> [-Include <string>] [-ShowPassword <bool>] [-VersionId <long>]
- [-Raw]
+Get-ITGluePassword [-Id] <long> [-Include <string[]>] [-ShowPassword <bool>] [-VersionId <long>]
+ [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -469,7 +469,7 @@ HelpMessage: ''
 
 ### -FilterArchived
 
-Filter by archived
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -496,7 +496,7 @@ HelpMessage: ''
 
 ### -FilterCachedResourceName
 
-Filter by cached resource name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -523,7 +523,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -550,7 +550,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -577,7 +577,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -604,7 +604,7 @@ HelpMessage: ''
 
 ### -FilterPasswordCategoryId
 
-Filter by password category id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -631,7 +631,7 @@ HelpMessage: ''
 
 ### -FilterPasswordFolderId
 
-Filter by password folder id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -658,7 +658,7 @@ HelpMessage: ''
 
 ### -FilterUrl
 
-Filter by url
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -716,8 +716,11 @@ Notes: Comma separated values
 
 Allowed values: 'network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses'
 
+Allowed values:
+'network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -892,8 +895,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'username', 'url', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'username', '-username', 'url', '-url', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

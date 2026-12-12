@@ -21,7 +21,7 @@ Create a group
 ### __AllParameterSets
 
 ```
-New-ITGlueGroup [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueGroup [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,14 +22,14 @@ List all flexible assets for a specific flexible asset type ID / Retrieve a flex
 
 ```
 Get-ITGlueFlexibleAsset -FilterFlexibleAssetTypeId <long> [-FilterName <string>]
- [-FilterOrganizationId <long>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-FilterOrganizationId <long>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueFlexibleAsset [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueFlexibleAsset [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -324,8 +324,11 @@ Notes: Comma separated values
 
 Allowed values: 'adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
+Allowed values:
+'adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -418,8 +421,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

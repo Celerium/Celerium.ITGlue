@@ -21,7 +21,7 @@ Delete a exports
 ### __AllParameterSets
 
 ```
-Remove-ITGlueExport [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueExport [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Update a password category
 
 ```
 Set-ITGluePasswordCategory [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

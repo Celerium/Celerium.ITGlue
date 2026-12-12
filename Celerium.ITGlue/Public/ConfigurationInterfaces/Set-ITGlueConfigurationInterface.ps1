@@ -94,10 +94,10 @@ function Set-ITGlueConfigurationInterface {
           - primary (boolean)
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterIpAddress
-        Filter by ip address
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

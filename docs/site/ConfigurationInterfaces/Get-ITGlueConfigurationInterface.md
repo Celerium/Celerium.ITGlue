@@ -22,20 +22,20 @@ List all configuration interfaces for a particular configuration / Retrieve a co
 
 ```
 Get-ITGlueConfigurationInterface [-ConfigurationId] <long> [-FilterId <long>]
- [-FilterIpAddress <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults]
- [-Raw]
+ [-FilterIpAddress <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByConfigurationById
 
 ```
-Get-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> [-Raw]
+Get-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueConfigurationInterface [-Id] <long> [-Raw]
+Get-ITGlueConfigurationInterface [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -225,7 +225,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -246,7 +246,7 @@ HelpMessage: ''
 
 ### -FilterIpAddress
 
-Filter by ip address
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -363,8 +363,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'created_at', 'updated_at'
 
+Allowed values:
+'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

@@ -21,7 +21,7 @@ Create a new document image
 ### __AllParameterSets
 
 ```
-New-ITGlueDocumentImage [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueDocumentImage [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

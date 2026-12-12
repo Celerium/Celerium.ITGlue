@@ -102,7 +102,7 @@ function Set-ITGlueFlexibleAssetField {
           - use_for_title (boolean) - Indicates if the field name should be added to the flexible asset name; it will be set to false if the field type is one of: Checkbox, Header, Number, Passwo...
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

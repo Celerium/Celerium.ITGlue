@@ -22,7 +22,7 @@ Create a related item
 
 ```
 New-ITGlueRelatedItem [-ResourceType] <string> [-ResourceId] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -121,14 +121,6 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
-
-Body properties:
-- type (string) - related_items
-- attributes (object):
-  - destination_id (string)
-  - destination_type (string)
-  - notes (string)
-  - via_copilot (string)
 
 ```yaml
 Type: System.Object

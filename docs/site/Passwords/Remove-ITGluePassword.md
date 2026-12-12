@@ -24,7 +24,7 @@ Delete multiple passwords / Delete a password / Delete multiple passwords for a 
 Remove-ITGluePassword -Data <Object> [-FilterArchived <bool>] [-FilterCachedResourceName <string>]
  [-FilterId <long>] [-FilterName <string>] [-FilterOrganizationId <long>]
  [-FilterPasswordCategoryId <long>] [-FilterPasswordFolderId <long>] [-FilterUrl <string>] [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
@@ -33,13 +33,13 @@ Remove-ITGluePassword -Data <Object> [-FilterArchived <bool>] [-FilterCachedReso
 Remove-ITGluePassword [-OrganizationId] <long> [-Id] <long> -Data <Object> [-FilterArchived <bool>]
  [-FilterCachedResourceName <string>] [-FilterId <long>] [-FilterName <string>]
  [-FilterOrganizationId <long>] [-FilterPasswordCategoryId <long>] [-FilterPasswordFolderId <long>]
- [-FilterUrl <string>] [-Raw] [-WhatIf] [-Confirm]
+ [-FilterUrl <string>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Remove-ITGluePassword [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGluePassword [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -194,7 +194,7 @@ HelpMessage: ''
 
 ### -FilterArchived
 
-Filter by archived
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -221,7 +221,7 @@ HelpMessage: ''
 
 ### -FilterCachedResourceName
 
-Filter by cached resource name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -248,7 +248,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -275,7 +275,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -302,7 +302,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -329,7 +329,7 @@ HelpMessage: ''
 
 ### -FilterPasswordCategoryId
 
-Filter by password category id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -356,7 +356,7 @@ HelpMessage: ''
 
 ### -FilterPasswordFolderId
 
-Filter by password folder id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -383,7 +383,7 @@ HelpMessage: ''
 
 ### -FilterUrl
 
-Filter by url
+Notes: Comma separated values
 
 ```yaml
 Type: System.String

@@ -21,13 +21,14 @@ Create a document / Create a document for a particular organization
 ### Create (Default)
 
 ```
-New-ITGlueDocument -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueDocument -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGlueDocument [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -228,19 +229,6 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
-
-Body properties:
-- type (string) - documents
-- attributes (object):
-  - archived (boolean)
-  - document_folder_id (integer) - Not permitted in PUT/PATCH, optional in POST
-  - id (integer) - Required identifier for bulk updates
-  - is_uploaded (boolean) - Not permitted in PUT/PATCH, optional in POST
-  - my_glue (boolean)
-  - name (string)
-  - organization_id (integer) - Not required when using nested relationship routes
-  - public (boolean)
-  - restricted (boolean)
 
 ```yaml
 Type: System.Object

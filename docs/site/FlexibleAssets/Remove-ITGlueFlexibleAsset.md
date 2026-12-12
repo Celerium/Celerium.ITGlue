@@ -23,13 +23,13 @@ Delete multiple flexible assets / Delete a flexible asset
 ```
 Remove-ITGlueFlexibleAsset -Data <Object> -FilterFlexibleAssetTypeId <long>
  -FilterOrganizationId <long> [-FilterArchived <bool>] [-FilterId <long>] [-FilterName <string>]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Remove-ITGlueFlexibleAsset [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueFlexibleAsset [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -146,7 +146,7 @@ HelpMessage: ''
 
 ### -FilterArchived
 
-Filter by archived
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -167,7 +167,7 @@ HelpMessage: ''
 
 ### -FilterFlexibleAssetTypeId
 
-Filter by flexible asset type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -188,7 +188,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -211,6 +211,8 @@ HelpMessage: ''
 
 exact match only
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -230,7 +232,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

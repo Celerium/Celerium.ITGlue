@@ -46,14 +46,16 @@ function Get-ITGlueUserMetric {
     .PARAMETER FilterDate
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
+        Notes: Comma separated values
+
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterResourceType
-        Filter by resource type
+        Notes: Comma separated values
 
     .PARAMETER FilterUserId
-        Filter by user id
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -67,6 +69,9 @@ function Get-ITGlueUserMetric {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'id', 'created', 'viewed', 'edited', 'deleted', 'date'
+
+        Allowed values:
+        'id', '-id', 'created', '-created', 'viewed', '-viewed', 'edited', '-edited', 'deleted', '-deleted', 'date', '-date'
 
     .PARAMETER AllResults
         Returns all items from the endpoint by requesting every page of the results
@@ -118,11 +123,12 @@ function Get-ITGlueUserMetric {
 
         [Parameter(Mandatory = $false)]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({ @('id', 'created', 'viewed', 'edited', 'deleted', 'date', '-id', '-created', '-viewed', '-edited', '-deleted', '-date') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('id', '-id', 'created', '-created', 'viewed', '-viewed', 'edited', '-edited', 'deleted', '-deleted', 'date', '-date')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false)]
         [switch]$AllResults,

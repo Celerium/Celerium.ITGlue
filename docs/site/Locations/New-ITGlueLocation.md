@@ -21,13 +21,14 @@ Create a location / Create a location for a particular organization
 ### Create (Default)
 
 ```
-New-ITGlueLocation -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueLocation -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGlueLocation [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

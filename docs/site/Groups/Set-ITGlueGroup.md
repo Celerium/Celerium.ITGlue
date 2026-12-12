@@ -22,12 +22,13 @@ Bulk update groups / Update group
 
 ```
 Set-ITGlueGroup -Data <Object> [-FilterName <string>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueGroup [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueGroup [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -188,7 +189,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String

@@ -22,13 +22,13 @@ List all operating systems / Retrieve an operating system
 
 ```
 Get-ITGlueOperatingSystem [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueOperatingSystem [-Id] <long> [-Raw]
+Get-ITGlueOperatingSystem [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -165,6 +165,8 @@ HelpMessage: ''
 
 exact match only
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -274,8 +276,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

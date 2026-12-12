@@ -21,13 +21,14 @@ List all attachments for a specific resource / Retrieve a specific attachment
 ### List (Default)
 
 ```
-Get-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Raw]
+Get-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
 Get-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Id] <long> [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -43,10 +43,10 @@ function Remove-ITGluePasswordFolder {
           - id (integer)
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterParentId
-        Filter by parent id
+        Notes: Comma separated values
 
     .PARAMETER Raw
         Returns the full API response (data, meta, links, & included) instead of only the data

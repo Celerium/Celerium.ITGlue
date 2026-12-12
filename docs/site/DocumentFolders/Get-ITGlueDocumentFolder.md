@@ -22,13 +22,15 @@ List all document folders for a particular organization / Retrieve a document fo
 
 ```
 Get-ITGlueDocumentFolder [-OrganizationId] <long> [-FilterId <long>] [-FilterParentId <long>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-WithTotalDocumentsCount <bool>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGlueDocumentFolder [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueDocumentFolder [-OrganizationId] <long> [-Id] <long> [-WithTotalDocumentsCount <bool>]
+ [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -51,6 +53,16 @@ filter[parent_id]=<id>        - returns direct child folders of the given parent
 
 Note: Only a single value is accepted; comma-separated values are ignored and return empty results
 
+Document counts:
+
+documents-count        - non-archived documents directly in the folder
+total-documents-count  - non-archived documents in the folder and all of its subfolders,
+                         the number shown in the web Documents list.
+                         Only returned when with_total_documents_count=true is passed.
+
+Both counts include documents in the Recycle Bin, as the web does.
+Like the web, total-documents-count only adds up the subfolders the requesting user can see, the same folders this endpoint lists: restricted subfolders the user has no access to, and the folders under them, are not counted.
+
 Example return value:
 
 {
@@ -69,7 +81,8 @@ Example return value:
         "parent-id": null,
         "created-at": "2019-07-29T14:36:37.000Z",
         "updated-at": "2019-07-29T14:36:37.000Z",
-        "documents-count": 1
+        "documents-count": 1,
+        "total-documents-count": 3
       }
     },
     {
@@ -86,7 +99,8 @@ Example return value:
         "parent-id": 1,
         "created-at": "2019-07-30T14:36:37.000Z",
         "updated-at": "2019-07-30T14:36:37.000Z",
-        "documents-count": 2
+        "documents-count": 2,
+        "total-documents-count": 2
       }
     }
   ]
@@ -95,6 +109,7 @@ Example return value:
 Parameter set [ ByOrganizationById ] - The Get-ITGlueDocumentFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/document_folders/{id} endpoint (Retrieve a document folder for a particular organization)
 
 Returns the details of an existing document folder.
+total-documents-count is only returned when with_total_documents_count=true is passed.
 
 Example return value:
 
@@ -113,7 +128,8 @@ Example return value:
       "parent-id": 1,
       "created-at": "2019-07-30T14:36:37.000Z",
       "updated-at": "2019-07-30T14:36:37.000Z",
-      "documents-count": 2
+      "documents-count": 2,
+      "total-documents-count": 2
     }
   }
 },
@@ -193,7 +209,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -214,7 +230,7 @@ HelpMessage: ''
 
 ### -FilterParentId
 
-Filter by parent id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -260,8 +276,11 @@ Notes: Comma separated values
 
 Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
+Allowed values:
+'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -376,12 +395,45 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WithTotalDocumentsCount
+
+When true, adds 'total-documents-count' to each folder: non-archived documents in the folder
+
+and all subfolders the user can see.
+
+```yaml
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases:
+- with_total_documents_count
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
 - Name: ByOrganization
   Position: Named
   IsRequired: false

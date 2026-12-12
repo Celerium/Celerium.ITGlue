@@ -97,19 +97,19 @@ function Set-ITGlueDocument {
           - public (boolean)
           - restricted (boolean)
 
+    .PARAMETER Id
+        Defines the ID of the item
+
     .PARAMETER OrganizationId
         Only required for nested relationships route
 
         Notes: Must be a valid Organization Id in your Account
 
-    .PARAMETER Id
-        Defines the ID of the item
-
     .PARAMETER Raw
         Returns the full API response (data, meta, links, & included) instead of only the data
 
     .EXAMPLE
-        Set-ITGlueDocument -Data @{} -OrganizationId 12345 -WhatIf
+        Set-ITGlueDocument -Data @{} -WhatIf
 
         Shows the PATCH request to the /documents endpoint without sending it
 
@@ -134,16 +134,15 @@ function Set-ITGlueDocument {
 
     [CmdletBinding(DefaultParameterSetName = 'BulkUpdate', SupportsShouldProcess = $true, ConfirmImpact = 'High')]
     param (
-        [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
-        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
-        [Alias('organization_id')]
-        [ValidateNotNullOrEmpty()]
-        [int64]$OrganizationId,
-
         [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $true, Position = 1, ValueFromPipeline = $true, ParameterSetName = 'ByOrganizationById')]
         [ValidateNotNullOrEmpty()]
         [int64]$Id,
+
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ByOrganizationById')]
+        [Alias('organization_id')]
+        [ValidateNotNullOrEmpty()]
+        [int64]$OrganizationId,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'BulkUpdate')]
         [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
@@ -181,7 +180,7 @@ function Set-ITGlueDocument {
             }
             default {
                 $ResourceUri = "/documents"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data' -NameMap @{ 'OrganizationId' = 'organization_id' }
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'Data'
                 if ($PSBoundParameters.ContainsKey('Data')) { $HasData = $true; $RequestData = $Data }
             }
         }

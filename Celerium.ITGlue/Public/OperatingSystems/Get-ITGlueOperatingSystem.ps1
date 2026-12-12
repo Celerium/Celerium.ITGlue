@@ -71,6 +71,8 @@ function Get-ITGlueOperatingSystem {
     .PARAMETER FilterName
         exact match only
 
+        Notes: Comma separated values
+
     .PARAMETER PageNumber
         Defines the page number to return
 
@@ -83,6 +85,9 @@ function Get-ITGlueOperatingSystem {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -138,11 +143,12 @@ function Get-ITGlueOperatingSystem {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

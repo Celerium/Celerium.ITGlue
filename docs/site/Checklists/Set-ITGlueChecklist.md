@@ -21,25 +21,27 @@ Update multiple checklists / Update multiple checklists for a particular organiz
 ### BulkUpdate (Default)
 
 ```
-Set-ITGlueChecklist -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueChecklist -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGlueChecklist [-OrganizationId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 Set-ITGlueChecklist [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueChecklist [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueChecklist [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

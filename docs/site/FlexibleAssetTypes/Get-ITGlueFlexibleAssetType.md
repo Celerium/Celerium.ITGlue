@@ -22,14 +22,14 @@ List all flexible asset types / Retrieve a flexible asset type
 
 ```
 Get-ITGlueFlexibleAssetType [-FilterEnabled <bool>] [-FilterIcon <string>] [-FilterId <long>]
- [-FilterName <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+ [-FilterName <string>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueFlexibleAssetType [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueFlexibleAssetType [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -416,7 +416,7 @@ HelpMessage: ''
 
 ### -FilterEnabled
 
-Filter by enabled
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -437,7 +437,7 @@ HelpMessage: ''
 
 ### -FilterIcon
 
-Filter by icon
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -458,7 +458,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -479,7 +479,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -525,8 +525,11 @@ Notes: Comma separated values
 
 Allowed values: 'flexible_asset_fields'
 
+Allowed values:
+'flexible_asset_fields'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -619,8 +622,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'id', 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'id', '-id', 'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

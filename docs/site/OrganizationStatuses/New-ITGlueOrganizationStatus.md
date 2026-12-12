@@ -21,7 +21,7 @@ Create an organization status
 ### __AllParameterSets
 
 ```
-New-ITGlueOrganizationStatus [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueOrganizationStatus [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

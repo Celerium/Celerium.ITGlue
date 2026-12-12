@@ -22,20 +22,21 @@ Update multiple configuration interfaces / Update a configuration interface
 
 ```
 Set-ITGlueConfigurationInterface -Data <Object> [-FilterId <long>] [-FilterIpAddress <string>]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByConfigurationById
 
 ```
 Set-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> -Data <Object> [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
 Set-ITGlueConfigurationInterface [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -252,7 +253,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -273,7 +274,7 @@ HelpMessage: ''
 
 ### -FilterIpAddress
 
-Filter by ip address
+Notes: Comma separated values
 
 ```yaml
 Type: System.String

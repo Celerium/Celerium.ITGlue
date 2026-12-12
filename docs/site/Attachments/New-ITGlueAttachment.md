@@ -22,7 +22,7 @@ Create an attachment for a specific object ID
 
 ```
 New-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -134,11 +134,6 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
-
-Body properties:
-- type (string) - attachments
-- attributes (object):
-  - attachment (string) - Can be an uploaded file if multipart is used, or a JSON with Base64 encoded content as following:
 
 ```yaml
 Type: System.Object

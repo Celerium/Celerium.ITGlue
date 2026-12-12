@@ -21,7 +21,7 @@ Delete the given organization status
 ### __AllParameterSets
 
 ```
-Remove-ITGlueOrganizationStatus [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueOrganizationStatus [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

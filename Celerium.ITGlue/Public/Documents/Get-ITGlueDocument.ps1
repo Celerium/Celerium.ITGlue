@@ -8,6 +8,21 @@ function Get-ITGlueDocument {
 
         Returns a list of documents for a specified organization.
 
+        Sub-documents (documents created inside another document) have no folder of their own: they belong to the folder of their parent. Each document has a document-id attribute: null for a top-level document, or the id of the parent document for a sub-document.
+
+        Sub-documents in the list:
+
+        Root list (filter[document_folder_id] omitted or 0)  - top-level documents only
+        filter[document_folder_id]=<id> (or a list of ids)   - documents in the folder(s) and their sub-documents
+        filter[document_folder_id]=null                      - all documents, sub-documents included
+
+        Filtering by document_id:
+
+        Omit filter[document_id]       - the defaults above
+        filter[document_id]=null       - top-level documents only (also 0); excludes sub-documents in folders too
+        filter[document_id]=<id>       - only the sub-documents of that document. filter[document_folder_id]
+                                         is ignored, because sub-documents have no folder of their own.
+
         Filtering by document_folder_id:
 
         Omit filter[document_folder_id]        - returns only root-level documents
@@ -46,6 +61,7 @@ function Get-ITGlueDocument {
                 "updated-at": "2023-08-01T19:53:37.000Z",
                 "public": false,
                 "document-folder-id": null,
+                "document-id": null,
                 "is-uploaded": false,
                 "user-id": 1,
                 "published-by": 1,
@@ -71,6 +87,7 @@ function Get-ITGlueDocument {
                   "updated-at": "2023-07-27T21:37:43.000Z",
                   "public": false,
                   "document-folder-id": null,
+                  "document-id": null,
                   "is-uploaded": false,
                   "user-id": 1,
                   "published-by": 1,
@@ -113,6 +130,7 @@ function Get-ITGlueDocument {
               "updated-at": "2021-01-28T23:50:22.000Z",
               "public": false,
               "document-folder-id": null,
+              "document-id": null,
               "is-uploaded": false,
               "user-id": 1,
               "published-by": 1,
@@ -253,6 +271,7 @@ function Get-ITGlueDocument {
               "updated-at": "2021-01-28T23:50:22.000Z",
               "public": false,
               "document-folder-id": null,
+              "document-id": null,
               "is-uploaded": false,
               "user-id": 1,
               "published-by": 1,
@@ -371,10 +390,13 @@ function Get-ITGlueDocument {
         Notes: Must be a valid Organization Id in your Account
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterDocumentFolderId
-        Filter by document folder id
+        Notes: Comma separated values
+
+    .PARAMETER FilterDocumentId
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -389,6 +411,9 @@ function Get-ITGlueDocument {
 
         Allowed values: 'name', 'created_at', 'updated_at'
 
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
     .PARAMETER Id
         Defines the ID of the item
 
@@ -396,6 +421,9 @@ function Get-ITGlueDocument {
         Notes: Comma separated values
 
         Allowed values: 'attachments', 'related_items'
+
+        Allowed values:
+        'attachments', 'related_items'
 
     .PARAMETER AllResults
         Returns all items from the endpoint by requesting every page of the results
@@ -459,21 +487,25 @@ function Get-ITGlueDocument {
         [int64]$FilterDocumentFolderId,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [int64]$FilterDocumentId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('attachments', 'related_items') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('attachments', 'related_items')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [switch]$AllResults,
@@ -504,7 +536,7 @@ function Get-ITGlueDocument {
             }
             default {
                 $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/documents"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterDocumentFolderId' = 'filter[document_folder_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterArchived' = 'filter[archived]'; 'FilterDocumentFolderId' = 'filter[document_folder_id]'; 'FilterDocumentId' = 'filter[document_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
                 if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }

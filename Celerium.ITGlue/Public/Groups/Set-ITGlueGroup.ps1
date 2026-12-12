@@ -82,7 +82,7 @@ function Set-ITGlueGroup {
           - name (string) - Name of the group
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

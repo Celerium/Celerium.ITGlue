@@ -21,14 +21,14 @@ List all groups in your account / Retrieve a group
 ### List (Default)
 
 ```
-Get-ITGlueGroup [-FilterName <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+Get-ITGlueGroup [-FilterName <string>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueGroup [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueGroup [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -161,7 +161,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -207,8 +207,11 @@ Notes: Comma separated values
 
 Allowed values: 'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
 
+Allowed values:
+'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -301,8 +304,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

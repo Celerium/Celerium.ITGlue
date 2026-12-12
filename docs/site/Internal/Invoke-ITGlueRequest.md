@@ -22,7 +22,7 @@ Makes an API request to the ITGlue API
 
 ```
 Invoke-ITGlueRequest [[-Method] <string>] [-ResourceURI] <string> [[-UriFilter] <hashtable>]
- [[-Headers] <hashtable>] [[-Data] <Object>] [-AllResults] [-Raw]
+ [[-Headers] <hashtable>] [[-Data] <Object>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

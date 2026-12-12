@@ -168,7 +168,7 @@ function Set-ITGlueUser {
         - type (string) - users
         - attributes (object):
           - all_organizations (boolean) - Whether the user has access to all organizations. Requires administrator or manager with all_organizations permissions.
-          - id (string) - The ID of the user to update
+          - id (integer) - The ID of the user to update
 
     .PARAMETER Id
         Defines the ID of the item

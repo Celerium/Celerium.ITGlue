@@ -21,7 +21,7 @@ Removes the ITGlue base URI global variable
 ### Destroy (Default)
 
 ```
-Remove-ITGlueBaseURI [-WhatIf] [-Confirm]
+Remove-ITGlueBaseURI [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

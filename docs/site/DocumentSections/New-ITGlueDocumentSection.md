@@ -22,6 +22,7 @@ Create a new section
 
 ```
 New-ITGlueDocumentSection [-DocumentId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

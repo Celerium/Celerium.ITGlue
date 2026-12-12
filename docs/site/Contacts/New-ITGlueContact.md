@@ -21,13 +21,14 @@ Create a contact / Create a contact for a particular organization
 ### Create (Default)
 
 ```
-New-ITGlueContact -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueContact -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGlueContact [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

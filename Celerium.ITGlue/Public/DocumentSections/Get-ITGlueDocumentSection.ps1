@@ -233,18 +233,21 @@ function Get-ITGlueDocumentSection {
         Required for nested relationships route
 
     .PARAMETER FilterDocumentId
-        Filter by document id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterResourceType
-        Filter by resource type
+        Notes: Comma separated values
 
     .PARAMETER Sort
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'sort', 'id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'sort', '-sort', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -292,8 +295,8 @@ function Get-ITGlueDocumentSection {
         [string]$FilterResourceType,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByDocument')]
-        [ArgumentCompleter({ @('sort', 'id', 'created_at', 'updated_at', '-sort', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('sort', '-sort', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false)]
         [switch]$Raw

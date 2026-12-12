@@ -22,13 +22,13 @@ List all sections for a document / Retrieve a specific section
 
 ```
 Get-ITGlueDocumentSection [-DocumentId] <long> [-FilterDocumentId <long>] [-FilterId <long>]
- [-FilterResourceType <string>] [-Sort <string>] [-Raw]
+ [-FilterResourceType <string>] [-Sort <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ### ByDocumentById
 
 ```
-Get-ITGlueDocumentSection [-DocumentId] <long> [-Id] <long> [-Raw]
+Get-ITGlueDocumentSection [-DocumentId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -315,7 +315,7 @@ HelpMessage: ''
 
 ### -FilterDocumentId
 
-Filter by document id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -336,7 +336,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -357,7 +357,7 @@ HelpMessage: ''
 
 ### -FilterResourceType
 
-Filter by resource type
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -424,8 +424,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'sort', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'sort', '-sort', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

@@ -248,7 +248,7 @@ Create a exports
 
 ### [New-ITGlueFlexibleAsset](site/FlexibleAssets/New-ITGlueFlexibleAsset.md)
 
-Create a flexible asset / POST /organizations/{organization_id}/relationships/flexible_assets
+Create a flexible asset
 
 ### [New-ITGlueFlexibleAssetField](site/FlexibleAssetFields/New-ITGlueFlexibleAssetField.md)
 

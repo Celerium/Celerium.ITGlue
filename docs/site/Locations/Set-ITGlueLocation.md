@@ -24,18 +24,20 @@ Update multiple locations / Update a location / Update a location for a particul
 Set-ITGlueLocation -Data <Object> [-FilterCity <string>] [-FilterCountryId <long>]
  [-FilterId <long>] [-FilterName <string>] [-FilterOrganizationId <long>] [-FilterPsaId <string>]
  [-FilterPsaIntegrationType <string>] [-FilterRegionId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGlueLocation [-OrganizationId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueLocation [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueLocation [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -225,7 +227,7 @@ HelpMessage: ''
 
 ### -FilterCity
 
-Filter by city
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -246,7 +248,7 @@ HelpMessage: ''
 
 ### -FilterCountryId
 
-Filter by country id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -267,7 +269,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -288,7 +290,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -309,7 +311,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -332,6 +334,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for psa_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -351,7 +355,7 @@ HelpMessage: ''
 
 ### -FilterPsaIntegrationType
 
-Filter by psa integration type
+Notes: Comma separated values
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -375,7 +379,7 @@ HelpMessage: ''
 
 ### -FilterRegionId
 
-Filter by region id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

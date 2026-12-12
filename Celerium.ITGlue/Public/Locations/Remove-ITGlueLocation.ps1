@@ -63,34 +63,38 @@ function Remove-ITGlueLocation {
           - id (integer)
 
     .PARAMETER FilterCity
-        Filter by city
+        Notes: Comma separated values
 
     .PARAMETER FilterCountryId
-        Filter by country id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterRegionId
-        Filter by region id
+        Notes: Comma separated values
 
     .PARAMETER OrganizationId
-        Defines the ID of the organization
+        Only required for nested relationships route.
+
+        Notes: Must be a valid organization ID in your account.
 
     .PARAMETER Id
         Defines the ID of the item

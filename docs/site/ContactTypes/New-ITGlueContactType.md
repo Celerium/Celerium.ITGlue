@@ -21,7 +21,7 @@ Create a new contact type
 ### __AllParameterSets
 
 ```
-New-ITGlueContactType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueContactType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

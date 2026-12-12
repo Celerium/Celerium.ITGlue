@@ -21,20 +21,22 @@ Update multiple passwords / Update a password / Update a password for a particul
 ### BulkUpdate (Default)
 
 ```
-Set-ITGluePassword -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGluePassword -Data <Object> [-CopilotSmartAssist <bool>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGluePassword [-OrganizationId] <long> [-Id] <long> -Data <Object> [-ShowPassword <bool>]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
 Set-ITGluePassword [-Id] <long> -Data <Object> [-ShowPassword <bool>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -158,6 +160,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -CopilotSmartAssist
+
+Set to true for Copilot Smart Assist initiated bulk updates so activity logs reflect that context.
+
+May also be sent at the JSON body root.
+
+```yaml
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases:
+- copilot_smart_assist
+ParameterSets:
+- Name: BulkUpdate
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -Data
 
 Defines the data of the JSON:API request body.
@@ -165,6 +191,26 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
+
+Body properties:
+- type (string) - passwords
+- attributes (object):
+  - archived (boolean)
+  - autofill_selectors (string) - Used for identification of fields for password autofill
+  - generated_password_type (string) - This value indicates if the user is using the complex password feature, and if the password is complex or pronounceable.
+  - id (integer) - Required identifier for bulk updates
+  - is_live (boolean) - Used for understanding - is this a live version of the password or not.
+  - name (string)
+  - notes (string)
+  - organization_id (integer) - Not required when using nested relationship routes
+  - otp_secret (string) - One Time Password secret
+  - password (string)
+  - password_category_id (integer)
+  - password_updated_at (string) - Date the password last changed
+  - restricted (boolean)
+  - shareable (boolean) - Indicates if password is can be shared with Secure Password Sharing feature.
+  - url (string)
+  - username (string)
 
 ```yaml
 Type: System.Object

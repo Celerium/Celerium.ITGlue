@@ -22,6 +22,7 @@ Update an organization status
 
 ```
 Set-ITGlueOrganizationStatus [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

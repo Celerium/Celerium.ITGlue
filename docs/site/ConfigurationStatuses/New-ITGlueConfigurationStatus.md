@@ -21,7 +21,7 @@ Create a configuration status
 ### __AllParameterSets
 
 ```
-New-ITGlueConfigurationStatus [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueConfigurationStatus [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

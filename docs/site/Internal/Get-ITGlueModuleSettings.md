@@ -22,7 +22,7 @@ Gets the saved ITGlue configuration settings
 
 ```
 Get-ITGlueModuleSettings [[-ITGlueConfigPath] <string>] [[-ITGlueConfigFile] <string>]
- [-OpenConfigFile]
+ [-OpenConfigFile] [<CommonParameters>]
 ```
 
 ## ALIASES

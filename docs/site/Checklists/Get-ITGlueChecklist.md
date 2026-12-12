@@ -21,27 +21,30 @@ List all checklists in your account / List all checklists for a particular organ
 ### List (Default)
 
 ```
-Get-ITGlueChecklist [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+Get-ITGlueChecklist [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string[]>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGlueChecklist [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueChecklist [-OrganizationId] <long> [-Id] <long> [-Include <string[]>] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 Get-ITGlueChecklist [-OrganizationId] <long> [-FilterId <long>] [-FilterOrganizationId <long>]
- [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults]
+ [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueChecklist [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueChecklist [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -166,7 +169,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -193,7 +196,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -251,8 +254,11 @@ Notes: Comma separated values
 
 Allowed values: 'attachments', 'checklist_tasks', 'user_resource_accesses', 'group_resource_accesses'
 
+Allowed values:
+'attachments', 'checklist_tasks', 'user_resource_accesses', 'group_resource_accesses'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -399,8 +405,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'completed', 'created_at', 'updated_at'
 
+Allowed values:
+'completed', '-completed', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

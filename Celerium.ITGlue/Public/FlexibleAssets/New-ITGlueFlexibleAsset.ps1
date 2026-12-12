@@ -1,7 +1,7 @@
 function New-ITGlueFlexibleAsset {
 <#
     .SYNOPSIS
-        Create a flexible asset / POST /organizations/{organization_id}/relationships/flexible_assets
+        Create a flexible asset
 
     .DESCRIPTION
         Parameter set [ Create ] - The New-ITGlueFlexibleAsset cmdlet invokes the POST method of the /flexible_assets endpoint (Create a flexible asset)
@@ -81,7 +81,7 @@ function New-ITGlueFlexibleAsset {
         -F "data[attributes][traits][file]=@test.png" \
         http://api.itglue.com/api/flexible_assets
 
-        Parameter set [ ByOrganization ] - The New-ITGlueFlexibleAsset cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/flexible_assets endpoint (POST /organizations/{organization_id}/relationships/flexible_assets)
+        Parameter set [ ByOrganization ] - The New-ITGlueFlexibleAsset cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/flexible_assets endpoint (Create a flexible asset)
 
         Creates a new flexible asset.
 

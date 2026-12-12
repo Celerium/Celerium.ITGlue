@@ -22,14 +22,14 @@ Update multiple document folders / Update a document folder for a particular org
 
 ```
 Set-ITGlueDocumentFolder -Data <Object> [-FilterId <long>] [-FilterParentId <long>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGlueDocumentFolder [-OrganizationId] <long> [-Id] <long> [-Data <Object>] [-NewName <string>]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -176,7 +176,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -197,7 +197,7 @@ HelpMessage: ''
 
 ### -FilterParentId
 
-Filter by parent id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

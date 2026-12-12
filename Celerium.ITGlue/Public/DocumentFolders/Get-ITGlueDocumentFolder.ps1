@@ -17,6 +17,15 @@ function Get-ITGlueDocumentFolder {
 
         Note: Only a single value is accepted; comma-separated values are ignored and return empty results
 
+        Document counts:
+
+        documents-count        - non-archived documents directly in the folder
+        total-documents-count  - non-archived documents in the folder and all of its subfolders,
+                                 the number shown in the web Documents list.
+                                 Only returned when with_total_documents_count=true is passed.
+
+        Both counts include documents in the Recycle Bin, as the web does. Like the web, total-documents-count only adds up the subfolders the requesting user can see, the same folders this endpoint lists: restricted subfolders the user has no access to, and the folders under them, are not counted.
+
         Example return value:
 
         {
@@ -35,7 +44,8 @@ function Get-ITGlueDocumentFolder {
                 "parent-id": null,
                 "created-at": "2019-07-29T14:36:37.000Z",
                 "updated-at": "2019-07-29T14:36:37.000Z",
-                "documents-count": 1
+                "documents-count": 1,
+                "total-documents-count": 3
               }
             },
             {
@@ -52,7 +62,8 @@ function Get-ITGlueDocumentFolder {
                 "parent-id": 1,
                 "created-at": "2019-07-30T14:36:37.000Z",
                 "updated-at": "2019-07-30T14:36:37.000Z",
-                "documents-count": 2
+                "documents-count": 2,
+                "total-documents-count": 2
               }
             }
           ]
@@ -60,7 +71,7 @@ function Get-ITGlueDocumentFolder {
 
         Parameter set [ ByOrganizationById ] - The Get-ITGlueDocumentFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/document_folders/{id} endpoint (Retrieve a document folder for a particular organization)
 
-        Returns the details of an existing document folder.
+        Returns the details of an existing document folder. total-documents-count is only returned when with_total_documents_count=true is passed.
 
         Example return value:
 
@@ -79,7 +90,8 @@ function Get-ITGlueDocumentFolder {
               "parent-id": 1,
               "created-at": "2019-07-30T14:36:37.000Z",
               "updated-at": "2019-07-30T14:36:37.000Z",
-              "documents-count": 2
+              "documents-count": 2,
+              "total-documents-count": 2
             }
           }
         },
@@ -102,10 +114,10 @@ function Get-ITGlueDocumentFolder {
         Only required for nested relationships route
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterParentId
-        Filter by parent id
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -120,6 +132,14 @@ function Get-ITGlueDocumentFolder {
 
         Allowed values: 'name', 'created_at', 'updated_at'
 
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
+    .PARAMETER WithTotalDocumentsCount
+        When true, adds 'total-documents-count' to each folder: non-archived documents in the folder
+
+        and all subfolders the user can see.
+
     .PARAMETER Id
         Defines the ID of the item
 
@@ -127,6 +147,9 @@ function Get-ITGlueDocumentFolder {
         Notes: Comma separated values
 
         Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+
+        Allowed values:
+        'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
     .PARAMETER AllResults
         Returns all items from the endpoint by requesting every page of the results
@@ -188,15 +211,21 @@ function Get-ITGlueDocumentFolder {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [Alias('with_total_documents_count')]
+        [bool]$WithTotalDocumentsCount,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [switch]$AllResults,
@@ -219,11 +248,11 @@ function Get-ITGlueDocumentFolder {
         switch ($PSCmdlet.ParameterSetName) {
             'ByOrganizationById' {
                 $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/document_folders/$([System.Uri]::EscapeDataString($Id))"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id' -NameMap @{ 'WithTotalDocumentsCount' = 'with_total_documents_count' }
             }
             default {
                 $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/document_folders"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]'; 'WithTotalDocumentsCount' = 'with_total_documents_count' }
                 if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }

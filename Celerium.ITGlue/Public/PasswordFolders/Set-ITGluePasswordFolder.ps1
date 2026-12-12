@@ -65,10 +65,10 @@ function Set-ITGluePasswordFolder {
           - restricted (boolean)
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterParentId
-        Filter by parent id
+        Notes: Comma separated values
 
     .PARAMETER OrganizationId
         Only required for nested relationships route

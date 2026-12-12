@@ -22,6 +22,7 @@ Removes the stored ITGlue configuration folder
 
 ```
 Remove-ITGlueModuleSettings [[-ITGlueConfigPath] <string>] [-AndVariables] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

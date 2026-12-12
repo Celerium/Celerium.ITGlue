@@ -22,7 +22,7 @@ Update an related item for a particular resource
 
 ```
 Set-ITGlueRelatedItem [-ResourceType] <string> [-ResourceId] <long> [-Id] <long> -Data <Object>
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -97,6 +97,7 @@ An object with a single data property & a JSON string are sent as is
 Body properties:
 - type (string) - related_items
 - attributes (object):
+  - id (integer)
   - notes (string)
 
 ```yaml

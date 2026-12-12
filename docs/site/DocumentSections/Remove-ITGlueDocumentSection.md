@@ -22,6 +22,7 @@ Delete a section
 
 ```
 Remove-ITGlueDocumentSection [-DocumentId] <long> [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

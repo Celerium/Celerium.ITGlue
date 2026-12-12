@@ -321,21 +321,24 @@ function Get-ITGlueFlexibleAssetType {
         }
 
     .PARAMETER FilterEnabled
-        Filter by enabled
+        Notes: Comma separated values
 
     .PARAMETER FilterIcon
-        Filter by icon
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'flexible_asset_fields'
+
+        Allowed values:
+        'flexible_asset_fields'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -349,6 +352,9 @@ function Get-ITGlueFlexibleAssetType {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'id', 'name', 'created_at', 'updated_at'
+
+        Allowed values:
+        'id', '-id', 'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -409,8 +415,8 @@ function Get-ITGlueFlexibleAssetType {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
-        [ArgumentCompleter({ @('flexible_asset_fields') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('flexible_asset_fields')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, [int64]::MaxValue)]
@@ -418,11 +424,12 @@ function Get-ITGlueFlexibleAssetType {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('id', 'name', 'created_at', 'updated_at', '-id', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('id', '-id', 'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

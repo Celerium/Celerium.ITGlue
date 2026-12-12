@@ -63,37 +63,39 @@ function Remove-ITGlueContact {
           - id (integer)
 
     .PARAMETER FilterContactTypeId
-        Filter by contact type id
+        Notes: Comma separated values
 
     .PARAMETER FilterFirstName
-        Filter by first name
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterImportant
-        Filter by important
+        Notes: Comma separated values
 
     .PARAMETER FilterLastName
-        Filter by last name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPrimaryEmail
-        Filter by primary email
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterTitle
-        Filter by title
+        Notes: Comma separated values
 
     .PARAMETER OrganizationId
         Only required for nested relationships route

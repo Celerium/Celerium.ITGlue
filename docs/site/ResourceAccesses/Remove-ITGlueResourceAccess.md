@@ -22,7 +22,7 @@ Delete multiple resource accesses
 
 ```
 Remove-ITGlueResourceAccess [-ResourceType] <string> [-ResourceId] <long> [-Data <Object>]
- [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

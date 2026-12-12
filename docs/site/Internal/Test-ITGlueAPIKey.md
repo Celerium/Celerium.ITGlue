@@ -21,7 +21,7 @@ Test the ITGlue API key
 ### Test (Default)
 
 ```
-Test-ITGlueAPIKey [[-BaseUri] <string>]
+Test-ITGlueAPIKey [[-BaseUri] <string>] [<CommonParameters>]
 ```
 
 ## ALIASES

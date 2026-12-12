@@ -39,6 +39,8 @@ function Get-ITGlueLog {
     .PARAMETER FilterCreatedAt
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
+        Notes: Comma separated values
+
     .PARAMETER PageNumber
         Notes: Must be a value between 1 and 5 (inclusive).
 
@@ -51,6 +53,9 @@ function Get-ITGlueLog {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'created_at'
+
+        Allowed values:
+        'created_at', '-created_at'
 
     .PARAMETER AllResults
         Returns all items from the endpoint by requesting every page of the results
@@ -88,16 +93,18 @@ function Get-ITGlueLog {
         [string]$FilterCreatedAt,
 
         [Parameter(Mandatory = $false)]
+        [ValidateRange(1, 5)]
         [ValidateRange(1, [int64]::MaxValue)]
         [int64]$PageNumber,
 
         [Parameter(Mandatory = $false)]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false)]
-        [ArgumentCompleter({ @('created_at', '-created_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('created_at', '-created_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false)]
         [switch]$AllResults,

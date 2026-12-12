@@ -21,14 +21,14 @@ Create a flexible asset field / Create a flexible asset field for a particular f
 ### Create (Default)
 
 ```
-New-ITGlueFlexibleAssetField -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueFlexibleAssetField -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByFlexibleAssetType
 
 ```
 New-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -21,7 +21,7 @@ Delete the given configuration type
 ### __AllParameterSets
 
 ```
-Remove-ITGlueConfigurationType [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueConfigurationType [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

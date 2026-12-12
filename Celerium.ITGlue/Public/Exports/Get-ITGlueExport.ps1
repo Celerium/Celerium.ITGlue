@@ -67,7 +67,7 @@ function Get-ITGlueExport {
         }
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -81,6 +81,9 @@ function Get-ITGlueExport {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'created_at', 'updated_at'
+
+        Allowed values:
+        'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -139,11 +142,12 @@ function Get-ITGlueExport {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('created_at', 'updated_at', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [string]$Include,

@@ -22,7 +22,7 @@ Delete multiple password folders for a particular organization
 
 ```
 Remove-ITGluePasswordFolder [-OrganizationId] <long> -Data <Object> [-FilterId <long>]
- [-FilterParentId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [-FilterParentId <long>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -127,7 +127,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -148,7 +148,7 @@ HelpMessage: ''
 
 ### -FilterParentId
 
-Filter by parent id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

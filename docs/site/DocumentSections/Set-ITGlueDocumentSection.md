@@ -22,7 +22,7 @@ Update a section
 
 ```
 Set-ITGlueDocumentSection [-DocumentId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

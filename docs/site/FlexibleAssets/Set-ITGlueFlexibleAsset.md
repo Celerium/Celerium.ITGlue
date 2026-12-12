@@ -21,13 +21,13 @@ Update multiple flexible assets / Update a flexible asset
 ### BulkUpdate (Default)
 
 ```
-Set-ITGlueFlexibleAsset -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueFlexibleAsset -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueFlexibleAsset [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueFlexibleAsset [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

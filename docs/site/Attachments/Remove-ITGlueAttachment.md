@@ -22,7 +22,7 @@ Delete multiple attachments
 
 ```
 Remove-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> -Data <Object> [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

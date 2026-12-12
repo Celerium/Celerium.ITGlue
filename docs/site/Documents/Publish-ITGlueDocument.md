@@ -21,13 +21,14 @@ Publish a document / Publish a document in the specified organization
 ### ById (Default)
 
 ```
-Publish-ITGlueDocument [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Publish-ITGlueDocument [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Publish-ITGlueDocument [-OrganizationId] <long> [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -76,6 +77,7 @@ Example return value:
       "published-at": "2026-01-23T12:00:00.000Z",
       "public": false,
       "document-folder-id": null,
+      "document-id": null,
       "is-uploaded": false,
       "user-id": 1,
       "content": "---\n- id: 109\n  document_id: 8\n  ancestry: \n  resource_id: 39\n  resource_type: Document::Heading\n  sort: 0",
@@ -124,6 +126,7 @@ Example return value:
       "published-at": "2026-01-23T12:00:00.000Z",
       "public": false,
       "document-folder-id": null,
+      "document-id": null,
       "is-uploaded": false,
       "user-id": 1,
       "content": "---\n- id: 109\n  document_id: 8\n  ancestry: \n  resource_id: 39\n  resource_type: Document::Heading\n  sort: 0",

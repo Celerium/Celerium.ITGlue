@@ -21,7 +21,7 @@ Removes the ITGlue API key from the global variable
 ### Destroy (Default)
 
 ```
-Remove-ITGlueAPIKey [-WhatIf] [-Confirm]
+Remove-ITGlueAPIKey [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -21,7 +21,7 @@ Converts uri filter parameters into a query string
 ### __AllParameterSets
 
 ```
-ConvertTo-ITGlueQueryString [[-UriFilter] <hashtable>]
+ConvertTo-ITGlueQueryString [[-UriFilter] <hashtable>] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -27,6 +27,7 @@ Remove-ITGlueOrganization [-Data] <Object> [[-FilterCreatedAt] <string>] [[-Filt
  [[-FilterMyGlueAccountId] <long>] [[-FilterName] <string>] [[-FilterOrganizationStatusId] <long>]
  [[-FilterOrganizationTypeId] <long>] [[-FilterPrimary] <string>] [[-FilterPsaId] <string>]
  [[-FilterPsaIntegrationType] <string>] [[-FilterUpdatedAt] <string>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -138,6 +139,8 @@ The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -157,7 +160,7 @@ HelpMessage: ''
 
 ### -FilterExcludeId
 
-Filter by exclude id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -178,7 +181,7 @@ HelpMessage: ''
 
 ### -FilterExcludeName
 
-Filter by exclude name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -199,7 +202,7 @@ HelpMessage: ''
 
 ### -FilterExcludeOrganizationStatusId
 
-Filter by exclude organization status id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -220,7 +223,7 @@ HelpMessage: ''
 
 ### -FilterExcludeOrganizationTypeId
 
-Filter by exclude organization type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -241,7 +244,7 @@ HelpMessage: ''
 
 ### -FilterGroupId
 
-Filter by group id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -262,7 +265,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -283,7 +286,7 @@ HelpMessage: ''
 
 ### -FilterMyGlueAccountId
 
-Filter by my glue account id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -304,7 +307,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -325,7 +328,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationStatusId
 
-Filter by organization status id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -346,7 +349,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationTypeId
 
-Filter by organization type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -367,7 +370,7 @@ HelpMessage: ''
 
 ### -FilterPrimary
 
-Filter by primary
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -390,6 +393,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for psa_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -409,7 +414,7 @@ HelpMessage: ''
 
 ### -FilterPsaIntegrationType
 
-Filter by psa integration type
+Notes: Comma separated values
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -437,6 +442,8 @@ The specified string must be a date range and comma-separated as 'start_date, en
 The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
+
+Notes: Comma separated values
 
 ```yaml
 Type: System.String

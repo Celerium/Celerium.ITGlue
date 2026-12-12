@@ -63,37 +63,39 @@ function Remove-ITGlueConfiguration {
           - id (integer)
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterAssetTag
-        Filter by asset tag
+        Notes: Comma separated values
 
     .PARAMETER FilterConfigurationStatusId
-        Filter by configuration status id
+        Notes: Comma separated values
 
     .PARAMETER FilterConfigurationTypeId
-        Filter by configuration type id
+        Notes: Comma separated values
 
     .PARAMETER FilterContactId
-        Filter by contact id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterMacAddress
-        Filter by mac address
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -101,17 +103,19 @@ function Remove-ITGlueConfiguration {
     .PARAMETER FilterRmmId
         Notes: This must be accompanied by the filter for rmm_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterRmmIntegrationType
-        Filter by rmm integration type
+        Notes: Comma separated values
 
         Allowed values:
         'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
     .PARAMETER FilterSerialNumber
-        Filter by serial number
+        Notes: Comma separated values
 
     .PARAMETER OrganizationId
-        Defines the ID of the organization
+        Only required for nested relationships route
 
     .PARAMETER Id
         The IDs of the configurations to delete

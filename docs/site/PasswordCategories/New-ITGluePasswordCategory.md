@@ -21,7 +21,7 @@ Create a password category
 ### __AllParameterSets
 
 ```
-New-ITGluePasswordCategory [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGluePasswordCategory [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,13 +22,15 @@ List all password folders for a particular organization / Retrieve a password fo
 
 ```
 Get-ITGluePasswordFolder [-OrganizationId] <long> [-FilterId <long>] [-FilterParentId <long>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-WithTotalPasswordsCount <bool>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGluePasswordFolder [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGluePasswordFolder [-OrganizationId] <long> [-Id] <long> [-WithTotalPasswordsCount <bool>]
+ [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -51,6 +53,16 @@ filter[parent_id]=<id>        - returns direct child folders of the given parent
 
 Note: Only a single value is accepted; comma-separated values are ignored and return empty results
 
+Password counts:
+
+passwords-count        - non-archived passwords directly in the folder
+total-passwords-count  - non-archived passwords in the folder and all of its subfolders that the
+                         requesting user can see, the number shown in the web Passwords list.
+                         Only returned when with_total_passwords_count=true is passed.
+
+Like the web, total-passwords-count only counts the passwords the passwords endpoint lists for the requesting user: deleted passwords, restricted passwords the user has no access to and other users' personal passwords are not counted, and neither are passwords in folders the user can't see.
+passwords-count does not check permissions and includes deleted passwords, so for a folder without subfolders it can be higher than total-passwords-count.
+
 Example return value:
 
 {
@@ -69,7 +81,8 @@ Example return value:
         "parent-id": null,
         "created-at": "2019-07-29T14:36:37.000Z",
         "updated-at": "2019-07-29T14:36:37.000Z",
-        "passwords-count": 1
+        "passwords-count": 1,
+        "total-passwords-count": 3
       }
     },
     {
@@ -86,7 +99,8 @@ Example return value:
         "parent-id": 1,
         "created-at": "2019-07-30T14:36:37.000Z",
         "updated-at": "2019-07-30T14:36:37.000Z",
-        "passwords-count": 2
+        "passwords-count": 2,
+        "total-passwords-count": 2
       }
     }
   ]
@@ -95,6 +109,7 @@ Example return value:
 Parameter set [ ByOrganizationById ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint (Retrieve a password folder for a particular organization)
 
 Returns the details of an existing password folder.
+total-passwords-count is only returned when with_total_passwords_count=true is passed.
 
 Example return value:
 
@@ -113,7 +128,8 @@ Example return value:
       "parent-id": 1,
       "created-at": "2019-07-30T14:36:37.000Z",
       "updated-at": "2019-07-30T14:36:37.000Z",
-      "passwords-count": 2
+      "passwords-count": 2,
+      "total-passwords-count": 2
     }
   }
 }
@@ -179,7 +195,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -200,7 +216,7 @@ HelpMessage: ''
 
 ### -FilterParentId
 
-Filter by parent id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -246,8 +262,11 @@ Notes: Comma separated values
 
 Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
+Allowed values:
+'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -362,12 +381,45 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
+- Name: ByOrganization
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WithTotalPasswordsCount
+
+When true, adds 'total-passwords-count' to each folder: non-archived passwords the user can see
+
+in the folder and all subfolders the user can see.
+
+```yaml
+Type: System.Boolean
+DefaultValue: False
+SupportsWildcards: false
+Aliases:
+- with_total_passwords_count
+ParameterSets:
+- Name: ByOrganizationById
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
 - Name: ByOrganization
   Position: Named
   IsRequired: false

@@ -60,14 +60,6 @@ function New-ITGlueRelatedItem {
 
         The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        Body properties:
-        - type (string) - related_items
-        - attributes (object):
-          - destination_id (string)
-          - destination_type (string)
-          - notes (string)
-          - via_copilot (string)
-
     .PARAMETER Raw
         Returns the full API response (data, meta, links, & included) instead of only the data
 

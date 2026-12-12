@@ -22,6 +22,7 @@ Imports the ITGlue BaseURI, API, & JSON configuration information to the current
 
 ```
 Import-ITGlueModuleSettings [[-ITGlueConfigPath] <string>] [[-ITGlueConfigFile] <string>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

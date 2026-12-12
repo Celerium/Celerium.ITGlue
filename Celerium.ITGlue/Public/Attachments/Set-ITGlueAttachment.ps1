@@ -31,7 +31,7 @@ function Set-ITGlueAttachment {
         The resource id of the parent resource.
 
     .PARAMETER Id
-        Defines the ID of the item
+        Attachment ID
 
     .PARAMETER Data
         Defines the data of the JSON:API request body. Accepts a hashtable, an object, or a JSON string
@@ -41,6 +41,7 @@ function Set-ITGlueAttachment {
         Body properties:
         - type (string) - attachments
         - attributes (object):
+          - id (integer)
           - name (string)
 
     .PARAMETER Raw

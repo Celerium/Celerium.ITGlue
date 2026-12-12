@@ -41,6 +41,7 @@ function Set-ITGlueRelatedItem {
         Body properties:
         - type (string) - related_items
         - attributes (object):
+          - id (integer)
           - notes (string)
 
     .PARAMETER Raw

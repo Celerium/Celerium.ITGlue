@@ -21,7 +21,7 @@ Create an organization
 ### __AllParameterSets
 
 ```
-New-ITGlueOrganization [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueOrganization [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

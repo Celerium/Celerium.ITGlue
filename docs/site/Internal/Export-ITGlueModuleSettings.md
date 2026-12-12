@@ -22,6 +22,7 @@ Exports the ITGlue BaseURI, API, & JSON configuration information to file
 
 ```
 Export-ITGlueModuleSettings [[-ITGlueConfigPath] <string>] [[-ITGlueConfigFile] <string>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -21,7 +21,7 @@ Gets the ITGlue API key
 ### Index (Default)
 
 ```
-Get-ITGlueAPIKey [-AsPlainText]
+Get-ITGlueAPIKey [-AsPlainText] [<CommonParameters>]
 ```
 
 ## ALIASES

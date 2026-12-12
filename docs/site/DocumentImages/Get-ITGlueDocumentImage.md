@@ -21,7 +21,7 @@ Retrieve a specific document image
 ### __AllParameterSets
 
 ```
-Get-ITGlueDocumentImage [-Id] <long> [-Raw]
+Get-ITGlueDocumentImage [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

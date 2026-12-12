@@ -21,14 +21,14 @@ List all exports for current account / Retrieve a export
 ### List (Default)
 
 ```
-Get-ITGlueExport [-FilterId <long>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+Get-ITGlueExport [-FilterId <long>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueExport [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueExport [-Id] <long> [-Include <string>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -161,7 +161,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -293,8 +293,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'created_at', 'updated_at'
 
+Allowed values:
+'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

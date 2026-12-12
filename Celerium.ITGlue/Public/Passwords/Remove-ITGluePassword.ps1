@@ -67,28 +67,28 @@ function Remove-ITGluePassword {
           - id (integer)
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterCachedResourceName
-        Filter by cached resource name
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPasswordCategoryId
-        Filter by password category id
+        Notes: Comma separated values
 
     .PARAMETER FilterPasswordFolderId
-        Filter by password folder id
+        Notes: Comma separated values
 
     .PARAMETER FilterUrl
-        Filter by url
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

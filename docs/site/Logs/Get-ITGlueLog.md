@@ -22,7 +22,7 @@ Get the activity logs for most recent 30 days
 
 ```
 Get-ITGlueLog [[-FilterCreatedAt] <string>] [[-PageNumber] <long>] [[-PageSize] <long>]
- [[-Sort] <string>] [-AllResults] [-Raw]
+ [[-Sort] <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -124,6 +124,8 @@ The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -212,8 +214,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'created_at'
 
+Allowed values:
+'created_at', '-created_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

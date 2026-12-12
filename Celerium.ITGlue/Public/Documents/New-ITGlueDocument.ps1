@@ -145,19 +145,6 @@ function New-ITGlueDocument {
 
         The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        Body properties:
-        - type (string) - documents
-        - attributes (object):
-          - archived (boolean)
-          - document_folder_id (integer) - Not permitted in PUT/PATCH, optional in POST
-          - id (integer) - Required identifier for bulk updates
-          - is_uploaded (boolean) - Not permitted in PUT/PATCH, optional in POST
-          - my_glue (boolean)
-          - name (string)
-          - organization_id (integer) - Not required when using nested relationship routes
-          - public (boolean)
-          - restricted (boolean)
-
     .PARAMETER OrganizationId
         Only required for nested relationships route
 

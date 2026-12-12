@@ -22,13 +22,13 @@ List all countries / Retrieve a country
 
 ```
 Get-ITGlueCountry [-FilterIso <string>] [-FilterName <string>] [-PageNumber <long>]
- [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueCountry [-Id] <long> [-Raw]
+Get-ITGlueCountry [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -151,7 +151,7 @@ HelpMessage: ''
 
 ### -FilterIso
 
-Filter by iso
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -173,6 +173,8 @@ HelpMessage: ''
 ### -FilterName
 
 exact match only
+
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -283,8 +285,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

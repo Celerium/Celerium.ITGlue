@@ -154,6 +154,9 @@ function Get-ITGlueFlexibleAsset {
 
         Allowed values: 'adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
 
+        Allowed values:
+        'adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses'
+
     .PARAMETER PageNumber
         Defines the page number to return
 
@@ -166,6 +169,9 @@ function Get-ITGlueFlexibleAsset {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -223,8 +229,8 @@ function Get-ITGlueFlexibleAsset {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
-        [ArgumentCompleter({ @('adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('adapters_resources', 'distinct_remote_assets', 'attachments', 'passwords', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, [int64]::MaxValue)]
@@ -232,11 +238,12 @@ function Get-ITGlueFlexibleAsset {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

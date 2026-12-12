@@ -22,7 +22,7 @@ Update an attachment for a particular resource
 
 ```
 Set-ITGlueAttachment [-ResourceType] <string> [-ResourceId] <long> [-Id] <long> -Data <Object>
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -98,6 +98,7 @@ An object with a single data property & a JSON string are sent as is
 Body properties:
 - type (string) - attachments
 - attributes (object):
+  - id (integer)
   - name (string)
 
 ```yaml
@@ -119,7 +120,7 @@ HelpMessage: ''
 
 ### -Id
 
-Defines the ID of the item
+Attachment ID
 
 ```yaml
 Type: System.Int64

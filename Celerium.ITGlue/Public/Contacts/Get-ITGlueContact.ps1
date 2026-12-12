@@ -363,42 +363,47 @@ function Get-ITGlueContact {
         }
 
     .PARAMETER FilterContactTypeId
-        Filter by contact type id
+        Notes: Comma separated values
 
     .PARAMETER FilterFirstName
-        Filter by first name
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterImportant
-        Filter by important
+        Notes: Comma separated values
 
     .PARAMETER FilterLastName
-        Filter by last name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPrimaryEmail
-        Filter by primary email
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterTitle
-        Filter by title
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses'
+
+        Allowed values:
+        'adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -412,6 +417,9 @@ function Get-ITGlueContact {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'first_name', 'last_name', 'id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'first_name', '-first_name', 'last_name', '-last_name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route
@@ -535,8 +543,8 @@ function Get-ITGlueContact {
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
@@ -546,12 +554,13 @@ function Get-ITGlueContact {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('first_name', 'last_name', 'id', 'created_at', 'updated_at', '-first_name', '-last_name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('first_name', '-first_name', 'last_name', '-last_name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]

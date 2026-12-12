@@ -70,11 +70,6 @@ function New-ITGlueAttachment {
 
         The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        Body properties:
-        - type (string) - attachments
-        - attributes (object):
-          - attachment (string) - Can be an uploaded file if multipart is used, or a JSON with Base64 encoded content as following:
-
     .PARAMETER Raw
         Returns the full API response (data, meta, links, & included) instead of only the data
 

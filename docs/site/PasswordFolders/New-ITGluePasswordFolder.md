@@ -22,7 +22,7 @@ Create a password folder for a particular organization
 
 ```
 New-ITGluePasswordFolder [-OrganizationId] <long> [-Data <Object>] [-Name <string>] [-Restricted]
- [-Raw] [-WhatIf] [-Confirm]
+ [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -110,15 +110,6 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
-
-Body properties:
-- type (string) - password_folders
-- attributes (object):
-  - id (integer) - Required identifier for bulk updates
-  - name (string)
-  - organization_id (integer) - Not required when using nested relationship routes
-  - parent_id (integer)
-  - restricted (boolean)
 
 ```yaml
 Type: System.Object

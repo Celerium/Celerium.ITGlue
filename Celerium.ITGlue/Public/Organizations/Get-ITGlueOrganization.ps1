@@ -113,58 +113,69 @@ function Get-ITGlueOrganization {
     .PARAMETER FilterCreatedAt
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
+        Notes: Comma separated values
+
     .PARAMETER FilterExcludeId
-        Filter by exclude id
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeName
-        Filter by exclude name
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeOrganizationStatusId
-        Filter by exclude organization status id
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeOrganizationTypeId
-        Filter by exclude organization type id
+        Notes: Comma separated values
 
     .PARAMETER FilterGroupId
-        Filter by group id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterMyGlueAccountId
-        Filter by my glue account id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationStatusId
-        Filter by organization status id
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationTypeId
-        Filter by organization type id
+        Notes: Comma separated values
 
     .PARAMETER FilterPrimary
-        Filter by primary
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterRangeMyGlueAccountId
-        Filter by range my glue account id
+        Notes: Comma separated values
+
+        To filter on a specific range, supply two comma-separated values (e.g. "2, 10" is filtering for all that are greater than or equal to 2 and less than or equal to 10). Or, an asterisk ( * ) can filter on values either greater than or equal to (e.g. "2, *"), or less than or equal to ("*, 10")
 
     .PARAMETER FilterUpdatedAt
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
+
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'adapters_resources', 'attachments', 'rmm_companies'
+
+        Allowed values:
+        'adapters_resources', 'attachments', 'rmm_companies'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -178,6 +189,9 @@ function Get-ITGlueOrganization {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id'
+
+        Allowed values:
+        'name', '-name', 'id', '-id', 'updated_at', '-updated_at', 'organization_status_name', '-organization_status_name', 'organization_type_name', '-organization_type_name', 'created_at', '-created_at', 'short_name', '-short_name', 'my_glue_account_id', '-my_glue_account_id'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -268,15 +282,15 @@ function Get-ITGlueOrganization {
         [string]$FilterPsaIntegrationType,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [int64]$FilterRangeMyGlueAccountId,
+        [string]$FilterRangeMyGlueAccountId,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [string]$FilterUpdatedAt,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
-        [ArgumentCompleter({ @('adapters_resources', 'attachments', 'rmm_companies') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('adapters_resources', 'attachments', 'rmm_companies')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, [int64]::MaxValue)]
@@ -284,11 +298,12 @@ function Get-ITGlueOrganization {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id', '-name', '-id', '-updated_at', '-organization_status_name', '-organization_type_name', '-created_at', '-short_name', '-my_glue_account_id') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'id', '-id', 'updated_at', '-updated_at', 'organization_status_name', '-organization_status_name', 'organization_type_name', '-organization_type_name', 'created_at', '-created_at', 'short_name', '-short_name', 'my_glue_account_id', '-my_glue_account_id')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

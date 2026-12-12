@@ -22,7 +22,7 @@ Create a exports
 
 ```
 New-ITGlueExport [[-Data] <Object>] [[-OrganizationId] <long>] [[-ZipPassword] <string>]
- [-IncludeLogs] [-Raw] [-WhatIf] [-Confirm]
+ [-IncludeLogs] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

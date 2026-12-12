@@ -22,7 +22,7 @@ Create resource accesses for a particular resource
 
 ```
 New-ITGlueResourceAccess [-ResourceType] <string> [-ResourceId] <long> [-Data <Object>]
- [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm]
+ [-AccessorType <string>] [-AccessorId <long>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -163,12 +163,6 @@ Accepts a hashtable, an object, or a JSON string
 
 The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }.
 An object with a single data property & a JSON string are sent as is
-
-Body properties:
-- type (string) - resource-accesses
-- attributes (object):
-  - accessor_id (integer)
-  - accessor_type (string)
 
 ```yaml
 Type: System.Object

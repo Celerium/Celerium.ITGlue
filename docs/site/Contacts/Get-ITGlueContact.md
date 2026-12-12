@@ -24,14 +24,15 @@ List all contacts in your account / List all contacts for a particular organizat
 Get-ITGlueContact [-FilterContactTypeId <long>] [-FilterFirstName <string>] [-FilterId <long>]
  [-FilterImportant <bool>] [-FilterLastName <string>] [-FilterOrganizationId <long>]
  [-FilterPrimaryEmail <string>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
- [-FilterTitle <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-FilterTitle <string>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGlueContact [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueContact [-OrganizationId] <long> [-Id] <long> [-Include <string[]>] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
@@ -40,14 +41,15 @@ Get-ITGlueContact [-OrganizationId] <long> [-Id] <long> [-Include <string>] [-Ra
 Get-ITGlueContact [-OrganizationId] <long> [-FilterContactTypeId <long>] [-FilterFirstName <string>]
  [-FilterId <long>] [-FilterImportant <bool>] [-FilterLastName <string>]
  [-FilterOrganizationId <long>] [-FilterPrimaryEmail <string>] [-FilterPsaId <string>]
- [-FilterPsaIntegrationType <string>] [-FilterTitle <string>] [-Include <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-FilterPsaIntegrationType <string>] [-FilterTitle <string>] [-Include <string[]>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueContact [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueContact [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -514,7 +516,7 @@ HelpMessage: ''
 
 ### -FilterContactTypeId
 
-Filter by contact type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -541,7 +543,7 @@ HelpMessage: ''
 
 ### -FilterFirstName
 
-Filter by first name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -568,7 +570,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -595,7 +597,7 @@ HelpMessage: ''
 
 ### -FilterImportant
 
-Filter by important
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -622,7 +624,7 @@ HelpMessage: ''
 
 ### -FilterLastName
 
-Filter by last name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -649,7 +651,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -676,7 +678,7 @@ HelpMessage: ''
 
 ### -FilterPrimaryEmail
 
-Filter by primary email
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -705,6 +707,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for psa_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -730,7 +734,7 @@ HelpMessage: ''
 
 ### -FilterPsaIntegrationType
 
-Filter by psa integration type
+Notes: Comma separated values
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -760,7 +764,7 @@ HelpMessage: ''
 
 ### -FilterTitle
 
-Filter by title
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -818,8 +822,11 @@ Notes: Comma separated values
 
 Allowed values: 'adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses'
 
+Allowed values:
+'adapters_resources', 'location', 'passwords', 'attachments', 'tickets', 'distinct_remote_contacts', 'resource_fields', 'user_resource_accesses', 'group_resource_accesses'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -964,8 +971,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'first_name', 'last_name', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'first_name', '-first_name', 'last_name', '-last_name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

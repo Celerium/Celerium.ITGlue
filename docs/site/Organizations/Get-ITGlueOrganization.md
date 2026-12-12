@@ -26,15 +26,15 @@ Get-ITGlueOrganization [-FilterCreatedAt <string>] [-FilterExcludeId <long>]
  [-FilterExcludeOrganizationTypeId <long>] [-FilterGroupId <long>] [-FilterId <long>]
  [-FilterMyGlueAccountId <long>] [-FilterName <string>] [-FilterOrganizationStatusId <long>]
  [-FilterOrganizationTypeId <long>] [-FilterPrimary <string>] [-FilterPsaId <string>]
- [-FilterPsaIntegrationType <string>] [-FilterRangeMyGlueAccountId <long>]
- [-FilterUpdatedAt <string>] [-Include <string>] [-PageNumber <long>] [-PageSize <long>]
- [-Sort <string>] [-AllResults] [-Raw]
+ [-FilterPsaIntegrationType <string>] [-FilterRangeMyGlueAccountId <string>]
+ [-FilterUpdatedAt <string>] [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>]
+ [-Sort <string[]>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueOrganization [-Id] <long> [-Include <string>] [-Raw]
+Get-ITGlueOrganization [-Id] <long> [-Include <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -217,6 +217,8 @@ The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -236,7 +238,7 @@ HelpMessage: ''
 
 ### -FilterExcludeId
 
-Filter by exclude id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -257,7 +259,7 @@ HelpMessage: ''
 
 ### -FilterExcludeName
 
-Filter by exclude name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -278,7 +280,7 @@ HelpMessage: ''
 
 ### -FilterExcludeOrganizationStatusId
 
-Filter by exclude organization status id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -299,7 +301,7 @@ HelpMessage: ''
 
 ### -FilterExcludeOrganizationTypeId
 
-Filter by exclude organization type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -320,7 +322,7 @@ HelpMessage: ''
 
 ### -FilterGroupId
 
-Filter by group id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -341,7 +343,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -362,7 +364,7 @@ HelpMessage: ''
 
 ### -FilterMyGlueAccountId
 
-Filter by my glue account id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -383,7 +385,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -404,7 +406,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationStatusId
 
-Filter by organization status id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -425,7 +427,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationTypeId
 
-Filter by organization type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -446,7 +448,7 @@ HelpMessage: ''
 
 ### -FilterPrimary
 
-Filter by primary
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -469,6 +471,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for psa_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -488,7 +492,7 @@ HelpMessage: ''
 
 ### -FilterPsaIntegrationType
 
-Filter by psa integration type
+Notes: Comma separated values
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -512,11 +516,16 @@ HelpMessage: ''
 
 ### -FilterRangeMyGlueAccountId
 
-Filter by range my glue account id
+Notes: Comma separated values
+
+To filter on a specific range, supply two comma-separated values (e.g.
+"2, 10" is filtering for all that are greater than or equal to 2 and less than or equal to 10).
+Or, an asterisk ( * ) can filter on values either greater than or equal to (e.g.
+"2, *"), or less than or equal to ("*, 10")
 
 ```yaml
-Type: System.Int64
-DefaultValue: 0
+Type: System.String
+DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -537,6 +546,8 @@ The specified string must be a date range and comma-separated as 'start_date, en
 The dates are UTC.
 Use '*' for unspecified 'start_date' or 'end_date'.
 Date ranges longer than a week may be disallowed for performance reasons.
+
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -582,8 +593,11 @@ Notes: Comma separated values
 
 Allowed values: 'adapters_resources', 'attachments', 'rmm_companies'
 
+Allowed values:
+'adapters_resources', 'attachments', 'rmm_companies'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -676,8 +690,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'id', 'updated_at', 'organization_status_name', 'organization_type_name', 'created_at', 'short_name', 'my_glue_account_id'
 
+Allowed values:
+'name', '-name', 'id', '-id', 'updated_at', '-updated_at', 'organization_status_name', '-organization_status_name', 'organization_type_name', '-organization_type_name', 'created_at', '-created_at', 'short_name', '-short_name', 'my_glue_account_id', '-my_glue_account_id'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

@@ -315,33 +315,36 @@ function Get-ITGluePassword {
         }
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterCachedResourceName
-        Filter by cached resource name
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPasswordCategoryId
-        Filter by password category id
+        Notes: Comma separated values
 
     .PARAMETER FilterPasswordFolderId
-        Filter by password folder id
+        Notes: Comma separated values
 
     .PARAMETER FilterUrl
-        Filter by url
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses'
+
+        Allowed values:
+        'network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -355,6 +358,9 @@ function Get-ITGluePassword {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'username', 'url', 'id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'username', '-username', 'url', '-url', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route
@@ -477,8 +483,8 @@ function Get-ITGluePassword {
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('network_glue_networks', 'attachments', 'rotatable_password', 'updater', 'shared_links', 'active_shared_links', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
@@ -488,12 +494,13 @@ function Get-ITGluePassword {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'username', 'url', 'id', 'created_at', 'updated_at', '-name', '-username', '-url', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'username', '-username', 'url', '-url', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]

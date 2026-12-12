@@ -21,7 +21,7 @@ Update a manufacturer
 ### __AllParameterSets
 
 ```
-Set-ITGlueManufacturer [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueManufacturer [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

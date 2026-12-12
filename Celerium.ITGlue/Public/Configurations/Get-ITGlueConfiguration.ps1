@@ -537,37 +537,39 @@ function Get-ITGlueConfiguration {
         }
 
     .PARAMETER FilterArchived
-        Filter by archived
+        Notes: Comma separated values
 
     .PARAMETER FilterAssetTag
-        Filter by asset tag
+        Notes: Comma separated values
 
     .PARAMETER FilterConfigurationStatusId
-        Filter by configuration status id
+        Notes: Comma separated values
 
     .PARAMETER FilterConfigurationTypeId
-        Filter by configuration type id
+        Notes: Comma separated values
 
     .PARAMETER FilterContactId
-        Filter by contact id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterMacAddress
-        Filter by mac address
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -575,19 +577,24 @@ function Get-ITGlueConfiguration {
     .PARAMETER FilterRmmId
         Notes: This must be accompanied by the filter for rmm_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterRmmIntegrationType
-        Filter by rmm integration type
+        Notes: Comma separated values
 
         Allowed values:
         'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
 
     .PARAMETER FilterSerialNumber
-        Filter by serial number
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses'
+
+        Allowed values:
+        'adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -601,6 +608,9 @@ function Get-ITGlueConfiguration {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route
@@ -741,8 +751,8 @@ function Get-ITGlueConfiguration {
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('adapters_resources', 'configuration_interfaces', 'rmm_records', 'passwords', 'attachments', 'tickets', 'dnet_fa_remote_assets', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
@@ -752,12 +762,13 @@ function Get-ITGlueConfiguration {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'id', 'created_at', 'updated_at', '-name', '-id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]

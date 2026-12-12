@@ -14,20 +14,21 @@ title: New-ITGlueFlexibleAsset
 
 ## SYNOPSIS
 
-Create a flexible asset / POST /organizations/{organization_id}/relationships/flexible_assets
+Create a flexible asset
 
 ## SYNTAX
 
 ### Create (Default)
 
 ```
-New-ITGlueFlexibleAsset -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueFlexibleAsset -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGlueFlexibleAsset [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -119,7 +120,7 @@ curl -v \
 -F "data[attributes][traits][file]=@test.png" \
 http://api.itglue.com/api/flexible_assets
 
-Parameter set [ ByOrganization ] - The New-ITGlueFlexibleAsset cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/flexible_assets endpoint (POST /organizations/{organization_id}/relationships/flexible_assets)
+Parameter set [ ByOrganization ] - The New-ITGlueFlexibleAsset cmdlet invokes the POST method of the /organizations/{organization_id}/relationships/flexible_assets endpoint (Create a flexible asset)
 
 Creates a new flexible asset.
 

@@ -21,7 +21,7 @@ Update a contact type
 ### __AllParameterSets
 
 ```
-Set-ITGlueContactType [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueContactType [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -20,7 +20,6 @@ function Get-ITGlueDomain {
                 "organization-name": "Happy Frog",
                 "resource-url": "https://example.com/1/domains/1",
                 "name": "happyfrog.itglue.com",
-                "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
                 "registrar-name": "MarkMonitor, Inc.",
                 "notes": null,
                 "expires-on": "2020-09-14T04:00:00.000Z",
@@ -35,7 +34,6 @@ function Get-ITGlueDomain {
                 "organization-name": "Kraken Techs",
                 "resource-url": "https://example.com/2/domains/2",
                 "name": "krakentechs.com",
-                "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
                 "registrar-name": "MarkMonitor Inc.",
                 "notes": null,
                 "expires-on": "2020-09-14T00:00:00.000Z",
@@ -61,7 +59,6 @@ function Get-ITGlueDomain {
                 "organization-name": "Happy Frog",
                 "resource-url": "https://example.com/1/domains/1",
                 "name": "happyfrog.itglue.com",
-                "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
                 "registrar-name": "MarkMonitor, Inc.",
                 "notes": null,
                 "expires-on": "2020-09-14T04:00:00.000Z",
@@ -76,7 +73,6 @@ function Get-ITGlueDomain {
                 "organization-name": "Kraken Techs",
                 "resource-url": "https://example.com/2/domains/2",
                 "name": "krakentechs.com",
-                "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
                 "registrar-name": "MarkMonitor Inc.",
                 "notes": null,
                 "expires-on": "2020-09-14T00:00:00.000Z",
@@ -87,15 +83,18 @@ function Get-ITGlueDomain {
         }
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
+
+        Allowed values:
+        'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -109,6 +108,9 @@ function Get-ITGlueDomain {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'created_at', 'updated_at'
+
+        Allowed values:
+        'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route.
@@ -178,8 +180,8 @@ function Get-ITGlueDomain {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
@@ -189,12 +191,13 @@ function Get-ITGlueDomain {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('created_at', 'updated_at', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]

@@ -21,13 +21,13 @@ Bulk update multiple users / Update a user
 ### BulkUpdate (Default)
 
 ```
-Set-ITGlueUser -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueUser -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ITGlueUser [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+Set-ITGlueUser [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -250,7 +250,7 @@ Body properties:
 - attributes (object):
   - all_organizations (boolean) - Whether the user has access to all organizations.
 Requires administrator or manager with all_organizations permissions.
-  - id (string) - The ID of the user to update
+  - id (integer) - The ID of the user to update
 
 ```yaml
 Type: System.Object

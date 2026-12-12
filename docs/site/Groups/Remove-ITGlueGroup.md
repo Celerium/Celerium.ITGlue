@@ -21,7 +21,7 @@ Delete a group
 ### __AllParameterSets
 
 ```
-Remove-ITGlueGroup [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueGroup [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

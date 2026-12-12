@@ -21,15 +21,17 @@ List all domains in your account / List all domains for a particular organizatio
 ### List (Default)
 
 ```
-Get-ITGlueDomain [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+Get-ITGlueDomain [-FilterId <long>] [-FilterOrganizationId <long>] [-Include <string[]>]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 Get-ITGlueDomain [-OrganizationId] <long> [-FilterId <long>] [-FilterOrganizationId <long>]
- [-Include <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-Include <string[]>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults]
+ [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -55,7 +57,6 @@ Example return value:
         "organization-name": "Happy Frog",
         "resource-url": "https://example.com/1/domains/1",
         "name": "happyfrog.itglue.com",
-        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
         "registrar-name": "MarkMonitor, Inc.",
         "notes": null,
         "expires-on": "2020-09-14T04:00:00.000Z",
@@ -70,7 +71,6 @@ Example return value:
         "organization-name": "Kraken Techs",
         "resource-url": "https://example.com/2/domains/2",
         "name": "krakentechs.com",
-        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
         "registrar-name": "MarkMonitor Inc.",
         "notes": null,
         "expires-on": "2020-09-14T00:00:00.000Z",
@@ -96,7 +96,6 @@ Example return value:
         "organization-name": "Happy Frog",
         "resource-url": "https://example.com/1/domains/1",
         "name": "happyfrog.itglue.com",
-        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httphappyfrogcom.png?1488587288",
         "registrar-name": "MarkMonitor, Inc.",
         "notes": null,
         "expires-on": "2020-09-14T04:00:00.000Z",
@@ -111,7 +110,6 @@ Example return value:
         "organization-name": "Kraken Techs",
         "resource-url": "https://example.com/2/domains/2",
         "name": "krakentechs.com",
-        "screenshot": "/system/domains/screenshots/000/000/003/thumb/httpkrakentechscom.png?1488587288",
         "registrar-name": "MarkMonitor Inc.",
         "notes": null,
         "expires-on": "2020-09-14T00:00:00.000Z",
@@ -204,7 +202,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -231,7 +229,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -262,8 +260,11 @@ Notes: Comma separated values
 
 Allowed values: 'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
 
+Allowed values:
+'passwords', 'attachments', 'user_resource_accesses', 'group_resource_accesses'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -392,8 +393,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'created_at', 'updated_at'
 
+Allowed values:
+'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

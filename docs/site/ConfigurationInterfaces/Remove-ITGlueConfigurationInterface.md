@@ -22,7 +22,7 @@ Delete a configuration interface
 
 ```
 Remove-ITGlueConfigurationInterface [-ConfigurationId] <long> [-Id] <long> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -55,7 +55,9 @@ Shows the DELETE request to the /configurations/{configuration_id}/relationships
 
 ### -ConfigurationId
 
-Defines the configuration_id value
+Only required for nested relationships route.
+
+Notes: Must be a valid configuration ID in your account.
 
 ```yaml
 Type: System.Int64

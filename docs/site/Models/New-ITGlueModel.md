@@ -21,13 +21,14 @@ Create a model / Create a model for a particular manufacturer
 ### Create (Default)
 
 ```
-New-ITGlueModel -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueModel -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByManufacturer
 
 ```
 New-ITGlueModel [-ManufacturerId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

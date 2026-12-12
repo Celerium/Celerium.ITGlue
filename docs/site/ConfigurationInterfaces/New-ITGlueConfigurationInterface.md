@@ -21,14 +21,14 @@ Create a configuration interface / Create a configuration interface for a partic
 ### Create (Default)
 
 ```
-New-ITGlueConfigurationInterface -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueConfigurationInterface -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByConfiguration
 
 ```
 New-ITGlueConfigurationInterface [-ConfigurationId] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

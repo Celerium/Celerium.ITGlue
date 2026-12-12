@@ -21,7 +21,7 @@ Shows the ITGlue base URI
 ### Index (Default)
 
 ```
-Get-ITGlueBaseURI
+Get-ITGlueBaseURI [<CommonParameters>]
 ```
 
 ## ALIASES

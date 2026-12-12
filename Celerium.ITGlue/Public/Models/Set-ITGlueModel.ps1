@@ -86,7 +86,7 @@ function Set-ITGlueModel {
           - name (string)
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

@@ -67,12 +67,15 @@ function Get-ITGlueGroup {
         }
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER Include
         Notes: Comma separated values
 
         Allowed values: 'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
+
+        Allowed values:
+        'users', 'organizations', 'resource_type_restrictions', 'my_glue_account'
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -86,6 +89,9 @@ function Get-ITGlueGroup {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -137,8 +143,8 @@ function Get-ITGlueGroup {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ById')]
-        [ArgumentCompleter({ @('users', 'organizations', 'resource_type_restrictions', 'my_glue_account') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('users', 'organizations', 'resource_type_restrictions', 'my_glue_account')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, [int64]::MaxValue)]
@@ -146,11 +152,12 @@ function Get-ITGlueGroup {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

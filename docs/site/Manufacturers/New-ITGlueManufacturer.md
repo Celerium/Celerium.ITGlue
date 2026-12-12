@@ -21,7 +21,7 @@ Create a new manufacturer
 ### __AllParameterSets
 
 ```
-New-ITGlueManufacturer [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueManufacturer [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

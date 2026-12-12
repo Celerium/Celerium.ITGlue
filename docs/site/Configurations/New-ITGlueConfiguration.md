@@ -21,13 +21,14 @@ Create a configuration / Create a configuration for a particular organization
 ### Create (Default)
 
 ```
-New-ITGlueConfiguration -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueConfiguration -Data <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 New-ITGlueConfiguration [-OrganizationId] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

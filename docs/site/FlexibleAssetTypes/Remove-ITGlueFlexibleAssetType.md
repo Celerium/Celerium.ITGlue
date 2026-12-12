@@ -21,7 +21,7 @@ Delete a flexible asset type
 ### __AllParameterSets
 
 ```
-Remove-ITGlueFlexibleAssetType [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueFlexibleAssetType [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

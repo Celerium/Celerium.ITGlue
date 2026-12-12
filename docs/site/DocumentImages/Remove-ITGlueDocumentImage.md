@@ -21,7 +21,7 @@ Delete a document image
 ### __AllParameterSets
 
 ```
-Remove-ITGlueDocumentImage [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueDocumentImage [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

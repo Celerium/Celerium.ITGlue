@@ -22,27 +22,28 @@ List all regions / List all regions for a particular country / Retrieve a region
 
 ```
 Get-ITGlueRegion [-FilterCountryId <long>] [-FilterIso <string>] [-FilterName <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByCountryById
 
 ```
-Get-ITGlueRegion [-CountryId] <long> [-Id] <long> [-Raw]
+Get-ITGlueRegion [-CountryId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ByCountry
 
 ```
 Get-ITGlueRegion [-CountryId] <long> [-FilterCountryId <long>] [-FilterIso <string>]
- [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults]
- [-Raw]
+ [-FilterName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults]
+ [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueRegion [-Id] <long> [-Raw]
+Get-ITGlueRegion [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -291,7 +292,7 @@ HelpMessage: ''
 
 ### -FilterCountryId
 
-Filter by country id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -318,7 +319,7 @@ HelpMessage: ''
 
 ### -FilterIso
 
-Filter by iso
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -346,6 +347,8 @@ HelpMessage: ''
 ### -FilterName
 
 exact match only
+
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -480,8 +483,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'name', 'id', 'created_at', 'updated_at'
 
+Allowed values:
+'name', '-name', 'id', '-id', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

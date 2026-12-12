@@ -22,7 +22,7 @@ Delete multiple related items
 
 ```
 Remove-ITGlueRelatedItem [-ResourceType] <string> [-ResourceId] <long> -Data <Object> [-Raw]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

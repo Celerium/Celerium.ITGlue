@@ -21,13 +21,13 @@ Sets the base URI for the ITGlue API connection
 ### CustomUri (Default)
 
 ```
-Add-ITGlueBaseURI [[-BaseURI] <string>]
+Add-ITGlueBaseURI [[-BaseURI] <string>] [<CommonParameters>]
 ```
 
 ### DataCenter
 
 ```
-Add-ITGlueBaseURI -DataCenter <string>
+Add-ITGlueBaseURI -DataCenter <string> [<CommonParameters>]
 ```
 
 ## ALIASES

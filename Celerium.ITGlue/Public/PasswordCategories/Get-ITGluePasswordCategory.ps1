@@ -55,7 +55,7 @@ function Get-ITGluePasswordCategory {
         }
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -69,6 +69,9 @@ function Get-ITGluePasswordCategory {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'name', 'created_at', 'updated_at'
+
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER Id
         Defines the ID of the item
@@ -124,11 +127,12 @@ function Get-ITGluePasswordCategory {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [switch]$AllResults,

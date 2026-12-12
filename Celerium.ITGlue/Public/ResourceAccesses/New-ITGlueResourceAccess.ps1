@@ -54,12 +54,6 @@ function New-ITGlueResourceAccess {
 
         The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        Body properties:
-        - type (string) - resource-accesses
-        - attributes (object):
-          - accessor_id (integer)
-          - accessor_type (string)
-
     .PARAMETER AccessorType
         The type of the accessor that is given access
 

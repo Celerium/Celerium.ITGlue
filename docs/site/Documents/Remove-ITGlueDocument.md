@@ -22,13 +22,14 @@ Delete multiple documents / Delete multiple documents for a particular organizat
 
 ```
 Remove-ITGlueDocument [-Data <Object>] [-Id <long[]>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ByOrganization
 
 ```
 Remove-ITGlueDocument [-OrganizationId] <long> [-Data <Object>] [-Id <long[]>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

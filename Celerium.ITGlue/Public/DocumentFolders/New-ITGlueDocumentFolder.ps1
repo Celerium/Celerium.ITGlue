@@ -46,16 +46,6 @@ function New-ITGlueDocumentFolder {
 
         The value is sent as the data property of the request body, such as @{ type = 'organizations'; attributes = @{ name = 'Example' } }. An object with a single data property & a JSON string are sent as is
 
-        Body properties:
-        - type (string) - document_folders
-        - attributes (object):
-          - id (integer) - Required identifier for bulk updates
-          - my_glue (boolean)
-          - name (string)
-          - organization_id (integer) - Not required when using nested relationship routes
-          - parent_id (integer)
-          - restricted (boolean)
-
     .PARAMETER Raw
         Returns the full API response (data, meta, links, & included) instead of only the data
 

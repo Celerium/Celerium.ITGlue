@@ -22,6 +22,7 @@ Update an organization type
 
 ```
 Set-ITGlueOrganizationType [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

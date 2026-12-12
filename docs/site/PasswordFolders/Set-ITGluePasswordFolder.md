@@ -22,14 +22,14 @@ Update multiple password folders / Update a password folder for a particular org
 
 ```
 Set-ITGluePasswordFolder -Data <Object> [-FilterId <long>] [-FilterParentId <long>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
 Set-ITGluePasswordFolder [-OrganizationId] <long> [-Id] <long> -Data <Object> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -175,7 +175,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -196,7 +196,7 @@ HelpMessage: ''
 
 ### -FilterParentId
 
-Filter by parent id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64

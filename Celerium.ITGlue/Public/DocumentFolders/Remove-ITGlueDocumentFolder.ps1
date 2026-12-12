@@ -43,10 +43,10 @@ function Remove-ITGlueDocumentFolder {
           - id (integer)
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterParentId
-        Filter by parent id
+        Notes: Comma separated values
 
     .PARAMETER Id
         The IDs of the document folders to delete

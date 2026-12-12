@@ -21,7 +21,7 @@ Delete a contact type
 ### __AllParameterSets
 
 ```
-Remove-ITGlueContactType [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueContactType [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

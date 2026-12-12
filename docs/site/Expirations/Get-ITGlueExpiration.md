@@ -24,13 +24,14 @@ List all expirations in your account / List all expirations for a particular org
 Get-ITGlueExpiration [-FilterDescription <string>] [-FilterExpirationDate <string>]
  [-FilterId <long>] [-FilterOrganizationId <long>] [-FilterRangeExpirationDate <string>]
  [-FilterResourceId <long>] [-FilterResourceName <string>] [-FilterResourceTypeName <string>]
- [-PageNumber <long>] [-PageSize <long>] [-Sort <string>] [-AllResults] [-Raw]
+ [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ByOrganizationById
 
 ```
-Get-ITGlueExpiration [-OrganizationId] <long> [-Id] <long> [-Raw]
+Get-ITGlueExpiration [-OrganizationId] <long> [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ### ByOrganization
@@ -39,14 +40,14 @@ Get-ITGlueExpiration [-OrganizationId] <long> [-Id] <long> [-Raw]
 Get-ITGlueExpiration [-OrganizationId] <long> [-FilterDescription <string>]
  [-FilterExpirationDate <string>] [-FilterId <long>] [-FilterOrganizationId <long>]
  [-FilterRangeExpirationDate <string>] [-FilterResourceId <long>] [-FilterResourceName <string>]
- [-FilterResourceTypeName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string>]
- [-AllResults] [-Raw]
+ [-FilterResourceTypeName <string>] [-PageNumber <long>] [-PageSize <long>] [-Sort <string[]>]
+ [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ITGlueExpiration [-Id] <long> [-Raw]
+Get-ITGlueExpiration [-Id] <long> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -303,7 +304,7 @@ HelpMessage: ''
 
 ### -FilterDescription
 
-Filter by description
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -330,7 +331,7 @@ HelpMessage: ''
 
 ### -FilterExpirationDate
 
-Filter by expiration date
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -357,7 +358,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -384,7 +385,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -411,7 +412,12 @@ HelpMessage: ''
 
 ### -FilterRangeExpirationDate
 
-Filter by range expiration date
+Notes: Comma separated values
+
+To filter on a specific range, supply two comma-separated values (e.g.
+"2, 10" is filtering for all that are greater than or equal to 2 and less than or equal to 10).
+Or, an asterisk ( * ) can filter on values either greater than or equal to (e.g.
+"2, *"), or less than or equal to ("*, 10")
 
 ```yaml
 Type: System.String
@@ -438,7 +444,7 @@ HelpMessage: ''
 
 ### -FilterResourceId
 
-Filter by resource id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -465,7 +471,7 @@ HelpMessage: ''
 
 ### -FilterResourceName
 
-Filter by resource name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -492,7 +498,7 @@ HelpMessage: ''
 
 ### -FilterResourceTypeName
 
-Filter by resource type name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -657,8 +663,11 @@ Notes: To Invert order use -, eg: -name Comma separated values
 
 Allowed values: 'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at'
 
+Allowed values:
+'id', '-id', 'organization_id', '-organization_id', 'expiration_date', '-expiration_date', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
 ```yaml
-Type: System.String
+Type: System.String[]
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []

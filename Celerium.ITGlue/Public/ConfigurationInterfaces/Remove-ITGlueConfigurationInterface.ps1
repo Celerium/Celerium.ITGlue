@@ -11,7 +11,9 @@ function Remove-ITGlueConfigurationInterface {
         This is a write function. It changes data in ITGlue. Use -WhatIf to see the request without sending it
 
     .PARAMETER ConfigurationId
-        Defines the configuration_id value
+        Only required for nested relationships route.
+
+        Notes: Must be a valid configuration ID in your account.
 
     .PARAMETER Id
         Defines the ID of the item

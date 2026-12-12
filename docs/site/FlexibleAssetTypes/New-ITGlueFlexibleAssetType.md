@@ -21,7 +21,7 @@ Create a flexible asset type
 ### __AllParameterSets
 
 ```
-New-ITGlueFlexibleAssetType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm]
+New-ITGlueFlexibleAssetType [-Data] <Object> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -174,7 +174,7 @@ Body properties:
 - attributes (object):
   - description (string)
   - enabled (boolean)
-  - fields (object) - List of fields for this flexible asset type; each flexible asset type must have at least one field and at least one field with show_in_list set to true
+  - fields (array) - List of fields for this flexible asset type; each flexible asset type must have at least one field and at least one field with show_in_list set to true
   - icon (string) - icon image name
   - id (integer) - Required identifier for bulk updates
   - name (string)

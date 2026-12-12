@@ -22,6 +22,7 @@ Update a configuration status
 
 ```
 Set-ITGlueConfigurationStatus [-Id] <long> -Data <Object> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

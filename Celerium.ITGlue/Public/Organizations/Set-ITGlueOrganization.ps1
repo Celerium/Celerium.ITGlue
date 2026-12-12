@@ -74,50 +74,56 @@ function Set-ITGlueOrganization {
     .PARAMETER FilterCreatedAt
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
 
+        Notes: Comma separated values
+
     .PARAMETER FilterExcludeId
-        Filter by exclude id
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeName
-        Filter by exclude name
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeOrganizationStatusId
-        Filter by exclude organization status id
+        Notes: Comma separated values
 
     .PARAMETER FilterExcludeOrganizationTypeId
-        Filter by exclude organization type id
+        Notes: Comma separated values
 
     .PARAMETER FilterGroupId
-        Filter by group id
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterMyGlueAccountId
-        Filter by my glue account id
+        Notes: Comma separated values
 
     .PARAMETER FilterName
-        Filter by name
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationStatusId
-        Filter by organization status id
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationTypeId
-        Filter by organization type id
+        Notes: Comma separated values
 
     .PARAMETER FilterPrimary
-        Filter by primary
+        Notes: Comma separated values
 
     .PARAMETER FilterPsaId
         Notes: This must be accompanied by the filter for psa_integration_type
 
+        Notes: Comma separated values
+
     .PARAMETER FilterPsaIntegrationType
-        Filter by psa integration type
+        Notes: Comma separated values
 
         Allowed values:
         'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
 
     .PARAMETER FilterUpdatedAt
         The specified string must be a date range and comma-separated as 'start_date, end_date'. The dates are UTC. Use '*' for unspecified 'start_date' or 'end_date'. Date ranges longer than a week may be disallowed for performance reasons.
+
+        Notes: Comma separated values
 
     .PARAMETER Id
         Defines the ID of the item

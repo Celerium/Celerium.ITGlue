@@ -153,28 +153,30 @@ function Get-ITGlueExpiration {
           }
 
     .PARAMETER FilterDescription
-        Filter by description
+        Notes: Comma separated values
 
     .PARAMETER FilterExpirationDate
-        Filter by expiration date
+        Notes: Comma separated values
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterOrganizationId
-        Filter by organization id
+        Notes: Comma separated values
 
     .PARAMETER FilterRangeExpirationDate
-        Filter by range expiration date
+        Notes: Comma separated values
+
+        To filter on a specific range, supply two comma-separated values (e.g. "2, 10" is filtering for all that are greater than or equal to 2 and less than or equal to 10). Or, an asterisk ( * ) can filter on values either greater than or equal to (e.g. "2, *"), or less than or equal to ("*, 10")
 
     .PARAMETER FilterResourceId
-        Filter by resource id
+        Notes: Comma separated values
 
     .PARAMETER FilterResourceName
-        Filter by resource name
+        Notes: Comma separated values
 
     .PARAMETER FilterResourceTypeName
-        Filter by resource type name
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -188,6 +190,9 @@ function Get-ITGlueExpiration {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'id', 'organization_id', 'expiration_date', 'created_at', 'updated_at'
+
+        Allowed values:
+        'id', '-id', 'organization_id', '-organization_id', 'expiration_date', '-expiration_date', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER OrganizationId
         Only required for nested relationships route.
@@ -308,12 +313,13 @@ function Get-ITGlueExpiration {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('id', 'organization_id', 'expiration_date', 'created_at', 'updated_at', '-id', '-organization_id', '-expiration_date', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('id', '-id', 'organization_id', '-organization_id', 'expiration_date', '-expiration_date', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]

@@ -21,14 +21,14 @@ Delete a flexible asset field
 ### ById (Default)
 
 ```
-Remove-ITGlueFlexibleAssetField [-Id] <long> [-Raw] [-WhatIf] [-Confirm]
+Remove-ITGlueFlexibleAssetField [-Id] <long> [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByFlexibleAssetTypeById
 
 ```
 Remove-ITGlueFlexibleAssetField [-FlexibleAssetTypeId] <long> [-Id] <long> [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

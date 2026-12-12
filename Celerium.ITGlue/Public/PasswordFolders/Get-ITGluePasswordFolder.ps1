@@ -17,6 +17,15 @@ function Get-ITGluePasswordFolder {
 
         Note: Only a single value is accepted; comma-separated values are ignored and return empty results
 
+        Password counts:
+
+        passwords-count        - non-archived passwords directly in the folder
+        total-passwords-count  - non-archived passwords in the folder and all of its subfolders that the
+                                 requesting user can see, the number shown in the web Passwords list.
+                                 Only returned when with_total_passwords_count=true is passed.
+
+        Like the web, total-passwords-count only counts the passwords the passwords endpoint lists for the requesting user: deleted passwords, restricted passwords the user has no access to and other users' personal passwords are not counted, and neither are passwords in folders the user can't see. passwords-count does not check permissions and includes deleted passwords, so for a folder without subfolders it can be higher than total-passwords-count.
+
         Example return value:
 
         {
@@ -35,7 +44,8 @@ function Get-ITGluePasswordFolder {
                 "parent-id": null,
                 "created-at": "2019-07-29T14:36:37.000Z",
                 "updated-at": "2019-07-29T14:36:37.000Z",
-                "passwords-count": 1
+                "passwords-count": 1,
+                "total-passwords-count": 3
               }
             },
             {
@@ -52,7 +62,8 @@ function Get-ITGluePasswordFolder {
                 "parent-id": 1,
                 "created-at": "2019-07-30T14:36:37.000Z",
                 "updated-at": "2019-07-30T14:36:37.000Z",
-                "passwords-count": 2
+                "passwords-count": 2,
+                "total-passwords-count": 2
               }
             }
           ]
@@ -60,7 +71,7 @@ function Get-ITGluePasswordFolder {
 
         Parameter set [ ByOrganizationById ] - The Get-ITGluePasswordFolder cmdlet invokes the GET method of the /organizations/{organization_id}/relationships/password_folders/{id} endpoint (Retrieve a password folder for a particular organization)
 
-        Returns the details of an existing password folder.
+        Returns the details of an existing password folder. total-passwords-count is only returned when with_total_passwords_count=true is passed.
 
         Example return value:
 
@@ -79,7 +90,8 @@ function Get-ITGluePasswordFolder {
               "parent-id": 1,
               "created-at": "2019-07-30T14:36:37.000Z",
               "updated-at": "2019-07-30T14:36:37.000Z",
-              "passwords-count": 2
+              "passwords-count": 2,
+              "total-passwords-count": 2
             }
           }
         }
@@ -88,10 +100,10 @@ function Get-ITGluePasswordFolder {
         Only required for nested relationships route
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER FilterParentId
-        Filter by parent id
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -106,6 +118,14 @@ function Get-ITGluePasswordFolder {
 
         Allowed values: 'name', 'created_at', 'updated_at'
 
+        Allowed values:
+        'name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at'
+
+    .PARAMETER WithTotalPasswordsCount
+        When true, adds 'total-passwords-count' to each folder: non-archived passwords the user can see
+
+        in the folder and all subfolders the user can see.
+
     .PARAMETER Id
         Defines the ID of the item
 
@@ -113,6 +133,9 @@ function Get-ITGluePasswordFolder {
         Notes: Comma separated values
 
         Allowed values: 'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
+
+        Allowed values:
+        'user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors'
 
     .PARAMETER AllResults
         Returns all items from the endpoint by requesting every page of the results
@@ -174,15 +197,21 @@ function Get-ITGluePasswordFolder {
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
-        [ArgumentCompleter({ @('name', 'created_at', 'updated_at', '-name', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('name', '-name', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
+        [Alias('with_total_passwords_count')]
+        [bool]$WithTotalPasswordsCount,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganizationById')]
-        [ArgumentCompleter({ @('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Include,
+        [ValidateSet('user_resource_accesses', 'group_resource_accesses', 'authorized_users', 'ancestors')]
+        [string[]]$Include,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByOrganization')]
         [switch]$AllResults,
@@ -205,11 +234,11 @@ function Get-ITGluePasswordFolder {
         switch ($PSCmdlet.ParameterSetName) {
             'ByOrganizationById' {
                 $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders/$([System.Uri]::EscapeDataString($Id))"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id'
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId', 'Id' -NameMap @{ 'WithTotalPasswordsCount' = 'with_total_passwords_count' }
             }
             default {
                 $ResourceUri = "/organizations/$([System.Uri]::EscapeDataString($OrganizationId))/relationships/password_folders"
-                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]' }
+                $UriParameters = Get-ITGlueUriParameter -BoundParameter $PSBoundParameters -Exclude 'OrganizationId' -NameMap @{ 'FilterId' = 'filter[id]'; 'FilterParentId' = 'filter[parent_id]'; 'PageNumber' = 'page[number]'; 'PageSize' = 'page[size]'; 'WithTotalPasswordsCount' = 'with_total_passwords_count' }
                 if ($AllResults -and -not $PSBoundParameters.ContainsKey('PageSize')) { $UriParameters['page[size]'] = 1000 }
             }
         }

@@ -26,7 +26,7 @@ Remove-ITGlueConfiguration [-Data <Object>] [-FilterArchived <bool>] [-FilterAss
  [-FilterId <long>] [-FilterMacAddress <string>] [-FilterName <string>]
  [-FilterOrganizationId <long>] [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>]
  [-FilterRmmId <string>] [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>]
- [-Id <long[]>] [-Raw] [-WhatIf] [-Confirm]
+ [-Id <long[]>] [-Raw] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByOrganization
@@ -38,7 +38,7 @@ Remove-ITGlueConfiguration [-OrganizationId] <long> [-Data <Object>] [-FilterArc
  [-FilterMacAddress <string>] [-FilterName <string>] [-FilterOrganizationId <long>]
  [-FilterPsaId <string>] [-FilterPsaIntegrationType <string>] [-FilterRmmId <string>]
  [-FilterRmmIntegrationType <string>] [-FilterSerialNumber <string>] [-Id <long[]>] [-Raw] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -180,7 +180,7 @@ HelpMessage: ''
 
 ### -FilterArchived
 
-Filter by archived
+Notes: Comma separated values
 
 ```yaml
 Type: System.Boolean
@@ -207,7 +207,7 @@ HelpMessage: ''
 
 ### -FilterAssetTag
 
-Filter by asset tag
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -234,7 +234,7 @@ HelpMessage: ''
 
 ### -FilterConfigurationStatusId
 
-Filter by configuration status id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -261,7 +261,7 @@ HelpMessage: ''
 
 ### -FilterConfigurationTypeId
 
-Filter by configuration type id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -288,7 +288,7 @@ HelpMessage: ''
 
 ### -FilterContactId
 
-Filter by contact id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -315,7 +315,7 @@ HelpMessage: ''
 
 ### -FilterId
 
-Filter by id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -342,7 +342,7 @@ HelpMessage: ''
 
 ### -FilterMacAddress
 
-Filter by mac address
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -369,7 +369,7 @@ HelpMessage: ''
 
 ### -FilterName
 
-Filter by name
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -396,7 +396,7 @@ HelpMessage: ''
 
 ### -FilterOrganizationId
 
-Filter by organization id
+Notes: Comma separated values
 
 ```yaml
 Type: System.Int64
@@ -425,6 +425,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for psa_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -450,7 +452,7 @@ HelpMessage: ''
 
 ### -FilterPsaIntegrationType
 
-Filter by psa integration type
+Notes: Comma separated values
 
 Allowed values:
 'manage', 'autotask', 'tigerpaw', 'kaseya-bms', 'pulseway-psa', 'vorex'
@@ -482,6 +484,8 @@ HelpMessage: ''
 
 Notes: This must be accompanied by the filter for rmm_integration_type
 
+Notes: Comma separated values
+
 ```yaml
 Type: System.String
 DefaultValue: ''
@@ -507,7 +511,7 @@ HelpMessage: ''
 
 ### -FilterRmmIntegrationType
 
-Filter by rmm integration type
+Notes: Comma separated values
 
 Allowed values:
 'addigy', 'aem', 'atera', 'auvik', 'managed-workplace', 'continuum', 'jamf-pro', 'kaseya-vsa', 'automate', 'log-me-in', 'msp-rmm', 'meraki', 'msp-n-central', 'ninja-rmm', 'panorama9', 'pulseway-rmm', 'syncro', 'watchman-monitoring', 'office365', 'vsa-x'
@@ -537,7 +541,7 @@ HelpMessage: ''
 
 ### -FilterSerialNumber
 
-Filter by serial number
+Notes: Comma separated values
 
 ```yaml
 Type: System.String
@@ -593,7 +597,7 @@ HelpMessage: ''
 
 ### -OrganizationId
 
-Defines the ID of the organization
+Only required for nested relationships route
 
 ```yaml
 Type: System.Int64

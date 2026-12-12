@@ -117,7 +117,7 @@ function Get-ITGlueModel {
         }
 
     .PARAMETER FilterId
-        Filter by id
+        Notes: Comma separated values
 
     .PARAMETER PageNumber
         Defines the page number to return
@@ -131,6 +131,9 @@ function Get-ITGlueModel {
         Notes: To Invert order use -, eg: -name Comma separated values
 
         Allowed values: 'id', 'name', 'manufacturer_id', 'created_at', 'updated_at'
+
+        Allowed values:
+        'id', '-id', 'name', '-name', 'manufacturer_id', '-manufacturer_id', 'created_at', '-created_at', 'updated_at', '-updated_at'
 
     .PARAMETER ManufacturerId
         Only required for nested relationships route
@@ -221,12 +224,13 @@ function Get-ITGlueModel {
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
         [ValidateRange(1, 1000)]
+        [ValidateRange(1, 1000)]
         [int64]$PageSize,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
-        [ArgumentCompleter({ @('id', 'name', 'manufacturer_id', 'created_at', 'updated_at', '-id', '-name', '-manufacturer_id', '-created_at', '-updated_at') | Where-Object { $_ -like "$($args[2])*" } })]
-        [string]$Sort,
+        [ValidateSet('id', '-id', 'name', '-name', 'manufacturer_id', '-manufacturer_id', 'created_at', '-created_at', 'updated_at', '-updated_at')]
+        [string[]]$Sort,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'List')]
         [Parameter(Mandatory = $false, ParameterSetName = 'ByManufacturer')]
