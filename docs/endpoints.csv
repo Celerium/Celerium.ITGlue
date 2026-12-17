@@ -47,8 +47,10 @@ ContactTypes,/contact_types/{id},PATCH,Set-ITGlueContactType,,Yes,Write
 ContactTypes,/contact_types/{id},DELETE,Remove-ITGlueContactType,,Yes,Write
 ContactTypes,/contact_types,GET,Get-ITGlueContactType,,Yes,Parameter set List
 ContactTypes,/contact_types,POST,New-ITGlueContactType,,Yes,Write
+Contacts,/contacts/{id}/copy,POST,New-ITGlueContactsCopy,,Yes,Write
 Contacts,/contacts/{id},GET,Get-ITGlueContact,Invoke-OrganizationInventoryExample,Yes,Parameter set ById
 Contacts,/contacts/{id},PATCH,Set-ITGlueContact,,Yes,Parameter set ById; Write
+Contacts,/contacts/{id},DELETE,Remove-ITGlueContactsById,,Yes,Write
 Contacts,/contacts,GET,Get-ITGlueContact,Invoke-OrganizationInventoryExample,Yes,Parameter set List
 Contacts,/contacts,POST,New-ITGlueContact,,Yes,Parameter set Create; Write
 Contacts,/contacts,PATCH,Set-ITGlueContact,,Yes,Parameter set BulkUpdate; Write
@@ -153,6 +155,7 @@ Configurations,/organizations/{organization_id}/relationships/configurations,POS
 Configurations,/organizations/{organization_id}/relationships/configurations,DELETE,Remove-ITGlueConfiguration,,Yes,Parameter set ByOrganization; Write
 Contacts,/organizations/{organization_id}/relationships/contacts/{id},GET,Get-ITGlueContact,Invoke-OrganizationInventoryExample,Yes,Parameter set ByOrganizationById
 Contacts,/organizations/{organization_id}/relationships/contacts/{id},PATCH,Set-ITGlueContact,,Yes,Parameter set ByOrganizationById; Write
+Contacts,/organizations/{organization_id}/relationships/contacts/{id},DELETE,Remove-ITGlueOrganizationsRelationshipsContactsById,,Yes,Write
 Contacts,/organizations/{organization_id}/relationships/contacts,GET,Get-ITGlueContact,Invoke-OrganizationInventoryExample,Yes,Parameter set ByOrganization
 Contacts,/organizations/{organization_id}/relationships/contacts,POST,New-ITGlueContact,,Yes,Parameter set ByOrganization; Write
 Contacts,/organizations/{organization_id}/relationships/contacts,DELETE,Remove-ITGlueContact,,Yes,Parameter set ByOrganization; Write

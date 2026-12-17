@@ -11,9 +11,9 @@ Some functions will handle more than one endpoint and the numbers below show the
 | **Method** | **Implemented** | **Total** |
 |------------|-----------------|-----------|
 | GET        | 4           | 4       |
-| POST       | 2           | 2       |
+| POST       | 3           | 3       |
 | PUT        | 0           | 0       |
 | PATCH      | 3           | 3       |
-| DELETE     | 2           | 2       |
+| DELETE     | 4           | 4       |
 
 Have a look around and if you would like to contribute please read over the [Contributing guide](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/CONTRIBUTING.md)

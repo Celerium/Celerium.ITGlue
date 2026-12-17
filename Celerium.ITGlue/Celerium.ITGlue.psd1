@@ -18,7 +18,7 @@
     # -- MINOR version when you add functionality in a backwards-compatible manner, and
     # -- PATCH version when you make backwards-compatible bug fixes.
 
-    ModuleVersion = '2.1.0'
+    ModuleVersion = '2.2.0'
 
     # ID used to uniquely identify this module
     GUID = 'c12ef5cf-ecf9-4c9f-b9e1-fa2387fdc586'
@@ -113,7 +113,10 @@
                     'Public/ContactTypes/Set-ITGlueContactType.ps1',
                     'Public/Contacts/Get-ITGlueContact.ps1',
                     'Public/Contacts/New-ITGlueContact.ps1',
+                    'Public/Contacts/New-ITGlueContactsCopy.ps1',
                     'Public/Contacts/Remove-ITGlueContact.ps1',
+                    'Public/Contacts/Remove-ITGlueContactsById.ps1',
+                    'Public/Contacts/Remove-ITGlueOrganizationsRelationshipsContactsById.ps1',
                     'Public/Contacts/Set-ITGlueContact.ps1',
                     'Public/Countries/Get-ITGlueCountry.ps1',
                     'Public/DocumentFolders/Get-ITGlueDocumentFolder.ps1',
@@ -255,6 +258,7 @@
         'New-ITGlueConfigurationType',
         'New-ITGlueContact',
         'New-ITGlueContactType',
+        'New-ITGlueContactsCopy',
         'New-ITGlueDocument',
         'New-ITGlueDocumentFolder',
         'New-ITGlueDocumentImage',
@@ -285,6 +289,7 @@
         'Remove-ITGlueConfigurationType',
         'Remove-ITGlueContact',
         'Remove-ITGlueContactType',
+        'Remove-ITGlueContactsById',
         'Remove-ITGlueDocument',
         'Remove-ITGlueDocumentFolder',
         'Remove-ITGlueDocumentImage',
@@ -299,6 +304,7 @@
         'Remove-ITGlueOrganization',
         'Remove-ITGlueOrganizationStatus',
         'Remove-ITGlueOrganizationType',
+        'Remove-ITGlueOrganizationsRelationshipsContactsById',
         'Remove-ITGluePassword',
         'Remove-ITGluePasswordFolder',
         'Remove-ITGlueRelatedItem',

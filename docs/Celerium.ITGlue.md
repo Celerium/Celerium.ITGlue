@@ -222,6 +222,10 @@ Create a configuration type
 
 Create a contact / Create a contact for a particular organization
 
+### [New-ITGlueContactsCopy](site/Contacts/New-ITGlueContactsCopy.md)
+
+Copy a contact
+
 ### [New-ITGlueContactType](site/ContactTypes/New-ITGlueContactType.md)
 
 Create a new contact type
@@ -342,6 +346,10 @@ Delete the given configuration type
 
 Delete multiple contacts / Delete multiple contacts for a particular organization
 
+### [Remove-ITGlueContactsById](site/Contacts/Remove-ITGlueContactsById.md)
+
+Delete a contact
+
 ### [Remove-ITGlueContactType](site/ContactTypes/Remove-ITGlueContactType.md)
 
 Delete a contact type
@@ -393,6 +401,10 @@ Removes the stored ITGlue configuration folder
 ### [Remove-ITGlueOrganization](site/Organizations/Remove-ITGlueOrganization.md)
 
 Delete multiple organizations
+
+### [Remove-ITGlueOrganizationsRelationshipsContactsById](site/Contacts/Remove-ITGlueOrganizationsRelationshipsContactsById.md)
+
+Delete a contact for a particular organization
 
 ### [Remove-ITGlueOrganizationStatus](site/OrganizationStatuses/Remove-ITGlueOrganizationStatus.md)
 
