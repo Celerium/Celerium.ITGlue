@@ -223,7 +223,7 @@ The module is built from the files in this repository with the scripts in the [b
 |Install-Prerequisites.ps1   |Installs the latest ModuleBuilder, Pester, Microsoft.PowerShell.PlatyPS, & PSScriptAnalyzer                  |
 |New-PublicFunctions.ps1     |(PowerShell 7+) Regenerates every public function, the manifest entries, & `docs/endpoints.csv` from the spec|
 |Get-ITGlueSpec.ps1          |(PowerShell 7+) Downloads the online spec (raw.githubusercontent.com) & saves it as `docs/ITGlue-<version>.json`|
-|Compare-ITGlueSpec.ps1      |Compares the newest local spec in `docs` with the online spec & optionally updates it                         |
+|Compare-ITGlueSpec.ps1      |Compares the newest local spec in `docs` with the online spec, reports the changes, & optionally updates it   |
 |Invoke-ModuleBuild.ps1      |Builds the module & the spec into `build/Celerium.ITGlue/<version>`                                          |
 |Invoke-PesterTests.ps1      |Runs the Pester tests against the source or built module                                                     |
 |Invoke-HelpContent.ps1      |Regenerates the GitHub pages documentation in `docs` with Microsoft.PowerShell.PlatyPS                       |

@@ -1,0 +1,100 @@
+name: API spec check
+
+# Compares the newest committed ITGlue OpenAPI spec (docs/ITGlue-<version>.json) with the upstream spec
+#   https://github.com/Celerium/ITGlue-OpenAPI/blob/main/ITGlue.json
+# When they differ the job summary lists the changes, the upstream spec & a report are uploaded, & the job fails
+# To update the module
+#   1. Run ./build/Get-ITGlueSpec.ps1 (or ./build/Compare-ITGlueSpec.ps1 -UpdateLocal)
+#   2. Run ./build/New-PublicFunctions.ps1
+#   3. Review & commit the changes
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  spec:
+    name: Compare the OpenAPI spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+
+      - name: Download the upstream spec
+        id: download
+        run: |
+          try { $Spec = ./build/Get-ITGlueSpec.ps1 -Uri 'https://github.com/Celerium/ITGlue-OpenAPI/blob/main/ITGlue.json' -OutputPath "$env:RUNNER_TEMP/spec" }
+          catch { Set-Content -Path "$env:RUNNER_TEMP/spec-error.txt" -Value $_.Exception.Message -Encoding utf8NoBOM; throw }
+          "path=$($Spec.Path)" >> $env:GITHUB_OUTPUT
+
+      - name: Compare the specs
+        id: compare
+        env:
+          SPEC_PATH: ${{ steps.download.outputs.path }}
+        run: |
+          $ReportPath = "$env:RUNNER_TEMP/spec/api-spec-report.md"
+          try { $Result = ./build/Compare-ITGlueSpec.ps1 -ReferencePath $env:SPEC_PATH -SummaryPath $env:GITHUB_STEP_SUMMARY -ReportPath $ReportPath }
+          catch { Set-Content -Path "$env:RUNNER_TEMP/spec-error.txt" -Value $_.Exception.Message -Encoding utf8NoBOM; throw }
+
+          $Added    = @($Result.Changes | Where-Object { $_.Category -eq 'Added' }).Count
+          $Removed  = @($Result.Changes | Where-Object { $_.Category -eq 'Removed' }).Count
+          $Modified = @($Result.Changes | Where-Object { $_.Category -eq 'Modified' }).Count
+
+          "different=$((-not $Result.Identical).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "added=$Added" >> $env:GITHUB_OUTPUT
+          "removed=$Removed" >> $env:GITHUB_OUTPUT
+          "modified=$Modified" >> $env:GITHUB_OUTPUT
+          "report=$ReportPath" >> $env:GITHUB_OUTPUT
+
+          if (-not $Result.Identical) { Write-Output "::warning::The upstream ITGlue spec differs from the local spec - Added [ $Added ], Removed [ $Removed ], Modified [ $Modified ]" }
+
+      - name: Upload the upstream spec & report
+        if: steps.compare.outputs.different == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-spec-report
+          path: |
+            ${{ steps.download.outputs.path }}
+            ${{ steps.compare.outputs.report }}
+          if-no-files-found: error
+
+      - name: Report the failure
+        if: failure() && (steps.checkout.outcome == 'failure' || steps.download.outcome == 'failure' || steps.compare.outcome == 'failure')
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
+        run: |
+          $Stage = if ($env:CHECKOUT_OUTCOME -eq 'failure') { 'Checkout' }
+                   elseif ($env:DOWNLOAD_OUTCOME -eq 'failure') { 'Download the upstream spec' }
+                   else { 'Compare the specs' }
+
+          $Summary = [System.Collections.Generic.List[string]]@(
+              '## ❌ ITGlue API spec comparison failed'
+              ''
+              "The step **$Stage** failed & the specs could not be compared"
+              ''
+          )
+
+          $ErrorFile = Join-Path -Path $env:RUNNER_TEMP -ChildPath 'spec-error.txt'
+          if (Test-Path -Path $ErrorFile) {
+              $Summary.AddRange([string[]]@('```text', ((Get-Content -Path $ErrorFile -Raw).Trim() -replace '```', "'''"), '```', ''))
+          }
+          else { $Summary.Add('See the log of the job for the error') }
+
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $Summary -Encoding utf8NoBOM
+
+      - name: Fail when the specs differ
+        if: steps.compare.outputs.different == 'true'
+        run: Write-Output '::error::The local ITGlue spec is out of date, see the job summary for the changes'; exit 1

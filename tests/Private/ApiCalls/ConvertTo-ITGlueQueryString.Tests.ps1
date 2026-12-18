@@ -100,7 +100,7 @@ Describe "Testing [ $CommandName ] function with [ $PesterTestName ]" -Tag @('ap
         }
 
         It "Url encodes values" {
-            ConvertTo-ITGlueQueryString -UriFilter @{ name = 'GW Tech & Co/Lab' } | Should -BeExactly 'name=GW%20Tech%20%26%20Co%2FLab'
+            ConvertTo-ITGlueQueryString -UriFilter @{ name = 'Celerium Stuff & Co/Lab' } | Should -BeExactly 'name=Celerium%20Stuff%20%26%20Co%2FLab'
         }
 
         It "Does not add quotes to string values" {

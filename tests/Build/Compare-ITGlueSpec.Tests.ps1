@@ -184,6 +184,195 @@ Describe "Testing the [ Compare-ITGlueSpec ] script with [ $PesterTestName ]" -T
 
     }
 
+    BeforeAll {
+
+        $StructLocal = @'
+{
+  "openapi": "3.0.0",
+  "info": { "title": "T", "version": "1.0.0", "description": "old text" },
+  "paths": {
+    "/a": {
+      "get": {
+        "parameters": [
+          { "name": "filter", "in": "query", "schema": { "type": "string" } },
+          { "name": "include", "in": "query", "schema": { "type": "array", "items": { "enum": [ "x", "y" ] } } }
+        ],
+        "responses": { "200": { "description": "ok" } }
+      }
+    }
+  },
+  "components": { "schemas": { "Agent": { "type": "object", "properties": { "old": { "type": "string" }, "kept": { "type": "number", "maximum": 1 }, "flag": { "type": "boolean" } } } } },
+  "x-count": 1,
+  "x-value": "text"
+}
+'@
+
+        $StructUpstream = @'
+{
+  "x-value": 5,
+  "x-count": 1.0,
+  "components": { "schemas": { "Agent": { "properties": { "kept": { "maximum": 1.0, "type": "number" }, "flag": { "type": "boolean" } }, "type": "object" } } },
+  "paths": {
+    "/b": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/a": {
+      "get": {
+        "responses": { "200": { "description": "ok" } },
+        "parameters": [
+          { "name": "include", "in": "query", "schema": { "type": "array", "items": { "enum": [ "x", "y", "z" ] } } },
+          { "name": "filter", "in": "query", "schema": { "type": "integer" } }
+        ]
+      }
+    }
+  },
+  "info": { "version": "1.0.0", "title": "T", "description": "new text" },
+  "openapi": "3.0.0"
+}
+'@
+
+        $StructLocalPath    = Join-Path -Path $RepoPath -ChildPath 'struct-local.json'
+        $StructUpstreamPath = Join-Path -Path $RepoPath -ChildPath 'struct-upstream.json'
+        [System.IO.File]::WriteAllText($StructLocalPath, $StructLocal)
+        [System.IO.File]::WriteAllText($StructUpstreamPath, $StructUpstream)
+
+        $StructResult = & $TestScript -LocalPath $StructLocalPath -ReferencePath $StructUpstreamPath
+        $StructChange = @{}
+        foreach ($Change in $StructResult.Changes) { $StructChange["$($Change.Category) $($Change.Path)"] = $Change }
+
+    }
+
+    Context "Structural changes" {
+
+        It "Ignores the same number written differently" {
+            $Path = Join-Path -Path $RepoPath -ChildPath 'struct-same.json'
+            [System.IO.File]::WriteAllText($Path, ($StructLocal -replace '"x-count": 1', '"x-count": 1.0' -replace '"maximum": 1 ', '"maximum": 1.00 '))
+            $Result = & $TestScript -LocalPath $StructLocalPath -ReferencePath $Path
+            $Result.Identical | Should -BeTrue
+            @($Result.Changes).Count | Should -Be 0
+        }
+
+        It "Reports a date string written in a different format" -Skip:(-not (Get-Command -Name ConvertFrom-Json).Parameters.ContainsKey('DateKind') -and $PSVersionTable.PSEdition -eq 'Core') {
+            $LocalDate      = Join-Path -Path $RepoPath -ChildPath 'struct-date-local.json'
+            $UpstreamDate   = Join-Path -Path $RepoPath -ChildPath 'struct-date-upstream.json'
+            [System.IO.File]::WriteAllText($LocalDate, ($StructLocal -replace '"x-value": "text"', '"x-value": "2024-01-01T00:00:00Z"'))
+            [System.IO.File]::WriteAllText($UpstreamDate, ($StructLocal -replace '"x-value": "text"', '"x-value": "2024-01-01T00:00:00.000Z"'))
+            $Result = & $TestScript -LocalPath $LocalDate -ReferencePath $UpstreamDate
+            @($Result.Changes).Count | Should -Be 1
+            $Result.Changes[0].Path | Should -Be '$.x-value'
+        }
+
+        It "Reports the added endpoint" {
+            $Change = $StructChange["Added `$.paths['/b']"]
+            $Change.Area | Should -Be 'Path /b'
+            $Change.Description | Should -BeLike '*added*'
+        }
+
+        It "Reports the removed property" {
+            $Change = $StructChange['Removed $.components.schemas.Agent.properties.old']
+            $Change.Area | Should -Be 'Schema `Agent`'
+            $Change.Description | Should -Be 'Property `old` removed (type: string)'
+        }
+
+        It "Reports the modified description" {
+            $Change = $StructChange['Modified $.info.description']
+            $Change.Description | Should -Be '`description` changed from `old text` to `new text`'
+        }
+
+        It "Reports the added enum value" {
+            $Change = $StructChange["Added `$.paths['/a'].get.parameters[?(@.name=='include' && @.in=='query')].schema.items.enum[?(@=='z')]"]
+            $Change.Area | Should -Be 'Endpoint GET /a'
+            $Change.Description | Should -Be 'Value `z` added to `enum`'
+        }
+
+        It "Matches parameters by name & in" {
+            $Change = $StructChange["Modified `$.paths['/a'].get.parameters[?(@.name=='filter' && @.in=='query')].schema.type"]
+            $Change.Description | Should -Be '`type` changed from `string` to `integer`'
+        }
+
+        It "Ignores a different order of matched items such as parameters" {
+            $StructChange.ContainsKey('Modified $.paths[''/a''].get.parameters') | Should -BeFalse
+
+            $Path = Join-Path -Path $RepoPath -ChildPath 'struct-reordered.json'
+            $Reordered = $StructLocal | ConvertFrom-Json
+            $Reordered.paths.'/a'.get.parameters = @($Reordered.paths.'/a'.get.parameters[1], $Reordered.paths.'/a'.get.parameters[0])
+            [System.IO.File]::WriteAllText($Path, ($Reordered | ConvertTo-Json -Depth 20))
+
+            $Result = & $TestScript -LocalPath $StructLocalPath -ReferencePath $Path
+            $Result.Identical | Should -BeTrue
+            @($Result.Changes).Count | Should -Be 0
+            @($Result.ChangedEndpoints).Count | Should -Be 0
+        }
+
+        It "Reports a type change" {
+            $Change = $StructChange['Modified $.x-value']
+            $Change.Description | Should -Be '`x-value` value type changed from `string` to `number`'
+        }
+
+        It "Reports nothing else (a different property order is not a change) & sorts the changes by category" {
+            @($StructResult.Changes).Count | Should -Be 6
+            @($StructResult.Changes.Category) | Should -Be @('Added', 'Added', 'Removed', 'Modified', 'Modified', 'Modified')
+        }
+
+    }
+
+    Context "Markdown report" {
+
+        It "Writes the full report & appends a limited summary" {
+            $Report  = Join-Path -Path $RepoPath -ChildPath 'out\report.md'
+            $Summary = Join-Path -Path $RepoPath -ChildPath 'summary.md'
+            [System.IO.File]::WriteAllText($Summary, "existing`n")
+
+            $null = & $TestScript -LocalPath $StructLocalPath -ReferencePath $StructUpstreamPath -ReportPath $Report -SummaryPath $Summary -MaxSummaryRows 1
+
+            $ReportText  = [System.IO.File]::ReadAllText($Report)
+            $SummaryText = [System.IO.File]::ReadAllText($Summary)
+
+            $ReportText | Should -BeLike '## ITGlue API spec comparison*'
+            $ReportText | Should -Match ([regex]::Escape('| Local spec | `struct-local.json` (version `1.0.0`) |'))
+            $ReportText | Should -BeLike '*| Area | JSON path | Change |*'
+            $ReportText | Should -BeLike '*Modified (3)*'
+            $ReportText | Should -Match ([regex]::Escape('| Property `old` removed'))
+            $ReportText | Should -Not -BeLike '*the full list is in*'
+            [System.IO.File]::ReadAllBytes($Report)[0] | Should -Not -Be 0xEF
+
+            $SummaryText | Should -BeLike 'existing*## ITGlue API spec comparison*'
+            $SummaryText | Should -BeLike '*Modified (3)*'
+            $SummaryText | Should -BeLike '*Showing the first 1 of 3 changes*'
+        }
+
+        It "Reports identical specs as up to date" {
+            $Summary = Join-Path -Path $RepoPath -ChildPath 'summary-identical.md'
+            $null = & $TestScript -LocalPath $StructLocalPath -ReferencePath $StructLocalPath -SummaryPath $Summary
+
+            $SummaryText = [System.IO.File]::ReadAllText($Summary)
+            $SummaryText | Should -BeLike ('*{0} The specs are identical*' -f [char]::ConvertFromUtf32(0x2705))
+            $SummaryText | Should -Not -BeLike '*### *'
+        }
+
+    }
+
+    Context "Invalid specs" {
+
+        It "Throws which spec is not valid JSON" {
+            $Path = Join-Path -Path $RepoPath -ChildPath 'broken.json'
+            [System.IO.File]::WriteAllText($Path, '{ "openapi": "3.0.0", "paths": ')
+            { & $TestScript -ReferencePath $Path } | Should -Throw '*not valid JSON*'
+            { & $TestScript -LocalPath $Path -ReferencePath $StructLocalPath } | Should -Throw '*local spec*not valid JSON*'
+        }
+
+        It "Throws when the reference is not an OpenAPI spec" {
+            $Path = Join-Path -Path $RepoPath -ChildPath 'notspec.json'
+            [System.IO.File]::WriteAllText($Path, '{ "name": "value" }')
+            { & $TestScript -ReferencePath $Path } | Should -Throw '*reference spec*not an OpenAPI spec*openapi*'
+        }
+
+        It "Throws when the spec does not have paths" {
+            $Path = Join-Path -Path $RepoPath -ChildPath 'nopaths.json'
+            [System.IO.File]::WriteAllText($Path, '{ "openapi": "3.0.0", "info": { "version": "1" } }')
+            { & $TestScript -ReferencePath $Path } | Should -Throw '*not an OpenAPI spec*paths*'
+        }
+
+    }
+
     Context "Updating the local spec" {
 
         It "Does not change anything with -WhatIf" {
