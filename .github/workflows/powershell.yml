@@ -36,8 +36,10 @@ jobs:
           # The below set up runs PSScriptAnalyzer to the module folder and runs some basic security rules.
           path: ./Celerium.ITGlue
           recurse: true
-          # Include your own basic security rules. Removing this option will run all the rules
-          includeRule: '"PSAvoidGlobalAliases", "PSAvoidUsingConvertToSecureStringWithPlainText"'
+          # Basic security rules, removing this option runs all the rules
+          # PSAvoidUsingConvertToSecureStringWithPlainText is not used: the -ApiKey parameters & the tests convert
+          # plain text keys to a SecureString by design
+          includeRule: '"PSAvoidGlobalAliases"'
           output: results.sarif
 
       - name: Run PSScriptAnalyzer on the tests
@@ -45,7 +47,10 @@ jobs:
         with:
           path: ./tests
           recurse: true
-          includeRule: '"PSAvoidGlobalAliases", "PSAvoidUsingConvertToSecureStringWithPlainText"'
+          # Basic security rules, removing this option runs all the rules
+          # PSAvoidUsingConvertToSecureStringWithPlainText is not used: the -ApiKey parameters & the tests convert
+          # plain text keys to a SecureString by design
+          includeRule: '"PSAvoidGlobalAliases"'
           output: tests-results.sarif
 
       # Upload the SARIF files generated in the previous steps, the tests use their own category
