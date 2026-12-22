@@ -8,3 +8,6 @@ TestResults.xml
 
 # Files moved aside by the build scripts (git history keeps the originals)
 build/Archive/
+
+# Built module (build\Invoke-ModuleBuild.ps1 output: build\Celerium.ITGlue\<version>), it is not committed
+build/Celerium.ITGlue/
