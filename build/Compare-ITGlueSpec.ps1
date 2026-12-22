@@ -33,7 +33,7 @@
 
     Nothing is changed unless -UpdateLocal is used. With -UpdateLocal the online spec is saved as
     docs\ITGlue-<online version>.json & the old local spec is moved (or copied when the name is the same)
-    to build\Archive\<date> so nothing is lost. After an update run New-PublicFunctions.ps1 to regenerate
+    to build\Archive\<date> so nothing is lost. After an update run New-Command.ps1 to regenerate
     the functions
 
     The script works on Windows PowerShell 5.1, PowerShell 7+, Linux, & macOS
@@ -942,7 +942,7 @@ function Get-ReportMarkdown {
 
         $Lines.Add("$($Symbol.Warning) The online spec has changed")
         $Lines.Add('')
-        $Lines.Add('To update the module run `./build/Get-ITGlueSpec.ps1` (or `./build/Compare-ITGlueSpec.ps1 -UpdateLocal`), then `./build/New-PublicFunctions.ps1`, review & commit the changes')
+        $Lines.Add('To update the module run `./build/Get-ITGlueSpec.ps1` (or `./build/Compare-ITGlueSpec.ps1 -UpdateLocal`), then `./build/New-Command.ps1`, review & commit the changes')
         $Lines.Add('')
 
         Add-ChangeSection -Lines $Lines -Heading "$($Symbol.Added) Added" -Items $Added -MaxRows $MaxRows
@@ -1126,7 +1126,7 @@ if ($UpdateLocal -and -not $Result.Identical) {
         $Result.LocalPath   = $TargetPath
         $Result.ArchivePath = $ArchiveFile
 
-        Write-Verbose "The local spec was replaced. Run New-PublicFunctions.ps1 to regenerate the functions"
+        Write-Verbose "The local spec was replaced. Run New-Command.ps1 to regenerate the functions"
 
     }
 

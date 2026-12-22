@@ -61,14 +61,20 @@ function Remove-ITGlueModuleSettings {
 
         if(Test-Path $ITGlueConfigPath)  {
 
-            Remove-Item -Path $ITGlueConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
+            if ($PSCmdlet.ShouldProcess($ITGlueConfigPath, 'Remove the Celerium.ITGlue configuration folder')) {
 
-            If ($AndVariables) {
-                Remove-ITGlueAPIKey
-                Remove-ITGlueBaseURI
-            }
+                try {
+                    Remove-Item -Path $ITGlueConfigPath -Recurse -Force -ErrorAction Stop
+                }
+                catch {
+                    Write-Error "The Celerium.ITGlue configuration folder could not be removed from [ $ITGlueConfigPath ]: $($_.Exception.Message)"
+                    return
+                }
 
-            if ($WhatIfPreference -eq $false) {
+                if ($AndVariables) {
+                    Remove-ITGlueAPIKey
+                    Remove-ITGlueBaseURI
+                }
 
                 if (!(Test-Path $ITGlueConfigPath)) {
                     Write-Output "The Celerium.ITGlue configuration folder has been removed successfully from [ $ITGlueConfigPath ]"

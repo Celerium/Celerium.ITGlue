@@ -63,7 +63,7 @@
     param(
         [Parameter(Mandatory=$false, ParameterSetName = 'Install')]
         [ValidateNotNullOrEmpty()]
-        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer'),
+        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer', 'Microsoft.PowerShell.PSResourceGet'),
 
         [Parameter(Mandatory=$false, ParameterSetName = 'Update')]
         [switch]$ForceUpdate
@@ -81,11 +81,13 @@ $StartDate = Get-Date
 
 # Minimum version requirements, the latest version of every module is installed
 #   - Microsoft.PowerShell.PlatyPS replaces the legacy platyPS module
+#   - Microsoft.PowerShell.PSResourceGet is installed side by side with the version bundled with PowerShell
 $ModuleRequirements = @{
     'ModuleBuilder'                 = @{ MinimumVersion  = '3.2.18' }
     'Pester'                        = @{ MinimumVersion  = '6.2.0' }
     'Microsoft.PowerShell.PlatyPS'  = @{ MinimumVersion  = '1.0.0' }
     'PSScriptAnalyzer'              = @{ MinimumVersion  = '1.25.0' }
+    'Microsoft.PowerShell.PSResourceGet'  = @{ MinimumVersion  = '1.1.0' }
 }
 
 #EndRegion  [ Prerequisites ]

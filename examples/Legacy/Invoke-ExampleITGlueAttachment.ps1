@@ -194,7 +194,7 @@ $StepNumber++
             $UpdatePasswordHashTable = @{
                 type        = 'passwords'
                 attributes = @{
-                    id          = $ExistingPassword.id
+                    Id          = $ExistingPassword.id
                     username    = "AttachmentAdded-$(Get-Date -Format 'yyyy-MM-dd-HH:mm:ss')"
                     notes       = "$(Get-Date -Format 'yyyy-MM-dd-HH:mm:ss') - Updated example notes"
                 }
@@ -277,8 +277,8 @@ $StepNumber++
             }
 
             Write-Verbose " -       - $(Get-Date -Format MM-dd-HH:mm) - Updating [ $(($Attachment.included.id | Measure-Object).Count) ] attachment names on [ $($Attachment.data.attributes.name) ]"
-            foreach ($id in $Attachment.included.id) {
-                $ITGlueAttachmentReturn = Set-ITGlueAttachment -ResourceType passwords -ResourceID $Attachment.data.id -ID $id -Data $UpdateAttachmentHashTable
+            foreach ($Id in $Attachment.included.id) {
+                $ITGlueAttachmentReturn = Set-ITGlueAttachment -ResourceType passwords -ResourceID $Attachment.data.id -ID $Id -Data $UpdateAttachmentHashTable
                 $ExampleReturnData.Add($ITGlueAttachmentReturn) > $null
             }
 
@@ -349,7 +349,7 @@ if ($RemoveExamples -and $ExampleReturnData) {
         foreach ($Attachment in $ParentAttachments.Included) {
             $DeleteAttachmentHashTable = @{
                 type = 'attachments'
-                attributes = @{ id = $Attachment.id }
+                attributes = @{ Id = $Attachment.id }
             }
             $DeleteAttachments.Add($DeleteAttachmentHashTable) > $null
         }
@@ -365,7 +365,7 @@ if ($RemoveExamples -and $ExampleReturnData) {
 
         $DeletePasswordHashTable = @{
             type = 'passwords'
-            attributes = @{ id = $Parent.id }
+            attributes = @{ Id = $Parent.id }
         }
 
         $ExamplesToDelete.Add($DeletePasswordHashTable)

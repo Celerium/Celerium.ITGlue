@@ -1,21 +1,17 @@
-name: Changelog
+name: ChangeLog
 
-# Adds the notes of a published release to CHANGELOG.md on the default branch
+# Adds the notes of the latest release to CHANGELOG.md on the default branch
 #
-# Runs when a release is published in the GitHub UI, & is called by release.yml after it creates
-# the release of a version tag (a release created by the GITHUB_TOKEN does not trigger other workflows)
+# Runs after the Release workflow completes successfully. The release tag is v<ModuleVersion> of the manifest
+# of the commit the Release workflow ran on, nothing is changed when that release does not exist (a dry run)
+# Run it manually with a tag to add an older release
 #
 # When the release has no notes, GitHub generates them from the merged pull requests & commits
 
 on:
-  release:
-    types: [ published ]
-  workflow_call:
-    inputs:
-      tag:
-        description: 'The tag of the release, such as v1.0.0'
-        type: string
-        required: true
+  workflow_run:
+    workflows: [ Release ]
+    types: [ completed ]
   workflow_dispatch:
     inputs:
       tag:
@@ -34,6 +30,7 @@ jobs:
 
   changelog:
     name: Update CHANGELOG.md
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -47,10 +44,36 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
 
-      - name: Add the release to CHANGELOG.md
+      - name: Get the release tag
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          $Tag = "$env:INPUT_TAG".Trim()
+          if (-not $Tag) {
+            # The version of the manifest of the commit the Release workflow ran on
+            $ManifestPath = Join-Path -Path $env:RUNNER_TEMP -ChildPath 'Celerium.ITGlue.psd1'
+            git show "$($env:HEAD_SHA):Celerium.ITGlue/Celerium.ITGlue.psd1" | Set-Content -Path $ManifestPath -Encoding utf8
+            if ($LASTEXITCODE -ne 0) { throw "The manifest of the commit [ $env:HEAD_SHA ] could not be read" }
+            $Tag = "v$((Import-PowerShellDataFile -Path $ManifestPath).ModuleVersion)"
+          }
+
+          gh release view $Tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            if ($env:INPUT_TAG) { throw "The release [ $Tag ] was not found" }
+            Write-Output "The release [ $Tag ] does not exist (the Release workflow was a dry run), CHANGELOG.md is not changed"
+            Add-Content -Path $env:GITHUB_OUTPUT -Value 'skip=true'
+            exit 0
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "tag=$Tag"
+
+      - name: Add the release to CHANGELOG.md
+        if: steps.tag.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           $Tag = "$env:RELEASE_TAG".Trim()

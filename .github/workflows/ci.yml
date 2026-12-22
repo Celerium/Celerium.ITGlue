@@ -6,9 +6,7 @@ name: CI
 
 on:
   push:
-    branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
@@ -33,7 +31,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Regenerate the public functions from the OpenAPI spec
-        run: ./build/New-PublicFunctions.ps1 -Verbose:$false
+        run: ./build/New-Command.ps1 -Verbose:$false
 
       - name: Fail when the generated files differ from the committed files
         run: |
@@ -41,7 +39,7 @@ jobs:
           git add --intent-to-add --all -- Celerium.ITGlue docs/endpoints.csv
           git status --short -- Celerium.ITGlue docs/endpoints.csv
           git diff --exit-code -- Celerium.ITGlue docs/endpoints.csv
-          if ($LASTEXITCODE -ne 0) { throw 'Run ./build/New-PublicFunctions.ps1 and commit the changes' }
+          if ($LASTEXITCODE -ne 0) { throw 'Run ./build/New-Command.ps1 and commit the changes' }
 
   test:
     name: ${{ matrix.name }}

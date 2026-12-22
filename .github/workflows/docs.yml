@@ -4,14 +4,9 @@ name: Documentation
 # Uses Microsoft.PowerShell.PlatyPS, which runs on any platform (no cab files are built)
 
 on:
-  workflow_dispatch:
   push:
     branches: [ "main" ]
-    paths:
-      - 'Celerium.ITGlue/**'
-      - 'build/Update-HelpContent.ps1'
-      - 'build/Invoke-HelpContent.ps1'
-      - 'docs/endpoints.csv'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -41,6 +36,7 @@ jobs:
         run: ./build/Invoke-HelpContent.ps1 -Verbose
 
       - name: Commit the documentation changes
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

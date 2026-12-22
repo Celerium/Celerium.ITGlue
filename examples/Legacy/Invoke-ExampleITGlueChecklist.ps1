@@ -162,8 +162,8 @@
     $ITGlueChecklists = [System.Collections.Generic.List[object]]::new()
 
     foreach ($ID in $ChecklistID) {
-        $data = (Get-ITGlueChecklist -FilterID $ID).Data
-        if ($data){ $ITGlueChecklists.Add($data) > $null }
+        $Data = (Get-ITGlueChecklist -FilterID $ID).Data
+        if ($Data){ $ITGlueChecklists.Add($Data) > $null }
     }
 
     if ($ITGlueChecklists) {

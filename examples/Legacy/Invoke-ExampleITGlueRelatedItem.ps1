@@ -225,14 +225,14 @@ $StepNumber++
 
     $KnownPasswords = [System.Collections.Generic.List[object]]::new()
     if ($CurrentPasswords) {
-        foreach ($item in $CurrentPasswords){
-            $KnownPasswords.add($item) > $null
+        foreach ($Item in $CurrentPasswords){
+            $KnownPasswords.add($Item) > $null
         }
     }
 
     if ($ExamplePasswordReturn) {
-        foreach ($item in $ExamplePasswordReturn) {
-            $KnownPasswords.add($item.data) > $null
+        foreach ($Item in $ExamplePasswordReturn) {
+            $KnownPasswords.add($Item.data) > $null
         }
     }
 

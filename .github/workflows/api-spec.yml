@@ -1,11 +1,11 @@
-name: API spec check
+name: APISpec
 
 # Compares the newest committed ITGlue OpenAPI spec (docs/ITGlue-<version>.json) with the upstream spec
 #   https://github.com/Celerium/ITGlue-OpenAPI/blob/main/ITGlue.json
 # When they differ the job summary lists the changes, the upstream spec & a report are uploaded, & the job fails
 # To update the module
 #   1. Run ./build/Get-ITGlueSpec.ps1 (or ./build/Compare-ITGlueSpec.ps1 -UpdateLocal)
-#   2. Run ./build/New-PublicFunctions.ps1
+#   2. Run ./build/New-Command.ps1
 #   3. Review & commit the changes
 
 on:

@@ -207,7 +207,7 @@ $StepNumber++
                 }
                 relationships = @{
                     'configuration_interfaces' = @{
-                        data = @(
+                        Data = @(
                             @{
                                 type        = 'configuration_interfaces'
                                 attributes  = @{
@@ -354,7 +354,7 @@ $StepNumber++
 
                 $Data = Set-ITGlueConfigurationInterface -Data $ExampleUpdatedData
 
-                if ($Data){ $ExampleReturnData.Add($data) > $null }
+                if ($Data){ $ExampleReturnData.Add($Data) > $null }
 
             }
 
@@ -363,7 +363,7 @@ $StepNumber++
 
                 $Data = New-ITGlueConfigurationInterface -ConfigurationID $Configuration.id -Data $ExampleNewData
 
-                if ($Data){ $ExampleReturnData.Add($data) > $null }
+                if ($Data){ $ExampleReturnData.Add($Data) > $null }
 
             }
 
