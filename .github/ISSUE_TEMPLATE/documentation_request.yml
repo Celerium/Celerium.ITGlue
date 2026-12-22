@@ -1,6 +1,6 @@
-name: 📝 Documentation Request
-description: Suggest extra documentation for this project
-title: "[Documentation Request]: "
+name: 📝 Documentation request
+description: Report missing, unclear, or incorrect documentation for Celerium.ITGlue
+title: "[Docs]: "
 labels: ["type: documentation"]
 assignees:
   - Celerium
@@ -8,26 +8,19 @@ body:
   - type: markdown
     attributes:
       value: |
-        Helpful resources (optional): [Project README](https://github.com/Celerium/Celerium.ITGlue/blob/main/README.md), [online documentation](https://Celerium.github.io/Celerium.ITGlue/), and relevant PowerShell help. You do not need to confirm that you read these resources before submitting.
-  - type: textarea
-    id: documentation-topic
-    attributes:
-      label: Topic that needs documentation
-      description: Identify the command, workflow, feature, concept, or page that needs clearer or additional documentation.
-      placeholder: "Describe the topic or link to the page or command."
-    validations:
-      required: true
-  - type: textarea
-    id: missing-information
-    attributes:
-      label: What is unclear or missing?
-      description: Explain what is confusing, missing, outdated, or incorrect. Include an example or detail that would make the documentation easier to use, if you have one.
-      placeholder: "The documentation does not explain ... An example of ... would help."
-    validations:
-      required: true
+        Thanks for helping improve the documentation! The [online documentation](https://celerium.github.io/Celerium.ITGlue/) & `Get-Help <CommandName> -Full` are built from the same comment-based help.
   - type: input
-    id: related-issue
+    id: location
     attributes:
-      label: Related issue or pull request
-      description: Optional. Provide an issue or pull request URL or number if this request is related to existing work.
-      placeholder: "Issue or PR URL or number"
+      label: Where is the documentation?
+      description: The command name, page URL, or file that needs to change.
+      placeholder: "Example: Get-... or https://celerium.github.io/Celerium.ITGlue/..."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing, unclear, or incorrect?
+      description: Describe what should be added or changed. A suggested wording or example is welcome.
+    validations:
+      required: true

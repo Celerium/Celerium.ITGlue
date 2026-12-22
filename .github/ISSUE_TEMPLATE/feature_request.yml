@@ -1,6 +1,6 @@
-name: 🚀 Feature Request
-description: Suggest a new feature for this project
-title: "[Feature Request]: "
+name: 🚀 Feature request
+description: Suggest a new feature or an improvement for Celerium.ITGlue
+title: "[Feature]: "
 labels: ["type: feature request"]
 assignees:
   - Celerium
@@ -8,34 +8,33 @@ body:
   - type: markdown
     attributes:
       value: |
-        Helpful resources (optional): [Project README](https://github.com/Celerium/Celerium.ITGlue/blob/main/README.md), [online documentation](https://Celerium.github.io/Celerium.ITGlue/), and PowerShell help for the relevant command. You do not need to confirm that you read these resources before submitting.
+        Thanks for the idea! A short description of the problem you want to solve helps the most.
   - type: textarea
-    id: use-case
+    id: problem
     attributes:
-      label: Problem or use case
-      description: Explain what you are trying to accomplish and where the current behavior falls short.
-      placeholder: "Describe the task or workflow that prompted this request."
+      label: What problem would this solve?
+      description: What are you trying to do, & what is missing or difficult today?
+      placeholder: "I want to ... but currently ..."
     validations:
       required: true
   - type: textarea
-    id: proposed-feature
+    id: solution
     attributes:
-      label: Proposed feature or outcome
-      description: Describe the result you would like to see. Implementation details are welcome but not required.
-      placeholder: "Example: Add a command or option that allows me to ..."
+      label: What would you like to happen?
+      description: Describe the command, parameter, or behavior you would like. An example of how you would use it is welcome.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
-      description: Optional. Describe other approaches you considered, or enter "Not sure" or "None".
-      placeholder: "Optional"
+      label: Alternatives or additional context
+      description: Optional. Workarounds you use today, links to the API documentation, or anything else that helps.
     validations:
       required: false
-  - type: input
-    id: related-issue
+  - type: checkboxes
+    id: terms
     attributes:
-      label: Related issue or pull request
-      description: Optional. Provide an issue or pull request URL or number if this request is related to existing work.
-      placeholder: "Issue or PR URL or number"
+      label: Before you submit
+      options:
+        - label: I searched the [existing issues](https://github.com/Celerium/Celerium.ITGlue/issues) & this has not been requested yet
+          required: true

@@ -1,6 +1,13 @@
 version: 2
 updates:
+  # Keeps the GitHub Actions used by the workflows in .github/workflows up to date, in one weekly pull request
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

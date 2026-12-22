@@ -1,11 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Project documentation
+  - name: 📖 Project documentation
     url: https://celerium.github.io/Celerium.ITGlue/
-    about: Browse the project's guides and reference documentation
-  - name: Vendor documentation
-    url: https://api.itglue.com/developer/
-    about: Browse the vendor's API documentation
-  - name: Website
+    about: Guides & the help for every command of Celerium.ITGlue
+  - name: 🔌 I
+    url: T
+    about: The documentation of the API or tool that Celerium.ITGlue uses
+  - name: 🔌 h
+    url: t
+    about: The documentation of the API or tool that Celerium.ITGlue uses
+  - name: 🌐 Celerium website
     url: https://celerium.org
-    about: Check my website
+    about: More PowerShell modules & projects by Celerium

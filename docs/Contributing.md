@@ -8,39 +8,71 @@ nav_order: 3
 
 ---
 
-# How to contribute to this module
+# Contributing to Celerium.ITGlue
 
-> Please note: As a loose rule any pull requests for general code cleanup will generally be merged when a new version is released. I have a limited number of hours per week to review and test pull requests. I will do my best to test pull requests within a reasonable time frame, but no guarantees can be made
+Thank you for helping improve Celerium.ITGlue! This guide explains how to report a problem, suggest a change, & submit a pull request.
 
-## **Did you find a bug?**
+## Report a bug or ask for help
 
-* **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/Celerium/Celerium.ITGlue/issues)
+- Search the [existing issues](https://github.com/Celerium/Celerium.ITGlue/issues) first, someone may already have reported it.
+- If nothing matches, [open a new issue](https://github.com/Celerium/Celerium.ITGlue/issues/new/choose) & pick the form that fits: bug report, feature request, documentation request, or help request.
+- Never post API keys, tokens, passwords, or customer data. Redact them from code samples & logs.
+- Report security vulnerabilities privately, as described in the [security policy](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/SECURITY.md).
 
-* If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/Celerium/Celerium.ITGlue/issues/new/choose)
-  * Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring
+## Suggest a feature or a change
 
-## **Did you write a patch that fixes a bug?**
+- Open a [feature request](https://github.com/Celerium/Celerium.ITGlue/issues/new?template=feature_request.yml) that describes the problem & the outcome you would like.
+- Discuss larger changes in an issue before you start writing code.
 
-* [ ] Submit a pull request to the **main** branch
-* [ ] Ensure the pull request description clearly describes the problem and solution
+## Submit a pull request
 
-If the feature is accepted and I have time to test, the pull request will be approved
+1. Fork the repository & create a branch from `main`.
+2. Make your change & follow the [code standards](#code-standards).
+3. Add or update the Pester tests & the comment-based help.
+4. Run the tests on Windows PowerShell 5.1 & PowerShell 7+ (see [Development workflow](#development-workflow)).
+5. Open a pull request & complete the pull request template.
 
-## **Do you intend to add a new feature or change an existing one?**
+Pull requests are reviewed as time allows. Code cleanup is usually merged when the next version is released.
 
-* Suggest your change by creating a GitHub issue tagged with "Enhancement"
+## Development workflow
 
-* Create a branch and start working on your new feature, following feedback from the community
+All the build scripts are in the `build` folder. `<Version>` is the `ModuleVersion` in `Celerium.ITGlue/Celerium.ITGlue.psd1`.
 
-* Once the new feature is ready,
+```powershell
+# Install or update the build & test prerequisites
+./build/Install-Prerequisites.ps1
 
-  * [ ] Update any documentation if needed
-  * [ ] Submit a pulling request to the **main** branch
+# Add a new function or regenerate the generated functions, the module specific notes below explain how
+Get-Help ./build/New-Command.ps1 -Full
 
-If the feature is accepted and I have time to test, the pull request will be approved
+# Test the source module, build the module, & test the built module
+./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget notBuilt
+./build/Invoke-ModuleBuild.ps1 -Version <Version>
+./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget built
 
-Thanks! :heart:
+# Regenerate the documentation in the docs folder
+./build/Invoke-HelpContent.ps1
+```
 
+- Run the tests with Windows PowerShell 5.1 (`powershell.exe`) & PowerShell 7+ (`pwsh`). The CI workflow runs them on every supported platform.
+- The documentation in `docs` is generated from the comment-based help. Update the help, not the markdown.
+- The built module (`build/Celerium.ITGlue/<Version>`) is not committed.
+
+## Code standards
+
+- Use PascalCase for functions, parameters, variables, & scripts, & an approved verb (`Get-Verb`) for every function.
+- Use full command names, never aliases.
+- Code must run on Windows PowerShell 5.1 & PowerShell 7+. Do not use `??`, `?.`, the ternary operator, `&&` / `||`, or `ForEach-Object -Parallel`.
+- Build paths with `Join-Path`.
+- Commands that change state support `-WhatIf` & `-Confirm` (`SupportsShouldProcess`).
+- Unit tests are offline & repeatable: mock every API request & only use made-up values. Tests that need a real API or the internet are tagged (such as `Live` or `Online`).
+
+## Module specific notes
+
+- `Celerium.ITGlue/Public/**` is generated from the unofficial ITGlue OpenAPI spec `docs/ITGlue-<version>.json` (the newest file is used) by `./build/New-Command.ps1`, which also updates the export lists in `Celerium.ITGlue/Celerium.ITGlue.psd1` & `docs/endpoints.csv`. Do not edit them by hand: change the spec or the generator, run the script, & commit the result. CI fails when the generated files are out of date. Files in `Public` that are not generated are moved to `build/Archive/<date>`.
+- `./build/Get-ITGlueSpec.ps1` downloads the latest spec (published in the [ITGlue-OpenAPI](https://github.com/Celerium/ITGlue-OpenAPI) repository) & `./build/Compare-ITGlueSpec.ps1` shows what changed.
+- To rename or combine functions, change parameters, or tweak examples, edit the maps at the top of `build/New-Command.ps1` (for example `$FunctionNameMap`, which keeps the function names of the 1.x versions, & `$ParameterAliasMap`).
+- The optional `Live` tests (`tests/Live`) send read-only requests to a real IT Glue account & are skipped by default. They need `ITGLUE_API_KEY`: `./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget notBuilt -IncludeTag Live -ExcludeTag Online`.
 ---
 
-> Based off of the Ruby on Rails project [contribution guide](https://github.com/rails/rails/blob/master/CONTRIBUTING.md)
+Thank you! :heart:

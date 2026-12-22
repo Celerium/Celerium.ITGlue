@@ -1,5 +1,5 @@
-name: 🐛 Bug Report
-description: File a bug report to help us improve
+name: 🐛 Bug report
+description: Something in Celerium.ITGlue does not work as expected
 title: "[Bug]: "
 labels: ["type: bug"]
 assignees:
@@ -8,78 +8,66 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve this project. Please include enough detail for maintainers to understand and reproduce the problem.
+        Thanks for taking the time to report a bug! Please **redact API keys, tokens, passwords, & customer data** from everything you paste. Report security vulnerabilities privately, see the [security policy](https://github.com/Celerium/Celerium.ITGlue/security/policy).
   - type: textarea
-    id: what-happened
+    id: description
     attributes:
       label: What happened?
-      description: Describe the problem clearly, including the action you took and the result you saw.
-      placeholder: "Example: Running <command or step> showed an error instead of the expected result."
+      description: What did you do, what happened, & what did you expect to happen instead?
+      placeholder: "I ran Get-... with ... & got an error instead of ..."
     validations:
       required: true
   - type: textarea
-    id: expected-behavior
-    attributes:
-      label: What did you expect to happen?
-      description: Describe the result you expected in a few sentences.
-      placeholder: "Example: The command should complete and return the expected output."
-    validations:
-      required: true
-  - type: textarea
-    id: reproduction-steps
+    id: reproduction
     attributes:
       label: Steps to reproduce
-      description: List the smallest sequence of steps that consistently reproduces the issue.
-      placeholder: |
-        1. Run ...
-        2. Enter or select ...
-        3. Observe ...
+      description: The commands or the smallest script that reproduces the problem.
+      render: powershell
     validations:
       required: false
-  - type: textarea
-    id: workaround
-    attributes:
-      label: Possible workaround or solution
-      description: Optional. Share a workaround or suggested fix if you have one.
-      placeholder: "Leave blank if you do not know of one."
-    validations:
-      required: false
-  - type: input
-    id: powershell-version
-    attributes:
-      label: PowerShell version
-      description: Optional. Enter the output of `$PSVersionTable.PSVersion`, or "Not sure".
-      placeholder: "Example: 7.4.6"
-  - type: input
-    id: operating-system
-    attributes:
-      label: Operating system
-      description: Optional. Include the operating system and version, for example Windows 11 or Ubuntu 24.04.
-      placeholder: "Example: Windows 11"
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: Optional. Paste relevant error messages or logs here. Redact secrets, keys, tokens, passwords, personal data, and other sensitive values.
-      placeholder: "Paste only the relevant error or log lines."
+      label: Error message or output
+      description: Paste the relevant error message or output. Tip, `$Error[0] | Format-List * -Force` shows the full error.
       render: powershell
-  - type: textarea
-    id: environment-info
+    validations:
+      required: false
+  - type: input
+    id: module-version
     attributes:
-      label: Environment diagnostics
-      description: |
-        Optional. If you can, run the commands below in PowerShell and paste their output. Remove credentials and sensitive personal or system information before posting.
-
-        $PSVersionTable
-
-        Get-Package -Name Celerium.ITGlue | Select-Object Name,Version,Source,ProviderName
-      placeholder: "Paste diagnostic output here."
-      render: powershell
+      label: Module version
+      description: "The output of: (Get-Module -Name Celerium.ITGlue -ListAvailable).Version"
+      placeholder: "Example: 1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: powershell-version
+    attributes:
+      label: PowerShell version
+      options:
+        - PowerShell 7+
+        - Windows PowerShell 5.1
+        - Other or not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
   - type: checkboxes
     id: terms
     attributes:
-      label: Code of Conduct
-      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/CODE_OF_CONDUCT.md)
+      label: Before you submit
       options:
-        - label: I agree to follow this project's Code of Conduct
+        - label: I searched the [existing issues](https://github.com/Celerium/Celerium.ITGlue/issues) & this has not been reported yet
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Celerium/Celerium.ITGlue/blob/main/.github/CODE_OF_CONDUCT.md)
           required: true

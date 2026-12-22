@@ -1,39 +1,26 @@
-# Pull Request
-
 ## Summary
 
-What changed, and why was this change needed?
+<!-- What does this pull request change, & why? -->
 
-<!-- Briefly describe the change and the motivation or context behind it. -->
+## Related issues
 
-## Related issue(s)
+<!-- Link the issues this pull request resolves, for example: Fixes #123. Delete this section if there are none. -->
 
-<!-- Link issues with GitHub closing keywords when applicable, for example: Fixes ISSUE_URL_OR_NUMBER.
-You can include multiple references. Remove this section if no issue is related. -->
-
-## Change type
-
-Select all applicable options:
+## Type of change
 
 - [ ] Bug fix
 - [ ] New feature
 - [ ] Breaking change
-- [ ] Code cleanup or refactoring
-
-## Implementation notes
-
-<!-- Optional: Call out important design decisions or affected areas. -->
+- [ ] Documentation
+- [ ] Build, CI, or maintenance
 
 ## Testing
 
-Summarize the automated or manual tests performed. Include reproducible steps or relevant environment details when they are needed to review or repeat the verification.
-
-If tests could not be run, explain why.
+<!-- How did you test the change? Include the PowerShell versions & operating systems you used. -->
 
 ## Checklist
 
-- [ ] I have reviewed the changes and addressed relevant feedback
-- [ ] I added or updated comments where the code may be difficult to understand
-- [ ] I updated documentation where it is needed
-- [ ] I added or updated tests where they are applicable
-- [ ] Relevant local tests pass with these changes
+- [ ] The Pester tests pass on Windows PowerShell 5.1 & PowerShell 7+ (`./build/Invoke-PesterTests.ps1`)
+- [ ] I added or updated tests for the change
+- [ ] I updated the comment-based help & documentation where needed
+- [ ] The change contains no API keys, tokens, passwords, or customer data

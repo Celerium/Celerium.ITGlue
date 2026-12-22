@@ -1,6 +1,6 @@
-name: 👋 Help Request
-description: What can the community help with
-title: "[Help Request]: "
+name: 👋 Help request
+description: Ask a question or get help using Celerium.ITGlue
+title: "[Help]: "
 labels: ["help wanted"]
 assignees:
   - Celerium
@@ -8,18 +8,20 @@ body:
   - type: markdown
     attributes:
       value: |
-        Helpful resources (optional): [Project README](https://github.com/Celerium/Celerium.ITGlue/blob/main/README.md), [online documentation](https://Celerium.github.io/Celerium.ITGlue/), and `Get-Help <command-name> -Full`. You do not need to confirm that you read these resources before submitting.
+        The [online documentation](https://celerium.github.io/Celerium.ITGlue/) & `Get-Help <CommandName> -Full` answer many questions. Please **redact API keys, tokens, passwords, & customer data** from everything you paste.
   - type: textarea
-    id: help-request
+    id: question
     attributes:
       label: What do you need help with?
-      description: Explain what you are trying to do, what you have tried, and where you are stuck. Include relevant commands or error messages if available.
-      placeholder: "I am trying to ... I already tried ... The issue is ..."
+      description: What are you trying to do, what did you try, & where are you stuck?
+      placeholder: "I am trying to ... I tried ... but ..."
     validations:
       required: true
   - type: textarea
-    id: related-issue
+    id: code
     attributes:
-      label: Related issue or pull request
-      description: Optional. Provide an issue or pull request URL or number if this request is related to existing work.
-      placeholder: "Issue or PR URL or number"
+      label: Code or output
+      description: Optional. The commands you ran & the output or error you got.
+      render: powershell
+    validations:
+      required: false
